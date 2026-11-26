@@ -163,6 +163,7 @@ contains
 
     if (model%options%which_lateral_melt == LATERAL_MELT_CONSTANT) then
 
+       ! melt_rate_const is given (and logged) in m/yr; constant_lateral_melt expects m/s.
        call constant_lateral_melt(&
             nx,                   ny,              &
             dx,                   dy,              &
