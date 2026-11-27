@@ -859,18 +859,6 @@ module glissade_types
 
     real(dp),dimension(:,:),pointer :: cell_area => null()          !> grid cell area (m^2)
 
-    integer :: ntracers
-    !> number of tracers to be transported
-
-    real(dp),dimension(:,:,:,:), pointer :: tracers => null()
-    !> all 3D tracers packed into one array
-
-    real(dp),dimension(:,:,:), pointer :: tracers_usrf => null()
-    !> value at upper surface for all tracers
-
-    real(dp),dimension(:,:,:), pointer :: tracers_lsrf => null()
-    !> value at lower surface for all tracers
-
     !WHL TODO - Move masks to a mask derived type (probably after the config reorg)
     integer, dimension(:,:),pointer :: ice_mask => null()        !> = 1 where ice is present, else = 0
     integer, dimension(:,:),pointer :: ice_mask_stag => null()   !> = 1 where ice is present on staggered grid, else = 0
@@ -1221,6 +1209,19 @@ module glissade_types
 
     logical :: compute_ice_age = .true.
     !> if true, then compute the ice age as a tracer
+
+    ! tracers transported with the ice (packed into arrays for transport)
+    integer :: ntracers
+    !> number of tracers to be transported
+
+    real(dp),dimension(:,:,:,:), pointer :: tracers => null()
+    !> all 3D tracers packed into one array
+
+    real(dp),dimension(:,:,:), pointer :: tracers_usrf => null()
+    !> value at upper surface for all tracers
+
+    real(dp),dimension(:,:,:), pointer :: tracers_lsrf => null()
+    !> value at lower surface for all tracers
 
   end type glissade_advection_type
 
@@ -2877,8 +2878,8 @@ contains
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%dthck_dt_obs_basin)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%cell_area)
 
-    !Note: model%geometry%tracers and related arrays are allocated later, in glissade_transport_setup_tracers,
-    !      once we know model%geometry%ntracers
+    !Note: model%advection%tracers and related arrays are allocated later, in glissade_transport_setup_tracers,
+    !      once we know model%advection%ntracers
 
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%dthckdew)
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%dthckdns)
@@ -3526,12 +3527,12 @@ contains
     if (associated(model%geometry%cell_area)) &
         deallocate(model%geometry%cell_area)
 
-    if (associated(model%geometry%tracers)) &
-        deallocate(model%geometry%tracers)
-    if (associated(model%geometry%tracers_usrf)) &
-        deallocate(model%geometry%tracers_usrf)
-    if (associated(model%geometry%tracers_lsrf)) &
-        deallocate(model%geometry%tracers_lsrf)
+    if (associated(model%advection%tracers)) &
+        deallocate(model%advection%tracers)
+    if (associated(model%advection%tracers_usrf)) &
+        deallocate(model%advection%tracers_usrf)
+    if (associated(model%advection%tracers_lsrf)) &
+        deallocate(model%advection%tracers_lsrf)
 
     if (associated(model%mass_flux%sfc_mbal_flux)) &
         deallocate(model%mass_flux%sfc_mbal_flux)
@@ -3614,8 +3615,8 @@ contains
         deallocate(model%geometry%ice_age)
     if (associated(model%geometry%thck_old)) &
         deallocate(model%geometry%thck_old)
-    if (associated(model%geometry%tracers)) &
-        deallocate(model%geometry%tracers)
+    if (associated(model%advection%tracers)) &
+        deallocate(model%advection%tracers)
     if (associated(model%grounding_line%f_flotation)) &
         deallocate(model%grounding_line%f_flotation)
     if (associated(model%grounding_line%f_ground)) &

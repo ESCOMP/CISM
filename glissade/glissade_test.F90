@@ -550,10 +550,10 @@ contains
                                       model%diagnostics%rdiag_local,                        &
                                       uvel(:,:,:)/scyr,          vvel(:,:,:)/scyr,          &
                                       model%geometry%thck(:,:),                             &
-                                      model%geometry%ntracers,                              &
-                                      model%geometry%tracers(:,:,:,:),                      &
-                                      model%geometry%tracers_usrf(:,:,:),                   &
-                                      model%geometry%tracers_lsrf(:,:,:),                   &
+                                      model%advection%ntracers,                             &
+                                      model%advection%tracers(:,:,:,:),                     &
+                                      model%advection%tracers_usrf(:,:,:),                  &
+                                      model%advection%tracers_lsrf(:,:,:),                  &
                                       model%advection%vertical_remap_order,                 &
                                       upwind_transport_in = do_upwind_transport)
 

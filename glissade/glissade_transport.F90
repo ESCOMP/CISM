@@ -95,40 +95,40 @@
          transport_tracers = .true.  ! transport tracers by default
       endif
 
-      if (.not.associated(model%geometry%tracers)) then
+      if (.not.associated(model%advection%tracers)) then
 
          ! first call for this instance; need to count tracers and allocate the tracer array
 
-         model%geometry%ntracers = 0
+         model%advection%ntracers = 0
 
          if (model%temperature%temperature_method == TEMPERATURE_METHOD_PROGNOSTIC .or.  &
              model%temperature%temperature_method == TEMPERATURE_METHOD_ENTHALPY) then
-            model%geometry%ntracers = model%geometry%ntracers + 1
+            model%advection%ntracers = model%advection%ntracers + 1
          endif
 
          if (model%advection%compute_ice_age) then
-            model%geometry%ntracers = model%geometry%ntracers + 1
+            model%advection%ntracers = model%advection%ntracers + 1
          endif
 
          if (model%calving%calving_law == CALVING_LAW_DAMAGE) then
-            model%geometry%ntracers = model%geometry%ntracers + 1
+            model%advection%ntracers = model%advection%ntracers + 1
          endif
 
          ! add more tracers here, if desired
 
          ! make sure there is at least one tracer
-         model%geometry%ntracers = max(model%geometry%ntracers,1)
+         model%advection%ntracers = max(model%advection%ntracers,1)
 
          ! allocate and initialize tracer arrays
-         allocate(model%geometry%tracers(nx,ny,model%geometry%ntracers,nlyr))
-         allocate(model%geometry%tracers_usrf(nx,ny,model%geometry%ntracers))
-         allocate(model%geometry%tracers_lsrf(nx,ny,model%geometry%ntracers))         
+         allocate(model%advection%tracers(nx,ny,model%advection%ntracers,nlyr))
+         allocate(model%advection%tracers_usrf(nx,ny,model%advection%ntracers))
+         allocate(model%advection%tracers_lsrf(nx,ny,model%advection%ntracers))         
 
-         model%geometry%tracers(:,:,:,:) = 0.0d0
-         model%geometry%tracers_usrf(:,:,:) = 0.0d0
-         model%geometry%tracers_lsrf(:,:,:) = 0.0d0
+         model%advection%tracers(:,:,:,:) = 0.0d0
+         model%advection%tracers_usrf(:,:,:) = 0.0d0
+         model%advection%tracers_lsrf(:,:,:) = 0.0d0
 
-      endif   ! not(associated(model%geometry%tracers))
+      endif   ! not(associated(model%advection%tracers))
 
       ! fill the tracer array
 
@@ -147,19 +147,19 @@
 
             nt = nt + 1
             do k = 1, nlyr
-               model%geometry%tracers(:,:,nt,k) = model%temperature%temp(k,:,:)
+               model%advection%tracers(:,:,nt,k) = model%temperature%temp(k,:,:)
             enddo
-            model%geometry%tracers_usrf(:,:,nt) = model%temperature%temp(0,:,:)
-            model%geometry%tracers_lsrf(:,:,nt) = model%temperature%temp(nlyr+1,:,:)
+            model%advection%tracers_usrf(:,:,nt) = model%temperature%temp(0,:,:)
+            model%advection%tracers_lsrf(:,:,nt) = model%temperature%temp(nlyr+1,:,:)
 
          elseif (model%temperature%temperature_method == TEMPERATURE_METHOD_ENTHALPY) then
 
             nt = nt + 1
             do k = 1, nlyr
-               model%geometry%tracers(:,:,nt,k) = model%temperature%enthalpy(k,:,:)
+               model%advection%tracers(:,:,nt,k) = model%temperature%enthalpy(k,:,:)
             enddo
-            model%geometry%tracers_usrf(:,:,nt) = model%temperature%enthalpy(0,:,:)
-            model%geometry%tracers_lsrf(:,:,nt) = model%temperature%enthalpy(nlyr+1,:,:)
+            model%advection%tracers_usrf(:,:,nt) = model%temperature%enthalpy(0,:,:)
+            model%advection%tracers_lsrf(:,:,nt) = model%temperature%enthalpy(nlyr+1,:,:)
 
          endif
 
@@ -168,7 +168,7 @@
 
             nt = nt + 1
             do k = 1, nlyr
-               model%geometry%tracers(:,:,nt,k) = model%calving%damage(k,:,:)
+               model%advection%tracers(:,:,nt,k) = model%calving%damage(k,:,:)
             enddo
 
             !Note: The damage for surface accumulation is set to the damage in layer 1,
@@ -177,8 +177,8 @@
             !       and if the ice is undamaged, new snow/ice will not increase the damage.
             !      This approach was suggested by Jeremy Bassis (8/4/15). Other hypotheses may be tested later.
 
-            model%geometry%tracers_usrf(:,:,nt) = model%geometry%tracers(:,:,nt,1)
-            model%geometry%tracers_lsrf(:,:,nt) = model%geometry%tracers(:,:,nt,nlyr)
+            model%advection%tracers_usrf(:,:,nt) = model%advection%tracers(:,:,nt,1)
+            model%advection%tracers_lsrf(:,:,nt) = model%advection%tracers(:,:,nt,nlyr)
 
          endif
          
@@ -187,7 +187,7 @@
 
             nt = nt + 1
             do k = 1, nlyr
-               model%geometry%tracers(:,:,nt,k) = model%geometry%ice_age(k,:,:)
+               model%advection%tracers(:,:,nt,k) = model%geometry%ice_age(k,:,:)
             enddo
 
             ! Note: Upper surface accumulation has age = 0.
@@ -196,8 +196,8 @@
             !        Also, the 2nd order vertical remapping constructs a gradient based on this value.
             !        A lower surface value of zero will likely lead to a poor approximation of the gradient.
             
-            model%geometry%tracers_usrf(:,:,nt) = 0.0d0
-            model%geometry%tracers_lsrf(:,:,nt) = model%geometry%tracers(:,:,nt,nlyr)
+            model%advection%tracers_usrf(:,:,nt) = 0.0d0
+            model%advection%tracers_lsrf(:,:,nt) = model%advection%tracers(:,:,nt,nlyr)
             
          endif
 
@@ -236,12 +236,12 @@
       if (model%temperature%temperature_method == TEMPERATURE_METHOD_PROGNOSTIC) then
          nt = nt+1
          do k = 1, nlyr
-            model%temperature%temp(k,:,:) = model%geometry%tracers(:,:,nt,k)
+            model%temperature%temp(k,:,:) = model%advection%tracers(:,:,nt,k)
          enddo
       elseif (model%temperature%temperature_method == TEMPERATURE_METHOD_ENTHALPY) then
          nt = nt+1
          do k = 1, nlyr
-            model%temperature%enthalpy(k,:,:) = model%geometry%tracers(:,:,nt,k)
+            model%temperature%enthalpy(k,:,:) = model%advection%tracers(:,:,nt,k)
          enddo
       endif
 
@@ -249,7 +249,7 @@
       if (model%calving%calving_law == CALVING_LAW_DAMAGE) then
          nt = nt + 1
          do k = 1, nlyr
-            model%calving%damage(k,:,:) = model%geometry%tracers(:,:,nt,k) 
+            model%calving%damage(k,:,:) = model%advection%tracers(:,:,nt,k) 
          enddo
       endif
 
@@ -257,7 +257,7 @@
       if (model%advection%compute_ice_age) then
          nt = nt + 1
          do k = 1, nlyr
-            model%geometry%ice_age(k,:,:) = model%geometry%tracers(:,:,nt,k)
+            model%geometry%ice_age(k,:,:) = model%advection%tracers(:,:,nt,k)
          enddo
       endif
       

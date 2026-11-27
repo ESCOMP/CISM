@@ -1743,14 +1743,14 @@ contains
                itest, jtest, rtest, 7, 7, '(f10.5)')
        endif
 
-       ! copy tracers (temp/enthalpy, etc.) into model%geometry%tracers
+       ! copy tracers (temp/enthalpy, etc.) into model%advection%tracers
        call glissade_transport_setup_tracers (model)
 
        ! pre-transport halo updates for thickness and tracers
        call parallel_halo(model%geometry%thck, parallel)
-       call parallel_halo_tracers(model%geometry%tracers, parallel)
-       call parallel_halo_tracers(model%geometry%tracers_usrf, parallel)
-       call parallel_halo_tracers(model%geometry%tracers_lsrf, parallel)
+       call parallel_halo_tracers(model%advection%tracers, parallel)
+       call parallel_halo_tracers(model%advection%tracers_usrf, parallel)
+       call parallel_halo_tracers(model%advection%tracers_lsrf, parallel)
 
        ! pre-transport halo updates for velocity
        ! Velocity update might be needed if velo has not been updated in the halo since the previous diagnostic solve.
@@ -1858,10 +1858,10 @@ contains
                                          model%velocity%uvel(:,:,:),                           &  ! m/s
                                          model%velocity%vvel(:,:,:),                           &  ! m/s
                                          model%geometry%thck(:,:),                             &  ! m
-                                         model%geometry%ntracers,                              &
-                                         model%geometry%tracers(:,:,:,:),                      &
-                                         model%geometry%tracers_usrf(:,:,:),                   &
-                                         model%geometry%tracers_lsrf(:,:,:),                   &
+                                         model%advection%ntracers,                             &
+                                         model%advection%tracers(:,:,:,:),                     &
+                                         model%advection%tracers_usrf(:,:,:),                  &
+                                         model%advection%tracers_lsrf(:,:,:),                  &
                                          model%advection%vertical_remap_order,                 &
                                          upwind_transport_in = do_upwind_transport)
 
@@ -1869,7 +1869,7 @@ contains
           !TODO: For outflow and no_ice BCs where halo routines can remove ice near the global boundary,
           !      keep track of the mass of ice removed, and incorporate it into the global mass balance.
           call parallel_halo(model%geometry%thck, parallel)
-          call parallel_halo_tracers(model%geometry%tracers, parallel)
+          call parallel_halo_tracers(model%advection%tracers, parallel)
 
        enddo     ! subcycling of transport
 
@@ -1895,7 +1895,7 @@ contains
        ! Cleanup
        !-------------------------------------------------------------------------
 
-       ! copy tracers (temp/enthalpy, etc.) from model%geometry%tracers back to standard arrays
+       ! copy tracers (temp/enthalpy, etc.) from model%advection%tracers back to standard arrays
        call glissade_transport_finish_tracers(model)
 
        if (verbose_calving .and. model%calving%calving_law == CALVING_LAW_DAMAGE) then

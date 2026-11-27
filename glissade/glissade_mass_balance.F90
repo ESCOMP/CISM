@@ -951,10 +951,10 @@
          model%basal_melt%bmlt_applied(:,:),               &  ! m/s
          ocean_mask(:,:),                                  &
          model%calving%effective_areafrac(:,:),            &
-         model%geometry%ntracers,                          &
-         model%geometry%tracers(:,:,:,:),                  &
-         model%geometry%tracers_usrf(:,:,:),               &
-         model%geometry%tracers_lsrf(:,:,:),               &
+         model%advection%ntracers,                         &
+         model%advection%tracers(:,:,:,:),                 &
+         model%advection%tracers_usrf(:,:,:),              &
+         model%advection%tracers_lsrf(:,:,:),              &
          model%advection%vertical_remap_order)
 
     ! Diagnose the SMB that was passed to the dycore but not applied (m/s).
