@@ -574,7 +574,7 @@ load:          1
 dimensions:    time, y1, x1
 units:         meter/year
 long_name:     rate of ice removal
-data:          data%geometry%removal_rate
+data:          data%removal%removal_rate
 average:       1
 
 [effective_areafrac]

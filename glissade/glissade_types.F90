@@ -890,12 +890,6 @@ module glissade_types
                                                                  !> values between 0 and 1
     real(dp),dimension(:,:),pointer :: reference_thck => null()  !> reference thickness giving upper limit for retreating ice
 
-    !TODO - Move the following three fields to removal_type
-    ! fields for ice removal, e.g., removal of ice caps
-    real(dp),dimension(:,:),pointer :: removal_thck => null()        !> thickness loss of ice removed in grid cell
-    real(dp),dimension(:,:),pointer :: removal_rate => null()        !> rate of ice removal (m/yr ice)
-    real(dp),dimension(:,:),pointer :: removal_rate_tavg => null()   !> rate of ice removal (m/yr ice, time average)
-
   end type glissade_geometry_type
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1327,6 +1321,11 @@ module glissade_types
     !> item[0] do not force retreat
     !> item[1] force retreat of all ice identified by a retreat mask
     !> item[2] force retreat of floating or weakly grounded ice identified by a retreat mask
+
+    ! fields for ice removal, e.g., removal of ice caps
+    real(dp),dimension(:,:),pointer :: removal_thck => null()        !> thickness loss of ice removed in grid cell
+    real(dp),dimension(:,:),pointer :: removal_rate => null()        !> rate of ice removal (m/yr ice)
+    real(dp),dimension(:,:),pointer :: removal_rate_tavg => null()   !> rate of ice removal (m/yr ice, time average)
 
   end type glissade_removal_type
 
@@ -2894,9 +2893,9 @@ contains
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_sheet_mask)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_cap_mask)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_fraction_retreat_mask)
-    call coordsystem_allocate(model%grid%ice_grid, model%geometry%removal_thck)
-    call coordsystem_allocate(model%grid%ice_grid, model%geometry%removal_rate)
-    call coordsystem_allocate(model%grid%ice_grid, model%geometry%removal_rate_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_thck)
+    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_rate)
+    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_rate_tavg)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%reference_thck)
 
     ! mass flux arrays
@@ -3579,12 +3578,12 @@ contains
        deallocate(model%geometry%ice_cap_mask)
     if (associated(model%geometry%ice_fraction_retreat_mask)) &
        deallocate(model%geometry%ice_fraction_retreat_mask)
-    if (associated(model%geometry%removal_thck)) &
-       deallocate(model%geometry%removal_thck)
-    if (associated(model%geometry%removal_rate)) &
-       deallocate(model%geometry%removal_rate)
-    if (associated(model%geometry%removal_rate_tavg)) &
-       deallocate(model%geometry%removal_rate_tavg)
+    if (associated(model%removal%removal_thck)) &
+       deallocate(model%removal%removal_thck)
+    if (associated(model%removal%removal_rate)) &
+       deallocate(model%removal%removal_rate)
+    if (associated(model%removal%removal_rate_tavg)) &
+       deallocate(model%removal%removal_rate_tavg)
     if (associated(model%geometry%reference_thck)) &
        deallocate(model%geometry%reference_thck)
 

@@ -605,8 +605,8 @@
     endif
 
     ! total ice removal rate (m^3/yr ice)
-    ! Note: geometry%removal_rate has units of m/yr ice
-    tot_removal = parallel_global_sum(model%geometry%removal_rate*cell_area, parallel)
+    ! Note: removal%removal_rate has units of m/yr ice
+    tot_removal = parallel_global_sum(model%removal%removal_rate*cell_area, parallel)
 
     ! total removal mass balance flux (kg/s, negative for ice removed)
     tot_removal_flux = -tot_removal * rhoi / scyr   ! convert m^3/yr to kg/s
@@ -1491,12 +1491,12 @@
     model%mass_flux%basal_mbal_flux(:,:) = rhoi * (-model%basal_melt%bmlt_applied(:,:))
     model%mass_flux%calving_flux(:,:) = rhoi * (-model%calving%calving_thck(:,:)) / model%time%dt
     model%mass_flux%latmelt_flux(:,:) = rhoi * (-model%lateral_melt%latmelt_thck(:,:)) / model%time%dt
-    model%mass_flux%removal_flux(:,:) = rhoi * (-model%geometry%removal_thck(:,:)) / model%time%dt
+    model%mass_flux%removal_flux(:,:) = rhoi * (-model%removal%removal_thck(:,:)) / model%time%dt
 
     ! rates of calving, lateral melt and ice removal (m/yr ice; positive for ice loss)
     model%calving%calving_rate(:,:) = model%calving%calving_thck(:,:) / (model%time%dt/scyr)
     model%lateral_melt%latmelt_rate(:,:) = model%lateral_melt%latmelt_thck(:,:) / (model%time%dt/scyr)
-    model%geometry%removal_rate(:,:) = model%geometry%removal_thck(:,:) / (model%time%dt/scyr)
+    model%removal%removal_rate(:,:) = model%removal%removal_thck(:,:) / (model%time%dt/scyr)
 
   end subroutine glissade_mass_balance_diagnostics
 

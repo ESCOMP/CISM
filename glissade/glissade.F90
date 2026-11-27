@@ -1242,7 +1242,7 @@ contains
 
     ! Initialize the ice removal flux
     ! This flux is computed in the next two subroutines.
-    model%geometry%removal_thck = 0.0d0
+    model%removal%removal_thck = 0.0d0
 
     ! ------------------------------------------------------------------------
     ! Identify ice caps, defined as cells disconnected from the main ice sheet.
