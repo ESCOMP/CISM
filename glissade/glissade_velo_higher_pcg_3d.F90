@@ -29,12 +29,7 @@
 ! their preconditioners and matrix-vector multiply. The 2D solvers are in
 ! glissade_velo_higher_pcg_2d.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

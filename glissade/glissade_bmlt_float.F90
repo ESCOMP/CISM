@@ -24,12 +24,7 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
+! Author: William Lipscomb, NCAR
 !
 ! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 

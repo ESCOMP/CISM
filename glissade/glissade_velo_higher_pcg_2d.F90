@@ -30,12 +30,7 @@
 ! setups and solvers are public, since the 3D solvers in glissade_velo_higher_pcg_3d
 ! also use them.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

@@ -26,7 +26,7 @@
 !
 ! This module contains routines for computing various diagnostic quantities.
 !
-! Author: William Lipscomb
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

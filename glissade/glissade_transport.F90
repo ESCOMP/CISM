@@ -1,4 +1,4 @@
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!++++++++++++++++++++++++++A+++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   glissade_transport.F90 - part of the Community Ice Sheet Model (CISM)  
 !                                                              
@@ -26,17 +26,11 @@
 !
 ! This module contains drivers for incremental remapping and upwind ice transport.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
-!
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+! Author: William Lipscomb, NCAR
 !
 ! This version was created from ice_transport_driver in CICE, revision 313, 6 Jan. 2011.
-! The repository is here: http://oceans11.lanl.gov/svn/CICE
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   module glissade_transport
 

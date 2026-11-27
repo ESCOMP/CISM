@@ -23,11 +23,18 @@
 !   along with CISM. If not, see <http://www.gnu.org/licenses/>.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!
+! Author: William Lipscomb, NCAR
+!
+! This module combines two previous modules: glissade_temp.F90 and glissade_enthalpy.F90.
+! The glissade_temp module was adapted from glide_temp.F90.
+! The glissade_enthalpy module was originally written by Brian Macpherson (CU)
+!  under the supervision of Hari Rajaram.
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   !-----------------------------------------------------------------------------
-  ! This module combines two previous modules: glissade_temp.F90 and glissade_enthalpy.F90.
-  ! It was created in Nov. 2014 by William Lipscomb (LANL).
-  ! It is functionally equivalent to the two previous modules, but with modified data structures,
+  ! This module is functionally equivalent to the two previous modules, but with modified data structures,
   !  streamlined organization, and exclusively SI units.
   ! 
   ! The module computes temperature diffusion and strain heating in a local column 
@@ -39,17 +46,12 @@
   ! Temperature and enthalpy are also defined at the upper and lower surfaces with 
   !  appropriate boundary conditions.   
   !
-  ! The glissade_temp.F90 module was based on glide_temp.F90, with modifications for Glissade.
-  ! The glissade_enthalpy.F90 module contained modifications for a new enthalpy option;
-  !  it was originally written by Brian Macpherson (CU) under the supervision of Hari Rajaram.
-  !
   ! NOTE: SI units are used throughout this module.
   !-----------------------------------------------------------------------------
 
 #ifdef HAVE_CONFIG_H
 #include "config.inc"
 #endif
-
 
 module glissade_therm
 
@@ -241,8 +243,9 @@ module glissade_therm
           call write_log('Initializing ice temperature to a linear profile in each column')
           write(message,*) 'Offset from pressure melting point temperature =', pmp_offset
           call write_log(message)
-       elseif (temperature_init == TEMPERATURE_INIT_ADVECTIVE_DIFFUSIVE) then  ! initialize ice column temperature based on advective-diffusive balance
-                                                                 ! T = artm at the surface, and dT/dz = -F_geo/k at the bed
+       elseif (temperature_init == TEMPERATURE_INIT_ADVECTIVE_DIFFUSIVE) then
+          ! initialize ice column temperature based on advective-diffusive balance
+          ! T = artm at the surface, and dT/dz = -F_geo/k at the bed
           call write_log('Initializing ice temperature based on advective-diffusive balance in each column')
           write(message,*) 'Offset from pressure melting point temperature =', pmp_offset
           call write_log(message)

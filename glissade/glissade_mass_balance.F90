@@ -26,12 +26,7 @@
 !
 ! This module contains drivers for handling the surface and basal mass balance.
 !
-! Author: William Lipscomb
-!         NSF National Center for Atmospheric Research
-!         Climate and Global Dynamics Laboratory
-!         Boulder, CO 80303
-!         USA
-!         <lipscomb@ucar.edu>
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
@@ -1003,9 +998,7 @@
     ! Note: The SMB and BMB are not applied to ocean cells.
     !       For cells with an effective area less than 1 (e.g., calving-front cells),
     !        the SMB and BMB are applied only to the ice-covered part of the cell.
-    !
-    ! author William H. Lipscomb, NCAR
-    !
+
     use glissade_transport, only: glissade_sum_mass_and_tracers, &
          glissade_vertical_remap, glissade_global_conservation
 

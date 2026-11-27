@@ -43,12 +43,7 @@
 !  SIA matrix elements.  However, STOKES_APPROX_SIA is much more expensive than STOKES_APPROX_LOCAL_SIA,
 !  and is somewhat less accurate for the Halfar test problem.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
