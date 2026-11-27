@@ -29,41 +29,33 @@ module glissade_isostasy
   !-------------------------------------------------------------------------
   ! Some notes on the glissade_isostasy module (WHL, July 2026):
   !
-  ! This module, glissade_isostasy, supersedes the isostasy module in glide (glide_isostasy).
-  ! Most of the code below is very similar to that in glide_isostasy.F90, with subroutine
-  !  names changed to avoid conflicts.
+  ! This module, glissade_isostasy, is based on the isostasy modules in Glide
+  !  (glide_isostasy, glide_isostasy_elastic, glide_isostasy_kelvin).
   !
-  ! Changes from glide_isostasy.F90:
+  ! Changes from Glide isostasy:
   ! * There are just two public subroutines: glissade_isostasy_init and glissade_isostasy_solve.
   !   The rest are private.
   ! * The elastic lithosphere calculation and the Kelvin functions it uses are private
-  !   procedures at the end of this module (formerly the modules glissade_isostasy_elastic
-  !   and glissade_isostasy_kelvin).
-
+  !   procedures at the end of this module.
+  ! * Glide's serial isostasy calculation has been parallelized.
+  !
   !-------------------------------------------------------------------------
-  ! Some notes on the isostasy calculation (WHL, May 2017; updated July 2026):
+  ! Some notes on the isostasy calculation (WHL, May 2017, revised Nov. 2026):
   !
-  ! The isostasy calculation has been parallelized since the original Glimmer release,
-  !  but otherwise the physical is similar. The most common configuration is ELRA =
-  !  elastic lithosphere, relaxing asthenosphere.
-  !
-  ! The following config settings are relevant to the isostasy.
-  ! All of these are set in the [isostasy] section unless otherwise specified.
-  ! (1) To run with isostasy, set compute_isostasy = .true. in the [isostasy] section.
-  !     The default is 0 (no isostasy).
+  ! The following config settings (in the [isostasy] section) are relevant:
+  ! (1) To run with isostasy, set compute_isostasy = true
+  !     The default is false (no isostasy).
   ! (2) There are two lithosphere options:
-  !     * Local lithosphere: lithosphere = 0
-  !     * Elastic lithosphere: lithosphere = 1; this is the default
-  !     The parameter load_update_interval determines how often the elastic load is updated.
-  !     The default is 10 yr.  As long as the load is not recomputed too often, the cost of isostasy
-  !     should be minimal compared to the whole simulation.
+  !     * Local lithosphere: lithosphere_method = local
+  !     * Elastic lithosphere: lithosphere_method = elastic; this is the default.
+  !     The parameter load_update_interval determines how often the elastic load is updated; the default is 10 yr.
   !     The parameter flexural_rigidity controls the elastic rigidity; the default is 0.24e25 N m.
   ! (3) There are three asthenosphere options:
-  !     * Fluid asthenosphere: asthenosphere = 0
-  !     * Relaxing asthenosphere with a constant relaxation factor: asthenosphere = 1; this is the default.
-  !     * Relaxing asthenosphere with a laterally varying relaxation factor: asthenosphere = 2.
-  !     The parameter tau_relax_const is the relaxation time scale for asthenosphere = 1; the default is 3000 yr.
-  !     The 2D field tau_relax sets the relaxation time scale for asthenosphere = 2; it is read from an input file.
+  !     * Fluid asthenosphere: asthenosphere_method = fluid
+  !     * Relaxing asthenosphere with a constant relaxation factor: asthenosphere_method = relaxing; this is the default.
+  !       The parameter tau_relax_const is the constant time scale; the default is 3000 yr.
+  !     * Relaxing asthenosphere with a laterally varying relaxation factor: asthenosphere_method = relaxing_latvar.
+  !       The 2D field tau_relax sets the time scale; it is read from an input file.
   ! (4) The input_topg_method option determines how the relaxed topography (relx) is computed.
   !     This is the topography we would have eventually (after the asthenosphere fully relaxes) with zero load.
   !     The asthenosphere calculation continually adjusts the topography toward topg = relx - load.
@@ -77,6 +69,7 @@ module glissade_isostasy
   !       it retains this value on restart. This setting is appropriate if the topography has had time
   !       to adjust fully since the last major change in load, or if ongoing isostatic adjustment is small
   !       compared to the adjustment to be simulated.
+  ! The most common configuration is ELRA = elastic lithosphere, relaxing asthenosphere.
   !-------------------------------------------------------------------------
 
   ! Calculate isostatic adjustment due to changing surface loads
@@ -97,7 +90,7 @@ module glissade_isostasy
   public :: glissade_isostasy_init, glissade_isostasy_solve, verbose_isostasy
 
   logical :: verbose_isostasy = .false.
-  logical :: verbose_elastic = .false.  ! if true, print diagnostic messages
+  logical :: verbose_elastic = .false.
 
   ! Kelvin functions (used for the elastic lithosphere)
   real(kind=dp), parameter :: euler_gamma=0.577215664901532860606512d0 !< Euler's constant
@@ -242,12 +235,6 @@ contains
 
     type(parallel_type) :: parallel   ! info for parallel communication
 
-    !WHL - debug - for isostasy hack
-!    integer :: itest, jtest, rtest
-!    itest = model%diagnostics%idiag_local
-!    jtest = model%diagnostics%jdiag_local
-!    rtest = model%diagnostics%rdiag_local
-    
     parallel = model%parallel
 
     ! ------------------------------------------------------------------------
@@ -259,14 +246,9 @@ contains
        if (model%isostasy%nlith > 0) then
           if (mod(model%time%tstep_count, model%isostasy%nlith) == 0) then
 
-             ! isostasy hack:
-!             if (this_rank == rtest) write(iulog,*) 'Isostasy hack: Reduce thck by 20 m'
-!             model%geometry%thck = model%geometry%thck - 20.0d0
-!             model%geometry%thck = max(model%geometry%thck, 0.0d0)
-!             call point_diag(model%geometry%thck, 'adjusted thck', itest, jtest, rtest, 7, 7)
-
              call isostasy_icewaterload(model)
              model%isostasy%new_load = .true.
+
           end if
        endif  ! nlith > 0
 
@@ -549,14 +531,6 @@ contains
 !-------------------------------------------------------------------------
 
   ! Code for an elastic lithosphere; typically combined with a relaxing asthenosphere
-  !  Notes:
-  !  * This code is based on the isostasy_elastic module from the old Glide code.
-  !    It was copied to glissade, renamed and restructured in July 2026.
-  !  * The elastic lithosphere calculation is done on a single task.
-  !    When running in parallel runs, data are gathered onto the main task for the computation,
-  !    then scattered back to local processors.
-  !    This procedure does not scale well, although is is manageable on a 4 km mesh as long as
-  !    the update is done at a frequency of once every few decades or less.
 
   subroutine elastic_init(rbel, deltax, flexural_rigidity)
 
@@ -637,9 +611,6 @@ contains
        parallel)
 
     !> Calculate surface loading using an elastic lithosphere approximation.
-    !> The results match those of subroutine calc_elastic in the older Glide isostasy model.
-    !> The main difference is that this subroutine uses a global gather and broadcast
-    !  to enable each task to compute the load for locally owned cells only.
 
     use cism_parallel, only: this_rank, main_task, nhalo, parallel_type, &
          gather_var, broadcast, parallel_halo, parallel_globalindex
@@ -803,7 +774,6 @@ contains
   !!
   !! \author Magnus Hagdorn
   !! \date June 2000
-  !! Added to the Glissade dycore by William Lipscomb, July 2026
 
   !> set tolerance and maximum number of iterations
   subroutine set_kelvin(tol, jmax)
