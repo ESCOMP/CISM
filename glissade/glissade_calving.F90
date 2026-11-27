@@ -2212,7 +2212,7 @@ contains
        speed,                                     &  ! m/s
        cf_length,                                 &  ! m
        thck_effective,                            &  ! m
-       calving_minthck,                           &  ! m
+       calving_thck_threshold,                    &  ! m
        calving_dthck)                                ! m
 
     ! Calve ice that is thinner than a prescribed threshold.
@@ -2240,7 +2240,7 @@ contains
          thck_effective            ! effective thickness for calving (m)
 
     real(dp), intent(in) :: &
-         calving_minthck           ! target effective thickness (m) for the CF
+         calving_thck_threshold           ! target effective thickness (m) for the CF
 
     real(dp), dimension(nx,ny), intent(out) :: &
          calving_dthck             ! thickness lost due to calving (m)
@@ -2253,7 +2253,7 @@ contains
          lateral_rate               ! lateral calving rate (m/s)
 
     ! Compute thinning in calving-front cells whose effective thickness (H_eff = thck_effective)
-    !  is less than a prescribed minimum value (H_c = calving_minthck).
+    !  is less than a prescribed minimum value (H_c = calving_thck_threshold).
     !
     ! The lateral calving rate Cr is given by
     !
@@ -2284,7 +2284,7 @@ contains
           if (calving_front_mask(i,j) == 1) then
 
              lateral_rate(i,j) = &
-                  max(0.0d0, 1.0d0 + (calving_minthck - thck_effective(i,j))/calving_minthck) * speed(i,j)
+                  max(0.0d0, 1.0d0 + (calving_thck_threshold - thck_effective(i,j))/calving_thck_threshold) * speed(i,j)
              calving_dthck(i,j) = lateral_rate(i,j) * dt * thck_effective(i,j) * cf_length(i,j) / (dx*dy)
 
           endif   ! CF mask

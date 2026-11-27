@@ -1488,7 +1488,7 @@ module glissade_types
                                                     !> The initMIP value is 40 yr.
      real(dp) :: overwrite_acab_value = 0.0d0       !> acab value to apply in grid cells where overwrite_acab_mask = 1
                                                     !> input as m/yr ice, converted to model units
-     real(dp) :: overwrite_acab_thck_min = 0.0d0     !> overwrite acab where thck <= overwrite_acab_minthck
+     real(dp) :: overwrite_acab_thck_min = 0.0d0     !> overwrite acab where thck <= overwrite_acab_thck_min
      real(dp) :: artm_anomaly_const = 0.0d0         !> spatially uniform value of artm_anomaly (degC)
      real(dp) :: artm_anomaly_tstart = 0.0d0        !> time to start applying the anomaly (yr)
      real(dp) :: artm_anomaly_timescale = 0.0d0     !> number of years over which the artm anomaly is phased in linearly

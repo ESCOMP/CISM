@@ -69,7 +69,8 @@
                                     Avu,       Avv,           &
                                     bu,        bv,            &
                                     xu,        xv,            &
-                                    precond,   linear_solve_ncheck,  &
+                                    preconditioner,           &
+                                    linear_solve_ncheck,      &
                                     tolerance, maxiters,      &
                                     err,       niters,        &
                                     itest, jtest, rtest)
@@ -132,7 +133,7 @@
        xu, xv             ! u and v components of solution (i.e., uvel and vvel)
 
     integer, intent(in)  ::   &
-       precond           ! = 0 for no preconditioning
+       preconditioner           ! = 0 for no preconditioning
                          ! = 1 for diagonal preconditioning (best option for SSA-dominated flow)
 
     integer, intent(in)  :: &
@@ -228,7 +229,7 @@
 
     if (verbose_pcg .and. main_task) then
        write(iulog,*) 'Using native PCG solver (standard)'
-       write(iulog,*) 'tolerance, maxiters, precond =', tolerance, maxiters, precond
+       write(iulog,*) 'tolerance, maxiters, preconditioner =', tolerance, maxiters, preconditioner
     endif
 
     ! Compute array sizes for locally owned vertices
@@ -239,13 +240,13 @@
 
     call t_startf("pcg_precond_init")
 
-    if (precond == PRECONDITIONER_NONE) then    ! no preconditioner
+    if (preconditioner == PRECONDITIONER_NONE) then    ! no preconditioner
 
        if (verbose_pcg .and. main_task) then
           write(iulog,*) 'Using no preconditioner'
        endif
 
-    elseif (precond == PRECONDITIONER_DIAGONAL) then
+    elseif (preconditioner == PRECONDITIONER_DIAGONAL) then
 
        if (verbose_pcg .and. main_task) then
           write(iulog,*) 'Using diagonal matrix for preconditioning'
@@ -256,7 +257,7 @@
                                          Auu,        Avv,      &
                                          Adiagu,     Adiagv)
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then
 
        !WHL - debug
        if (verbose_tridiag .and. this_rank==rtest) then
@@ -291,7 +292,7 @@
             omega_u,       omega_v,        &
             denom_u,       denom_v)
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
 
        ! Allocate tridiagonal matrices
        ! Note: (i,j) indices are switced for the A_v matrices to reduce striding.
@@ -373,7 +374,7 @@
             omega_v,      denom_v,     &
             xuh_v,        xlh_v)
 
-    endif   ! precond
+    endif   ! preconditioner
 
     if (verbose_pcg .and. main_task) write(iulog,*) 'Done in PC setup'
 
@@ -453,12 +454,12 @@
 
        ! Compute PC(r) = solution z of Mz = r
 
-       if (precond == PRECONDITIONER_NONE) then      ! no preconditioning
+       if (preconditioner == PRECONDITIONER_NONE) then      ! no preconditioning
 
            zu(:,:) = ru(:,:)         ! PC(r) = r     
            zv(:,:) = rv(:,:)         ! PC(r) = r    
 
-       elseif (precond == PRECONDITIONER_DIAGONAL) then  ! diagonal preconditioning
+       elseif (preconditioner == PRECONDITIONER_DIAGONAL) then  ! diagonal preconditioning
 
           do j = 1, ny-1
           do i = 1, nx-1
@@ -475,7 +476,7 @@
           enddo    ! i
           enddo    ! j
 
-       elseif(precond == PRECONDITIONER_TRIDIAG_LOCAL) then  ! local
+       elseif(preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then  ! local
 
           if (verbose_tridiag .and. this_rank == rtest) then
              i = itest
@@ -526,7 +527,7 @@
           call staggered_parallel_halo(zu, parallel)
           call staggered_parallel_halo(zv, parallel)
 
-       elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
+       elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
 
           ! Use a global tridiagonal solver to find an approximate solution of A*z = r
           if (iter == 1) then
@@ -612,7 +613,7 @@
           call staggered_parallel_halo(zu, parallel)
           call staggered_parallel_halo(zv, parallel)
           
-       endif    ! precond
+       endif    ! preconditioner
 
        call t_stopf("pcg_precond")
 
@@ -827,7 +828,8 @@
                                      Avu,       Avv,           &
                                      bu,        bv,            &
                                      xu,        xv,            &
-                                     precond,   linear_solve_ncheck,  &
+                                     preconditioner,           &
+                                     linear_solve_ncheck,      &
                                      tolerance, maxiters,      &
                                      err,       niters,        &
                                      itest, jtest, rtest)
@@ -890,7 +892,7 @@
        xu, xv             ! u and v components of solution (i.e., uvel and vvel)
 
     integer, intent(in)  ::   &
-       precond           ! = 0 for no preconditioning
+       preconditioner           ! = 0 for no preconditioning
                          ! = 1 for diagonal preconditioning (best option for SSA-dominated flow)
 
     integer, intent(in)  :: &
@@ -1007,7 +1009,7 @@
     ! Typically allow up to 200 iterations with diagonal preconditioning, but only 100
     !  with tridiagonal, which usually converges faster.
 
-    if (precond == PRECONDITIONER_TRIDIAG_LOCAL .or. precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+    if (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL .or. preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
        maxiters_chrongear = maxiters_tridiag
     else
        maxiters_chrongear = maxiters
@@ -1015,7 +1017,7 @@
 
     if (verbose_pcg .and. main_task) then
        write(iulog,*) 'Using native PCG solver (Chronopoulos-Gear)'
-       write(iulog,*) 'tolerance, maxiters, precond =', tolerance, maxiters_chrongear, precond
+       write(iulog,*) 'tolerance, maxiters, preconditioner =', tolerance, maxiters_chrongear, preconditioner
     endif
 
     ! Compute array sizes for locally owned vertices
@@ -1026,13 +1028,13 @@
 
     call t_startf("pcg_precond_init")
 
-    if (precond == PRECONDITIONER_NONE) then    ! no preconditioner
+    if (preconditioner == PRECONDITIONER_NONE) then    ! no preconditioner
 
        if (verbose_pcg .and. main_task) then
           write(iulog,*) 'Using no preconditioner'
        endif
 
-    elseif (precond == PRECONDITIONER_DIAGONAL) then
+    elseif (preconditioner == PRECONDITIONER_DIAGONAL) then
 
        call setup_preconditioner_diag_2d(nx,       ny,         &
                                          indxA_2d,             &
@@ -1048,7 +1050,7 @@
           write(iulog,*) 'Av diag =', Adiagv(i,j)
        endif
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then
 
        !WHL - debug
        if (verbose_tridiag .and. this_rank==rtest) then
@@ -1083,7 +1085,7 @@
             omega_u,       omega_v,        &
             denom_u,       denom_v)
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
 
        ! Allocate tridiagonal preconditioning matrices
        ! Note: (i,j) indices are switced for the A_v matrices to reduce striding.
@@ -1164,7 +1166,7 @@
             omega_v,      denom_v,     &
             xuh_v,        xlh_v)
 
-    endif   ! precond
+    endif   ! preconditioner
 
     !WHL - debug
     if (verbose_pcg .and. main_task) write(iulog,*) 'Done in PC setup'
@@ -1256,12 +1258,12 @@
     ! From here on, call timers with 'iter' suffix because this can be considered the first iteration
     call t_startf("pcg_precond_iter")
 
-    if (precond == PRECONDITIONER_NONE) then      ! no preconditioning
+    if (preconditioner == PRECONDITIONER_NONE) then      ! no preconditioning
 
        zu(:,:) = ru(:,:)         ! PC(r) = r     
        zv(:,:) = rv(:,:)         ! PC(r) = r    
 
-    elseif (precond == PRECONDITIONER_DIAGONAL) then  ! diagonal preconditioning
+    elseif (preconditioner == PRECONDITIONER_DIAGONAL) then  ! diagonal preconditioning
 
        ! Solve Mz = r, where M is a diagonal matrix
        do j = 1, ny-1
@@ -1283,14 +1285,14 @@
        if (verbose_pcg .and. this_rank == rtest) then
 !          i = itest
 !          write(iulog,*) ' '
-!          write(iulog,*) 'zv solve with diagonal precond, this_rank, i =', this_rank, i
+!          write(iulog,*) 'zv solve with diagonal preconditioner, this_rank, i =', this_rank, i
 !          write(iulog,*) 'j, active, Adiagv, rv, zv, xv:'
 !          do j = staggered_jhi, staggered_jlo, -1
 !             write(iulog,'(i4, l4, 2f12.3, e12.3, f12.3)') j, active_vertex(i,j), Adiagv(i,j), rv(i,j), zv(i,j), xv(i,j)
 !          enddo
        endif
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then  ! local
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then  ! local
 
        if (verbose_tridiag .and. this_rank == rtest) then
           i = itest
@@ -1341,7 +1343,7 @@
        call staggered_parallel_halo(zu, parallel)
        call staggered_parallel_halo(zv, parallel)
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
 
        ! convert ru(nx-1,ny-1) to b_u(ilocal,jlocal)
        do j = 1, jlocal
@@ -1420,7 +1422,7 @@
        call staggered_parallel_halo(zu, parallel)
        call staggered_parallel_halo(zv, parallel)
 
-    endif    ! precond
+    endif    ! preconditioner
 
     call t_stopf("pcg_precond_iter")
 
@@ -1517,12 +1519,12 @@
 
        call t_startf("pcg_precond_iter")
 
-       if (precond == PRECONDITIONER_NONE) then      ! no preconditioning
+       if (preconditioner == PRECONDITIONER_NONE) then      ! no preconditioning
 
            zu(:,:) = ru(:,:)         ! PC(r) = r
            zv(:,:) = rv(:,:)         ! PC(r) = r    
 
-       elseif (precond == PRECONDITIONER_DIAGONAL) then  ! diagonal preconditioning
+       elseif (preconditioner == PRECONDITIONER_DIAGONAL) then  ! diagonal preconditioning
 
           do j = 1, ny-1
           do i = 1, nx-1
@@ -1539,7 +1541,7 @@
           enddo    ! i
           enddo    ! j
 
-       elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then   ! tridiagonal preconditioning with local solve
+       elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then   ! tridiagonal preconditioning with local solve
 
           ! Solve M*z = r, where M is a local tridiagonal matrix (one matrix per task)
 
@@ -1592,7 +1594,7 @@
              enddo
           endif
 
-       elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
+       elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
 
           !WHL - debug
           if (verbose_tridiag .and. this_rank == rtest) then
@@ -1693,7 +1695,7 @@
           call staggered_parallel_halo(zu, parallel)
           call staggered_parallel_halo(zv, parallel)
 
-       endif    ! precond
+       endif    ! preconditioner
 
        call t_stopf("pcg_precond_iter")
 

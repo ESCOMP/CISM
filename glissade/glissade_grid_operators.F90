@@ -826,22 +826,22 @@ contains
 
 !****************************************************************************
 
-  subroutine glissade_surface_elevation_gradient(nx,           ny,        &
-                                                 dx,           dy,        &
-                                                 itest, jtest, rtest,     &
-                                                 ice_mask,                &
-                                                 land_mask,               &
-                                                 usrf,         thck,      &
-                                                 topg,         eus,       &
-                                                 thcklim,                 &
-                                                 thck_gradient_ramp,      &
-                                                 ds_dx,        ds_dy,     &
-                                                 ho_gradient,             &
-                                                 ho_gradient_margin,      &
+  subroutine glissade_surface_elevation_gradient(nx,           ny,               &
+                                                 dx,           dy,               &
+                                                 itest, jtest, rtest,            &
+                                                 ice_mask,                       &
+                                                 land_mask,                      &
+                                                 usrf,         thck,             &
+                                                 topg,         eus,              &
+                                                 thcklim,                        &
+                                                 thck_gradient_ramp,             &
+                                                 ds_dx,        ds_dy,            &
+                                                 surface_gradient_method,        &
+                                                 surface_gradient_margin_method, &
                                                  max_slope)
 
     !----------------------------------------------------------------
-    ! Compute surface elevation gradients for different ho_gradient and ho_gradient_margin options.
+    ! Compute surface elevation gradients for different surface_gradient_method and surface_gradient_margin_method options.
     !
     ! The gradient at a given vertex is constructed from gradients at adjacent edges.
     ! Edge gradients are computed in the standard way, taking the difference between
@@ -872,15 +872,15 @@ contains
     !  This option works well at shelf margins but less well for land margins (e.g., the Halfar test case).
     !
     ! There are three ways to compute vertex gradients from edge gradients, as determined
-    !  by the ho_gradient option:
+    !  by the surface_gradient_method option:
     !
-    ! HO_GRADIENT = 0: Standard centered gradient, obtained by averaging the two nearest edge gradients
+    ! SURFACE_GRADIENT_METHOD_CENTERED = 0: Standard centered gradient, obtained by averaging the two nearest edge gradients
     !
-    ! HO_GRADIENT = 1: First-order upstream gradient, obtained by setting the vertex value to the
-    !                  nearest edge gradient on the higher-elevation side of the vertex
+    ! SURFACE_GRADIENT_METHOD_UPSTREAM1 = 1: First-order upstream gradient, obtained by setting the vertex value
+    !  to the nearest edge gradient on the higher-elevation side of the vertex
     !
-    ! HO_GRADIENT = 2: Second-order upstream gradient, obtained by setting the vertex value to a linear
-    !                  combination of the two nearest edge gradients on the higher-elevation side
+    ! SURFACE_GRADIENT_METHOD_UPSTREAM2 = 2: Second-order upstream gradient, obtained by setting the vertex value
+    !  to a linear combination of the two nearest edge gradients on the higher-elevation side
     !
     ! The centered gradient is usually most accurate, but it can lead to checkerboard noise
     !  in the surface elevation field, because a checkerboard pattern is invisible to the gradient.
@@ -918,10 +918,10 @@ contains
          ds_dx,                 & ! ds/dx at vertices
          ds_dy                    ! ds/dy at vertices
 
-    integer, intent(in) ::      &
-         ho_gradient,           & ! gradient type (centered, 1st-order upstream, or 2nd-order upstream)
-         ho_gradient_margin       ! option for computing gradients at ice sheet margin
-                                  ! see comments above
+    integer, intent(in) ::        &
+         surface_gradient_method, & ! gradient type (centered, 1st-order upstream, or 2nd-order upstream)
+         surface_gradient_margin_method   ! option for computing gradients at ice sheet margin
+                                          ! see comments above
 
     real(dp), intent(in), optional ::       &
          max_slope                ! maximum slope allowed for surface gradient computations (unitless)
@@ -957,7 +957,7 @@ contains
     ds_dx(:,:) = 0.0d0
     ds_dy(:,:) = 0.0d0
 
-    if (ho_gradient_margin == SURFACE_GRADIENT_MARGIN_METHOD_LAND) then
+    if (surface_gradient_margin_method == SURFACE_GRADIENT_MARGIN_METHOD_LAND) then
 
        ! Compute ds_dx and ds_dy on all edges, whether or not adjacent cells are ice-covered
        do j = 1, ny
@@ -972,7 +972,7 @@ contains
           enddo
        enddo
 
-    elseif (ho_gradient_margin == SURFACE_GRADIENT_MARGIN_METHOD_MARINE) then
+    elseif (surface_gradient_margin_method == SURFACE_GRADIENT_MARGIN_METHOD_MARINE) then
 
        ! Compute ds_dx and ds_dy only on edges with ice in each adjacent cell
        do j = 1, ny
@@ -991,7 +991,7 @@ contains
           enddo
        enddo
 
-    elseif (ho_gradient_margin == SURFACE_GRADIENT_MARGIN_METHOD_HYBRID) then
+    elseif (surface_gradient_margin_method == SURFACE_GRADIENT_MARGIN_METHOD_HYBRID) then
 
        ! compute ds_dx on east edges
        do j = 1, ny
@@ -1073,11 +1073,11 @@ contains
           enddo  ! i
        enddo   ! j
 
-    endif   ! ho_gradient_margin
+    endif   ! surface_gradient_margin_method
 
-    ! Average the edge gradients to the vertex, depending on the value of ho_gradient.
+    ! Average the edge gradients to the vertex, depending on the value of surface_gradient_method.
 
-    if (ho_gradient == SURFACE_GRADIENT_METHOD_CENTERED) then
+    if (surface_gradient_method == SURFACE_GRADIENT_METHOD_CENTERED) then
 
        ! Average the edge gradients to vertices using a centered approximation.
        ! This method is 2nd order accurate but can be subject to B grid noise.
@@ -1122,7 +1122,7 @@ contains
 !    enddo
 
 
-    elseif (ho_gradient == SURFACE_GRADIENT_METHOD_UPSTREAM1) then
+    elseif (surface_gradient_method == SURFACE_GRADIENT_METHOD_UPSTREAM1) then
 
        ! Take a one-sided, first-order-accurate upstream gradient.
        ! For ds_dx, use the east/west edge that is upstream in the y direction
@@ -1154,7 +1154,7 @@ contains
           enddo
        enddo
 
-    elseif (ho_gradient == SURFACE_GRADIENT_METHOD_UPSTREAM2) then
+    elseif (surface_gradient_method == SURFACE_GRADIENT_METHOD_UPSTREAM2) then
 
        ! Take a one-sided, second-order-accurate upstream gradient.
 
@@ -1188,7 +1188,7 @@ contains
           enddo
        enddo
 
-    endif   ! ho_gradient
+    endif   ! surface_gradient_method
 
     ! Optionally, limit ds/dx and ds/dy
 

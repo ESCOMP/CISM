@@ -1579,7 +1579,7 @@
        overwrite_acab,         &
        acab,                   &
        thck,                   &
-       overwrite_acab_minthck, &
+       thck_min,               &
        overwrite_acab_mask)
 
     use glissade_types
@@ -1587,7 +1587,7 @@
     ! If overwrite_acab /=0 , then set overwrite_acab_mask = 1 for grid cells
     !  where acab is to be overwritten.  Currently, three options are supported:
     ! (1) Overwrite acab where the input acab = 0 at initialization
-    ! (2) Overwrite acab where the input thck <= overwrite_acab_minthck at initialization
+    ! (2) Overwrite acab where the input thck <= thck_min at initialization
     ! (3) Overwrite acab based on an input mask
     !
     ! Note: This subroutine should be called only on initialization, not on restart.
@@ -1600,7 +1600,7 @@
          thck                     !> ice thickness (model units)
 
     real(dp), intent(in) ::  &
-         overwrite_acab_minthck   !> overwrite acab where thck <= overwrite_acab_minthck (model units)
+         thck_min                 !> overwrite acab where thck <= thck_min (model units)
 
     integer, dimension(:,:), intent(out) ::  &
          overwrite_acab_mask      !> = 1 where acab is overwritten, else = 0
@@ -1631,8 +1631,8 @@
        do j = 1, nsn
           do i = 1, ewn
 
-             ! Note the '<='.  If overwrite_acab_minthck = 0.d0, only ice-free cells are overwritten.
-             if (thck(i,j) <= overwrite_acab_minthck) then
+             ! Note the '<='.  If thck_min = 0.d0, only ice-free cells are overwritten.
+             if (thck(i,j) <= thck_min) then
                 overwrite_acab_mask(i,j) = 1
              else
                 overwrite_acab_mask(i,j) = 0

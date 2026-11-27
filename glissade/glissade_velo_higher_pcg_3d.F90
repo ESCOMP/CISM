@@ -71,7 +71,8 @@
                                     Avu,       Avv,           &
                                     bu,        bv,            &
                                     xu,        xv,            &
-                                    precond,   linear_solve_ncheck,  &
+                                    preconditioner,           &
+                                    linear_solve_ncheck,      &
                                     tolerance, maxiters,      &
                                     err,       niters,        &
                                     itest, jtest, rtest)
@@ -165,7 +166,7 @@
        xu, xv             ! u and v components of solution (i.e., uvel and vvel)
 
     integer, intent(in)  ::   &
-       precond           ! = 0 for no preconditioning
+       preconditioner           ! = 0 for no preconditioning
                          ! = 1 for diagonal preconditioning (best option for SSA-dominated flow)
                          ! = 2 for preconditioning with SIA solver (works well for SIA-dominated flow)
 
@@ -267,7 +268,7 @@
 
     if (verbose_pcg .and. main_task) then
        write(iulog,*) 'Using native PCG solver (standard)'
-       write(iulog,*) 'tolerance, maxiters, precond =', tolerance, maxiters, precond
+       write(iulog,*) 'tolerance, maxiters, preconditioner =', tolerance, maxiters, preconditioner
     endif
 
     ! Compute array sizes for locally owned vertices
@@ -278,13 +279,13 @@
 
     call t_startf("pcg_precond_init")
 
-    if (precond == PRECONDITIONER_NONE) then    ! no preconditioner
+    if (preconditioner == PRECONDITIONER_NONE) then    ! no preconditioner
 
        if (verbose_pcg .and. this_rank == rtest) then
           write(iulog,*) 'Using no preconditioner'
        endif
 
-    elseif (precond == PRECONDITIONER_DIAGONAL) then
+    elseif (preconditioner == PRECONDITIONER_DIAGONAL) then
 
        call setup_preconditioner_diag_3d(nx,       ny,         &
                                          nz,       indxA_3d,   &
@@ -300,7 +301,7 @@
           write(iulog,*) 'Avv diag =', Adiagv(:,i,j)
        endif
 
-    elseif (precond == PRECONDITIONER_SIA) then
+    elseif (preconditioner == PRECONDITIONER_SIA) then
 
        call setup_preconditioner_sia_3d(nx,        ny,       &
                                         nz,        indxA_3d, &
@@ -319,7 +320,7 @@
           enddo  ! i
        endif
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then
 
        ! Allocate tridiagonal preconditioning matrices
        allocate(Adiag_u   (nx-1,ny-1))
@@ -350,7 +351,7 @@
             omega_u,       omega_v,       &
             denom_u,       denom_v)
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
 
        ! Allocate tridiagonal preconditioning matrices
        ! Note: (i,j) indices are switched for the A_v matrices to reduce striding.
@@ -393,7 +394,7 @@
             xuh_u,         xuh_v,         &
             xlh_u,         xlh_v)
 
-    endif   ! precond
+    endif   ! preconditioner
 
     call t_stopf("pcg_precond_init")
 
@@ -467,12 +468,12 @@
 
        ! Compute PC(r) = solution z of Mz = r
 
-       if (precond == PRECONDITIONER_NONE) then      ! no preconditioning
+       if (preconditioner == PRECONDITIONER_NONE) then      ! no preconditioning
 
            zu(:,:,:) = ru(:,:,:)         ! PC(r) = r     
            zv(:,:,:) = rv(:,:,:)         ! PC(r) = r    
 
-       elseif (precond == PRECONDITIONER_DIAGONAL ) then  ! diagonal preconditioning
+       elseif (preconditioner == PRECONDITIONER_DIAGONAL ) then  ! diagonal preconditioning
 
           do j = 1, ny-1
           do i = 1, nx-1
@@ -491,7 +492,7 @@
           enddo    ! i
           enddo    ! j
 
-       elseif (precond == PRECONDITIONER_SIA) then   ! local vertical shallow-ice solver for preconditioning
+       elseif (preconditioner == PRECONDITIONER_SIA) then   ! local vertical shallow-ice solver for preconditioning
 
           call easy_sia_solver(nx,   ny,   nz,        &
                                active_vertex,         &
@@ -501,7 +502,7 @@
                                active_vertex,         &
                                Mvv,  rv,   zv)      ! solve Mvv*zv = rv for zv
 
-       elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then
+       elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then
 
           ! Use a local tridiagonal solver to find an approximate solution of A*z = r
 
@@ -519,7 +520,7 @@
                ru,            rv,            &  ! 3D residual
                zu,            zv)               ! approximate solution of Az = r
 
-       elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+       elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
 
           ! Use a global tridiagonal solver to find an approximate solution of A*z = r
 
@@ -549,7 +550,7 @@
                ru,              rv,              &  ! 3D residual
                zu,              zv)                 ! approximate solution of Az = r
 
-       endif    ! precond
+       endif    ! preconditioner
 
        call t_stopf("pcg_precond")
 
@@ -785,7 +786,8 @@
                                      Avu,       Avv,           &
                                      bu,        bv,            &
                                      xu,        xv,            &
-                                     precond,   linear_solve_ncheck,  &
+                                     preconditioner,           &
+                                     linear_solve_ncheck,      &
                                      tolerance, maxiters,      &
                                      err,       niters,        &
                                      itest, jtest, rtest)
@@ -930,7 +932,7 @@
        xu, xv             ! u and v components of solution (i.e., uvel and vvel)
 
     integer, intent(in)  ::   &
-       precond           ! = 0 for no preconditioning
+       preconditioner           ! = 0 for no preconditioning
                          ! = 1 for diagonal preconditioning (best option for SSA-dominated flow)
                          ! = 2 for preconditioning with SIA solver (works well for SIA-dominated flow)
 
@@ -1050,7 +1052,7 @@
     !  with tridiagonal, which usually converges faster.
 
     !TODO - Test whether maxiters_tridiag (currently = 100) is sufficient for convergence with 3D solver
-!!    if (precond == PRECONDITIONER_TRIDIAG_LOCAL .or. precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+!!    if (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL .or. preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
 !!       maxiters_chrongear = maxiters_tridiag
 !!    else
        maxiters_chrongear = maxiters
@@ -1058,7 +1060,7 @@
 
     if (verbose_pcg .and. this_rank == rtest) then
        write(iulog,*) 'Using native PCG solver (Chronopoulos-Gear)'
-       write(iulog,*) 'tolerance, maxiters, precond =', tolerance, maxiters_chrongear, precond
+       write(iulog,*) 'tolerance, maxiters, preconditioner =', tolerance, maxiters_chrongear, preconditioner
     endif
 
     ! Compute array sizes for locally owned vertices
@@ -1069,13 +1071,13 @@
 
     call t_startf("pcg_precond_init")
 
-    if (precond == PRECONDITIONER_NONE) then    ! no preconditioner
+    if (preconditioner == PRECONDITIONER_NONE) then    ! no preconditioner
 
        if (verbose_pcg .and. this_rank == rtest) then
           write(iulog,*) 'Using no preconditioner'
        endif
 
-    elseif (precond == PRECONDITIONER_DIAGONAL) then
+    elseif (preconditioner == PRECONDITIONER_DIAGONAL) then
 
        call setup_preconditioner_diag_3d(nx,       ny,         &
                                          nz,       indxA_3d,   &
@@ -1091,7 +1093,7 @@
           write(iulog,*) 'Avv diag =', Adiagv(:,i,j)
        endif
 
-    elseif (precond == PRECONDITIONER_SIA) then
+    elseif (preconditioner == PRECONDITIONER_SIA) then
 
        call setup_preconditioner_sia_3d(nx,        ny,       &
                                         nz,        indxA_3d, &
@@ -1110,7 +1112,7 @@
           enddo  ! i
        endif
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then
 
        ! Allocate tridiagonal preconditioning matrices
        allocate(Adiag_u   (nx-1,ny-1))
@@ -1141,7 +1143,7 @@
             omega_u,       omega_v,       &
             denom_u,       denom_v)
        
-    elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
 
        ! Allocate tridiagonal preconditioning matrices
        ! Note: (i,j) indices are switched for the A_v matrices to reduce striding.
@@ -1186,7 +1188,7 @@
             xuh_u,         xuh_v,         &
             xlh_u,         xlh_v)
 
-    endif   ! precond
+    endif   ! preconditioner
 
     call t_stopf("pcg_precond_init")
 
@@ -1277,12 +1279,12 @@
     ! From here on, call timers with 'iter' suffix because this can be considered the first iteration
     call t_startf("pcg_precond_iter")
 
-    if (precond == PRECONDITIONER_NONE) then   ! no preconditioning
+    if (preconditioner == PRECONDITIONER_NONE) then   ! no preconditioning
 
        zu(:,:,:) = ru(:,:,:)         ! PC(r) = r     
        zv(:,:,:) = rv(:,:,:)         ! PC(r) = r    
 
-    elseif (precond == PRECONDITIONER_DIAGONAL ) then  ! diagonal preconditioning
+    elseif (preconditioner == PRECONDITIONER_DIAGONAL ) then  ! diagonal preconditioning
 
        do j = 1, ny-1
        do i = 1, nx-1
@@ -1301,7 +1303,7 @@
        enddo    ! i
        enddo    ! j
 
-    elseif (precond == PRECONDITIONER_SIA) then   ! local vertical shallow-ice solver for preconditioning
+    elseif (preconditioner == PRECONDITIONER_SIA) then   ! local vertical shallow-ice solver for preconditioning
 
        call easy_sia_solver(nx,   ny,   nz,        &
                             active_vertex,         &
@@ -1311,7 +1313,7 @@
                             active_vertex,         &
                             Mvv,  rv,   zv)      ! solve Mvv*zv = rv for zv
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then
 
        ! Use a local tridiagonal solver to find an approximate solution of A*z = r
 
@@ -1329,7 +1331,7 @@
             ru,            rv,            &  ! 3D residual
             zu,            zv)               ! approximate solution of Az = r
 
-    elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then
+    elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then
 
        ! Use a global tridiagonal solver to find an approximate solution of A*z = r
 
@@ -1353,7 +1355,7 @@
             ru,              rv,              &  ! 3D residual
             zu,              zv)                 ! approximate solution of Az = r
 
-    endif    ! precond
+    endif    ! preconditioner
 
     call t_stopf("pcg_precond_iter")
 
@@ -1448,12 +1450,12 @@
 
        call t_startf("pcg_precond_iter")
 
-       if (precond == PRECONDITIONER_NONE) then   ! no preconditioning
+       if (preconditioner == PRECONDITIONER_NONE) then   ! no preconditioning
 
            zu(:,:,:) = ru(:,:,:)         ! PC(r) = r
            zv(:,:,:) = rv(:,:,:)         ! PC(r) = r    
 
-       elseif (precond == PRECONDITIONER_DIAGONAL ) then  ! diagonal preconditioning
+       elseif (preconditioner == PRECONDITIONER_DIAGONAL ) then  ! diagonal preconditioning
 
           do j = 1, ny-1
           do i = 1, nx-1
@@ -1472,7 +1474,7 @@
           enddo    ! i
           enddo    ! j
 
-       elseif (precond == PRECONDITIONER_SIA) then   ! local vertical shallow-ice solver for preconditioning
+       elseif (preconditioner == PRECONDITIONER_SIA) then   ! local vertical shallow-ice solver for preconditioning
 
           call easy_sia_solver(nx,   ny,   nz,        &
                                active_vertex,         &
@@ -1482,7 +1484,7 @@
                                active_vertex,         &
                                Mvv,  rv,   zv)      ! solve Mvv*zv = rv for zv
 
-       elseif (precond == PRECONDITIONER_TRIDIAG_LOCAL) then
+       elseif (preconditioner == PRECONDITIONER_TRIDIAG_LOCAL) then
 
           ! Use a local tridiagonal solver to find an approximate solution of A*z = r
 
@@ -1500,7 +1502,7 @@
                ru,            rv,            &  ! 3D residual
                zu,            zv)               ! approximate solution of Az = r
 
-       elseif (precond == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
+       elseif (preconditioner == PRECONDITIONER_TRIDIAG_GLOBAL) then   ! tridiagonal preconditioning with global solve
 
           ! Use a global tridiagonal solver to find an approximate solution of A*z = r
 
@@ -1524,7 +1526,7 @@
                ru,              rv,              &  ! 3D residual
                zu,              zv)                 ! approximate solution of Az = r
 
-       endif    ! precond
+       endif    ! preconditioner
 
        call t_stopf("pcg_precond_iter")
 

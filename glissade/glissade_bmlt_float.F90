@@ -503,7 +503,7 @@ module glissade_bmlt_float
                 do k = 1, ocean_data%nzocn
                    write(iulog,*) k, ocean_data%zocn(k)
                 enddo
-                write(iulog,*) 'gamma0 =', model%basal_melt%bmlt_float_gamma0
+                write(iulog,*) 'bmlt_float_gamma0 =', model%basal_melt%bmlt_float_gamma0
              endif
              call point_diag(ocean_data%basin_number(:,:), 'basin_number', itest, jtest, rtest, 7, 7)
              call point_diag(ocean_data%deltaT_ocn(:,:), 'deltaT_ocn', itest, jtest, rtest, 7, 7)
@@ -2549,7 +2549,7 @@ module glissade_bmlt_float
        itest,   jtest,    rtest,  &
        nbasin,                    &
        basin_number,              &
-       gamma0,                    &
+       bmlt_float_gamma0,         &
        thermal_forcing_lsrf,      &
        deltaT_ocn,                &
        thermal_forcing_basin_min, &
@@ -2583,7 +2583,7 @@ module glissade_bmlt_float
          basin_number             !> integer ID for each basin
 
     real(dp), intent(in) :: &
-         gamma0                   !> basal melt rate coefficient (m/yr)
+         bmlt_float_gamma0                   !> basal melt rate coefficient (m/yr)
 
     real(dp), dimension(nx,ny), intent(in) :: &
          thermal_forcing_lsrf,  & !> thermal forcing (K) at lower ice surface
@@ -2625,8 +2625,8 @@ module glissade_bmlt_float
     ! initialize
     bmlt_float(:,:) = 0.0d0
 
-    ! Note: gamma0 has units of m/yr; divide by scyr so bmlt_float has units of m/s
-    coeff = gamma0/scyr * ( (rhoo*cpw)/(rhoi*lhci) )**2
+    ! Note: bmlt_float_gamma0 has units of m/yr; divide by scyr so bmlt_float has units of m/s
+    coeff = bmlt_float_gamma0/scyr * ( (rhoo*cpw)/(rhoi*lhci) )**2
 
     if (bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_PARAM_ISMIP6_LOCAL) then
 
@@ -2683,7 +2683,7 @@ module glissade_bmlt_float
 
     elseif (bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL_SLOPE) then
 
-       ! same as nonlocal, but with larger gamma0, and multiplied by sin(theta_slope)
+       ! same as nonlocal, but with larger bmlt_float_gamma0, and multiplied by sin(theta_slope)
        ! see comments above regarding thermal_forcing_basin_min and thermal_forcing_basin_max
        do j = 1, ny
           do i = 1, nx
@@ -2722,7 +2722,7 @@ module glissade_bmlt_float
        parallel,                  &
        nbasin,                    &
        basin_number,              &
-       gamma0,                    &
+       bmlt_float_gamma0,         &
        thermal_forcing_basin_min, &
        thermal_forcing_basin_max, &
        thermal_forcing_lsrf,      &
@@ -2766,7 +2766,7 @@ module glissade_bmlt_float
          basin_number             !> integer ID for each basin
 
     real(dp), intent(in) :: &
-         gamma0                   !> basal melt rate coefficient (m/yr)
+         bmlt_float_gamma0                   !> basal melt rate coefficient (m/yr)
 
     real(dp), intent(in) :: &
          thermal_forcing_basin_min, &!> min basin-scale TF; can be applied to nonlocal and nonlocal-slope schemes
@@ -2828,7 +2828,7 @@ module glissade_bmlt_float
 
     ! initialize
 
-    coeff = (gamma0/scyr) * ( (rhoo*cpw)/(rhoi*lhci) )**2
+    coeff = (bmlt_float_gamma0/scyr) * ( (rhoo*cpw)/(rhoi*lhci) )**2
     deltaT_ocn = 0.0d0
     deltaT_ocn_basin = 0.0d0
     bmlt_float = 0.0d0
@@ -2881,7 +2881,7 @@ module glissade_bmlt_float
             itest,   jtest,    rtest,  &
             nbasin,                    &
             basin_number,              &
-            gamma0,                    &
+            bmlt_float_gamma0,         &
             thermal_forcing_lsrf,      &
             deltaT_ocn,                &
             thermal_forcing_basin_min, &
@@ -2997,7 +2997,7 @@ module glissade_bmlt_float
        itest,   jtest,    rtest,  &
        nbasin,                    &
        basin_number,              &
-       gamma0,                    &
+       bmlt_float_gamma0,         &
        thermal_forcing_lsrf,      &
        theta_slope,               &
        thermal_forcing_basin,     &
@@ -3030,7 +3030,7 @@ module glissade_bmlt_float
          basin_number             !> integer ID for each basin
 
     real(dp), intent(in) :: &
-         gamma0                   !> basal melt rate coefficient (m/yr)
+         bmlt_float_gamma0                   !> basal melt rate coefficient (m/yr)
 
     real(dp), dimension(nbasin), intent(in) :: &
          thermal_forcing_basin    !> thermal forcing averaged over each basin (deg C)
@@ -3065,8 +3065,8 @@ module glissade_bmlt_float
 
     ! initialize
 
-    ! Note: gamma0 has units of m/yr; dividing by scyr gives melt rates in m/s
-    coeff = (gamma0/scyr) * ( (rhoo*cpw)/(rhoi*lhci) )**2
+    ! Note: bmlt_float_gamma0 has units of m/yr; dividing by scyr gives melt rates in m/s
+    coeff = (bmlt_float_gamma0/scyr) * ( (rhoo*cpw)/(rhoi*lhci) )**2
     dTocn = 0.0d0
     bmlt_float_init = 0.0d0
     bmlt_float_new = 0.0d0
@@ -3119,7 +3119,7 @@ module glissade_bmlt_float
        ! nonlocal parameterization
        ! melt rate is a quadratic function of local thermal forcing and basin-average thermal forcing
        ! m = C * Fb * F0,
-       !    where C = coeff * gamma0, Fb = basin-average thermal forcing, and F0 = local thermal forcing
+       !    where C = coeff * bmlt_float_gamma0, Fb = basin-average thermal forcing, and F0 = local thermal forcing
        ! If Fb > 0 and F0 > 0, the increase in melt rate due to ocean warming dT is given by
        !    dm = C * Fb * dT, implying dT = C * Fb / dm
        ! If F0 < 0, then we have
@@ -3158,7 +3158,7 @@ module glissade_bmlt_float
 
     elseif (bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL_SLOPE) then
 
-       ! same as nonlocal, but with larger gamma0, and multiplied by sin(theta_slope)
+       ! same as nonlocal, but with larger bmlt_float_gamma0, and multiplied by sin(theta_slope)
 
        dTocn(i,j) = 0.0d0
 
