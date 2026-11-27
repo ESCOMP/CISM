@@ -311,21 +311,18 @@
     !       For the SIA solver, however, checkerboard noise is damped, because
     !        interior ice velocities are computed at cell edges rather than vertices.
     !
-    ! Possible settings for surface_gradient_margin_method:
-    !   SURFACE_GRADIENT_MARGIN_METHOD_LAND = 0
-    !   SURFACE_GRADIENT_MARGIN_METHOD_HYBRID = 1
-    !   SURFACE_GRADIENT_MARGIN_METHOD_MARINE = 2
-    !
-    ! gradient_margin_in = 0 computes gradients at all edges, even if one cell
-    !  if ice-free.  This is what Glide does, but is not appropriate if we have ice-covered
-    !  floating cells lying above ice-free ocean cells, because the gradient is too big.
-    !  It generally is the best choice for land-based shallow-ice problems.
-    ! gradient_margin_in = 1 computes gradients at edges where an ice-covered cell
-    !  lies above ice-free land. It should give the same results as method 0 for
-    !  problems without marine ice (unless there are nunataks).
-    ! gradient_margin_in = 2 computes gradients only at edges with ice-covered cells
-    !  on each side.  This is appropriate for problems with ice shelves, but is
-    !  is less accurate than options 0 or 1 for land-based problems (e.g., Halfar SIA).
+    ! The surface_gradient_margin_method option determines which edges are used:
+    !   SURFACE_GRADIENT_MARGIN_METHOD_LAND: all edges, even if one cell is ice-free.
+    !    This is what Glide does, but is not appropriate if we have ice-covered floating cells
+    !    lying above ice-free ocean cells, because the gradient is too big.
+    !    It generally is the best choice for land-based shallow-ice problems.
+    !   SURFACE_GRADIENT_MARGIN_METHOD_HYBRID and SURFACE_GRADIENT_MARGIN_METHOD_MARINE:
+    !    only edges with ice present in both adjacent cells. This is appropriate for problems
+    !    with ice shelves, but is less accurate than the land option for land-based problems
+    !    (e.g., Halfar SIA).
+    ! Note: The higher-order solvers use glissade_surface_elevation_gradient, in which the hybrid
+    !       option also computes gradients at edges where ice lies above ice-free land.
+    !       This SIA solver does not support that option; it treats hybrid like marine.
 
     call glissade_gradient(nx,           ny,       &
                            dx,           dy,       &
@@ -333,7 +330,7 @@
                            usrf,                   &
                            dusrf_dx,     dusrf_dy, &
                            ice_mask,               &
-                           gradient_margin_in = surface_gradient_margin_method)
+                           use_all_edges = (surface_gradient_margin_method == SURFACE_GRADIENT_MARGIN_METHOD_LAND))
 
     if (verbose_sia .and. main_task) then
        write(iulog,*) ' '

@@ -5837,7 +5837,7 @@
                               work1,                    &
                               dwork1_dx,    dwork1_dy,  &
                               ice_mask,                 &
-                              gradient_margin_in = 1)
+                              use_all_edges = .false.)
 
        call glissade_gradient(nx,           ny,         &
                               dx,           dy,         &
@@ -5845,7 +5845,7 @@
                               work2,                    &
                               dwork2_dx,    dwork2_dy,  &
                               ice_mask,                 &
-                              gradient_margin_in = 1)
+                              use_all_edges = .false.)
 
        call glissade_gradient(nx,           ny,         &
                               dx,           dy,         &
@@ -5853,7 +5853,7 @@
                               work3,                    &
                               dwork3_dx,    dwork3_dy,  &
                               ice_mask,                 &
-                              gradient_margin_in = 1)
+                              use_all_edges = .false.)
 
        ! loop over locally owned active vertices
        do j = staggered_jlo, staggered_jhi

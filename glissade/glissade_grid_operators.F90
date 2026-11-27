@@ -307,7 +307,7 @@ contains
                                field,                   &
                                df_dx,        df_dy,     &
                                ice_mask,                &
-                               gradient_margin_in)
+                               use_all_edges)
 
     !----------------------------------------------------------------
     ! Given a scalar variable f on the unstaggered grid (dimension nx, ny),
@@ -316,10 +316,10 @@ contains
     !
     ! The gradient at a given vertex is taken as the average of the edge gradients
     !  on either side of the vertex.
-    ! If gradient_margin_in = 0, then gradients are computed at all edges, even if
-    !  one or both cells is ice-free (cf. stagger_margin_in above).
-    ! If gradient_margin_in = 1, then gradients are computed only for edges with
-    !   ice-covered cells (ice_mask = 1) in each adjacent cells. Other edges are ignored.
+    ! If use_all_edges = .true. (the default), then gradients are computed at all edges,
+    !  even if one or both cells is ice-free (cf. stagger_margin_in above).
+    ! If use_all_edges = .false., then gradients are computed only for edges with
+    !  ice present (ice_mask = 1) in each adjacent cell. Other edges are ignored.
     !----------------------------------------------------------------
 
     !----------------------------------------------------------------
@@ -345,15 +345,15 @@ contains
     integer, dimension(nx,ny), intent(in), optional ::        &
        ice_mask                 ! = 1 where ice is present, else = 0
 
-    integer, intent(in), optional ::    &
-       gradient_margin_in       ! 0: Compute edge gradient when either cell is ice-covered
-                                ! 1: Compute edge gradient only when both cells have ice
+    logical, intent(in), optional ::    &
+       use_all_edges            ! true: compute the edge gradient at all edges (default)
+                                ! false: compute the edge gradient only when both cells have ice
 
     !--------------------------------------------------------
     ! Local variables
     !--------------------------------------------------------
 
-    integer :: gradient_margin
+    logical :: all_edges
 
     integer :: i, j
 
@@ -372,14 +372,14 @@ contains
     edge_mask_x(:,:) = .false.
     edge_mask_y(:,:) = .false.
 
-    if (present(gradient_margin_in)) then
-       gradient_margin = gradient_margin_in
+    if (present(use_all_edges)) then
+       all_edges = use_all_edges
     else
-       gradient_margin = 0  ! default is to average over all cells, including those where ice is absent
+       all_edges = .true.  ! default is to average over all cells, including those where ice is absent
     endif
 
-    if (gradient_margin == 1 .and. .not.present(ice_mask)) then
-       call write_log('Must pass in ice_mask to compute gradient with gradient_margin = 1', GM_FATAL)
+    if (.not.all_edges .and. .not.present(ice_mask)) then
+       call write_log('Must pass in ice_mask to compute gradient with use_all_edges = .false.', GM_FATAL)
     endif
 
     !--------------------------------------------------------
@@ -392,12 +392,12 @@ contains
 
     ! Create masks identifying edges that will be used in gradient computations
 
-    if (gradient_margin == 0) then
+    if (all_edges) then
 
        edge_mask_x(:,:) = .true.       ! true for all edges
        edge_mask_y(:,:) = .true.
 
-    elseif (gradient_margin == 1) then
+    else   ! only edges with ice on both sides
 
        ! mask for east and west cell edges
        do j = 1, ny
@@ -421,7 +421,7 @@ contains
           enddo
        enddo
 
-    endif  ! gradient_margin
+    endif  ! all_edges
 
     ! Compute gradient at vertices by averaging gradient at adjacent edges.
     ! Ignore edges with edge_mask = F
@@ -1329,8 +1329,8 @@ contains
     theta_slope = 0.0d0
 
     ! Compute the x and y components of the surface gradient at vertices
-    ! Note: With gradient_margin_in = 1, edge gradients are computed only for edges
-    !        with slope_mask = 1 on either side.
+    ! Note: With use_all_edges = .false., edge gradients are computed only for edges
+    !        with slope_mask = 1 on both sides.
     !       For instance, if slope_mask = 1 for floating cells only, then dz_dx = dz_dy = 0
     !        for grounded regions.
 
@@ -1340,7 +1340,7 @@ contains
                            zsfc,                      &
                            stag_dz_dx,   stag_dz_dy,  &
                            slope_mask,                &
-                           gradient_margin_in = 1)
+                           use_all_edges = .false.)
 
     ! Interpolate the gradient components to cell centers
 
@@ -1477,8 +1477,8 @@ contains
     endif
 
     ! Compute the x and y components of the surface gradient at cell vertices.
-    ! Note: With gradient_margin_in = 1, edge gradients are computed only for edges
-    !        with slope_mask = 1 on either side.
+    ! Note: With use_all_edges = .false., edge gradients are computed only for edges
+    !        with slope_mask = 1 on both sides.
     !       For instance, if slope_mask = 1 for floating cells only, then dz_dx = dz_dy = 0
     !        for grounded regions.
 
@@ -1488,7 +1488,7 @@ contains
                            zsfc,                      &
                            dz_dx,        dz_dy,       &
                            slope_mask,                &
-                           gradient_margin_in = 1)
+                           use_all_edges = .false.)
 
     ! Compute the magnitude of the gradient
     slope = sqrt(dz_dx**2 + dz_dy**2)
