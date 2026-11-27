@@ -1781,7 +1781,6 @@
 
 !=======================================================================
 
-  !TODO - Make the logic consistent with the 2d subroutine above
   subroutine glissade_add_3d_anomaly(var3d,                 &
                                      var3d_anomaly,         &
                                      anomaly_tstart,        &

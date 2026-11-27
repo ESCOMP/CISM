@@ -1505,7 +1505,6 @@ contains
     if (present(theta_slope_x)) theta_slope_x = atan(abs(dz_dx))
     if (present(theta_slope_y)) theta_slope_y = atan(abs(dz_dy))
 
-
     ! Optionally, compute the direction of steepest descent
     if (present(phi_slope)) then
        phi_slope = 0.0d0

@@ -89,10 +89,6 @@ contains
   ! subroutine to calculate map of beta sliding parameter, based on 
   ! user input ("sliding_law" flag, from config file as "sliding_law").
 
-  ! NOTE: Previously, the input arguments were assumed to be dimensionless
-  ! and were rescaled in this routine.  Now the input arguments are
-  ! assumed to have the units given below.
-
   !TODO: Determine whether beta should be limited to a max value, e.g. 1.d8.
   !      Earlier comments suggested that very high values might be numerically unstable.
 
@@ -247,7 +243,7 @@ contains
        enddo   ! ns
 
     case(SLIDING_LAW_PSEUDO_PLASTIC_OLD)  ! older method, retained for backward compatibility
-                                      ! TODO: Remove the old method when no longer the CESM default
+                                          ! TODO: Remove the old method when no longer the CESM default
 
        q  = basal_physics%pseudo_plastic_q
        u0 = basal_physics%pseudo_plastic_u0
@@ -291,22 +287,22 @@ contains
        enddo   ! ns
 
     case(SLIDING_LAW_YIELD_PICARD)  ! take input value for till yield stress and force beta to be implemented such
-                                ! that plastic-till sliding behavior is enforced (see additional notes in documentation).
+                                    ! that plastic-till sliding behavior is enforced (see additional notes in documentation).
 
-      !!! NOTE: Eventually, this option could provide the till yield stress as calculate from the basal processes submodel.
+      !!! NOTE: Eventually, this option could provide the till yield stress as calculated from a basal processes submodel.
       !!!       Currently, to enable sliding over plastic till, simply specify the value of "beta" as 
       !!!       if it were the till yield stress (in units of Pascals).
       
        beta(:,:) = basal_physics%mintauf(:,:) &                                          ! plastic yield stress (Pa)
                          / dsqrt( thisvel(:,:)**2 + othervel(:,:)**2 + (smallnum)**2 )   ! velocity components (m/yr)
 
-      !!! since beta is updated here, communicate that info to halos
       call staggered_parallel_halo(beta, parallel)
 
     case(SLIDING_LAW_NO_SLIP)      ! frozen (u=v=0) ice-bed interface
 
        !Note: This option is redundant in that it could be implemented using sliding_law = beta_constant
-       !      But keeping it for historical reasons since many config files use it
+       !      But keeping it for historical reasons since several config files use it
+       !TODO: Deprecate this option
 
        beta(:,:) = basal_physics%beta_large      ! Pa yr/m  (= 1.0d10 by default)
 
@@ -578,7 +574,6 @@ contains
        ! do nothing
 
    end select
-
 
    ! Multiply beta by f_ground to reduce friction at partly grounded vertices.
    ! Note: With a GLP, f_ground will have values between 0 and 1 at vertices adjacent to the GL.

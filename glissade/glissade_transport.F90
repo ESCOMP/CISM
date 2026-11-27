@@ -64,7 +64,7 @@
   contains
 
 !=======================================================================
-!
+
     subroutine glissade_transport_setup_tracers(model,        &
                                                 transport_tracers_in)
       
@@ -291,8 +291,6 @@
       !
       ! Optionally, the remapping scheme can be replaced with a simple
       ! first-order upwind scheme.
-      !
-      ! author William H. Lipscomb, LANL
       !
       ! input/output arguments
 
@@ -1007,8 +1005,6 @@
       ! Check whether values of conserved quantities have changed.
       ! An error probably means that ghost cells are treated incorrectly.
       !
-      ! author William H. Lipscomb, LANL
-      !
       ! input/output arguments
 
       real(dp), intent(in) ::     &
@@ -1110,8 +1106,6 @@
     ! or second-order accurate.
     !
     ! Note: The cost of this subroutine scales as nlyr; a previous version scaled as nlyr^2.
-    !
-    ! Author: William Lipscomb, LANL
 
     use glissade_types, only: VERTICAL_REMAP_ORDER_SECOND
 
@@ -1446,7 +1440,7 @@
       ! first-order upwind transport algorithm
       !
       !
-      ! Authors: Elizabeth Hunke and William Lipscomb, LANL
+      ! Authors: Elizabeth Hunke and William Lipscomb
       !
       ! input/output arguments
 

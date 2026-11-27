@@ -3614,7 +3614,6 @@ contains
     ! Apply one of several types of calving mask
     !===================================================================
 
-
     !-------------------------------------------------------------------- 
     ! Remove floating ice based on ice_fraction_retreat_mask.
     !--------------------------------------------------------------------
@@ -3699,7 +3698,6 @@ contains
        endwhere
 
     endif   ! force_retreat_floating_ice
-
 
     !--------------------------------------------------------------------
     ! Apply a binary mask for runs without a subgrid calving front parameterization

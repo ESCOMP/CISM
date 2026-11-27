@@ -3037,12 +3037,10 @@
              ! Call linear PCG solver, compute uvel and vvel on local processor
              !------------------------------------------------------------------------
 
-             !WHL - Passing itest, jtest, rtest for debugging
-
              call t_startf('glissade_pcg_slv_struct')
 
              if (linear_solver == LINEAR_SOLVER_PCG_CHRONGEAR) then   ! use Chronopoulos-Gear PCG algorithm
-                                                                ! (better scaling for large problems)
+                                                                      ! (better scaling for large problems)
                 call pcg_solver_chrongear_2d(nx,           ny,                    &
                                              parallel,                            &
                                              indxA_2d,       active_vertex,       &
@@ -3084,7 +3082,7 @@
              call t_startf('glissade_pcg_slv_struct')
 
              if (linear_solver == LINEAR_SOLVER_PCG_CHRONGEAR) then   ! use Chronopoulos-Gear PCG algorithm
-                                                                ! (better scaling for large problems)
+                                                                      ! (better scaling for large problems)
 
                 call pcg_solver_chrongear_3d(nx,             ny,                  &
                                              nz,             parallel,            &
@@ -6928,9 +6926,9 @@
 
     integer, intent(in) :: &
        efvs_method       ! method for computing effective viscosity
-                       ! 0 = constant value
-                       ! 1 = proportional to flow factor
-                       ! 2 = nonlinear function of effective strain rate 
+                         ! 0 = constant value
+                         ! 1 = proportional to flow factor
+                         ! 2 = nonlinear function of effective strain rate 
 
     integer, intent(in) :: &
        stokes_approx     ! option for Stokes approximation (BP, SSA, SIA)
@@ -7120,13 +7118,13 @@
     !----------------------------------------------------------------
 
     integer, intent(in) :: &
-       efvs_method          ! method for computing effective viscosity
+       efvs_method        ! method for computing effective viscosity
                           ! 0 = constant value
                           ! 1 = proportional to flow factor
                           ! 2 = nonlinear function of effective strain rate 
 
     real(dp), intent(in) :: &
-       efvs_const      ! constant value of effective viscosity (Pa yr)
+       efvs_const         ! constant value of effective viscosity (Pa yr)
                           ! (used for option EFVS_METHOD_CONSTANT)
 
     real(dp), intent(in) :: &
@@ -10354,9 +10352,9 @@
                       maxdiff = abs(val2 - val1)
                       rmax = this_rank; imax = i; jmax = j; mmax = m
                    endif
-                   ! if difference is small, then fix the asymmetry by averaging values
                    !WHL - Here and below, I commented out the code to average asymmetric values.
                    !      The hope is that the asymmetries are too small to matter.
+                   ! if difference is small, then fix the asymmetry by averaging values
                    ! else print a warning and abort
                    if ( abs(val2-val1) < eps11*abs(diag_entry) ) then
 !                      avg_val = 0.5d0 * (val1 + val2)

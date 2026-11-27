@@ -96,8 +96,6 @@
     !
     !  The SIA-based preconditioning optional is not available for a 2D solve.
     ! 
-    !  TODO: Add a tridiagonal preconditioning option to this subroutine,
-    !        as for subroutine pcg_solver_chrongear_2d.
     !---------------------------------------------------------------
 
     !---------------------------------------------------------------

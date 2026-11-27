@@ -51,8 +51,7 @@ module glissade_types
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-  ! Constants that describe the options available
-  ! We use these integer parameters elsewhere in the code to avoid hardwiring of option numbers.
+  ! User-configurable options and parameters
   !
   ! Options are given by name in the config file. For each such option, a parameter array of
   ! type option_choice (glimmer_config) lists the integer value, the name and the description of
@@ -894,6 +893,7 @@ module glissade_types
                                                                  !> values between 0 and 1
     real(dp),dimension(:,:),pointer :: reference_thck => null()  !> reference thickness giving upper limit for retreating ice
 
+    !TODO - Move the following three fields to removal_type
     ! fields for ice removal, e.g., removal of ice caps
     real(dp),dimension(:,:),pointer :: removal_thck => null()        !> thickness loss of ice removed in grid cell
     real(dp),dimension(:,:),pointer :: removal_rate => null()        !> rate of ice removal (m/yr ice)
@@ -1503,7 +1503,6 @@ module glissade_types
 
      !TODO - Remove the equivalent glacier variables
 
-
     !> [climate] options (parameters are above)
 
     integer :: smb_input_units = SMB_INPUT_UNITS_M_ICE_PER_YR
@@ -1633,7 +1632,6 @@ module glissade_types
      real(dp), dimension(:), pointer :: cf_uvel => null()    !> ice speed at CF (m/s), u component along each axis
      real(dp), dimension(:), pointer :: cf_vvel => null()    !> ice speed at CF (m/s), v component along each axis
 
-
     !> [calving] options (parameters are above)
 
     integer :: calving_law = CALVING_LAW_FLOAT_ZERO
@@ -1722,7 +1720,6 @@ module glissade_types
      real(dp) :: ztop_tfavg = -200.d0                  !> top end of depth range (m) for thermal_forcing_applied
      real(dp) :: zbot_tfavg = -500.d0                  !> bottom end of depth range (m) for thermal_forcing_applied
 
-
     !> [lateral_melt] switch
 
     integer :: lateral_melt_method = LATERAL_MELT_METHOD_NONE
@@ -1774,7 +1771,6 @@ module glissade_types
     real(dp) :: pmp_offset = 5.0d0        ! offset of initial Tbed from pressure melting point temperature (deg C)
     real(dp) :: pmp_threshold = 1.0d-3    ! bed is assumed thawed where Tbed >= pmptemp - pmp_threshold (deg C)
 
-
     !> [temperature] keys
 
     integer :: temperature_method = TEMPERATURE_METHOD_PROGNOSTIC
@@ -1809,8 +1805,6 @@ module glissade_types
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   type glissade_inversion_type
-
-     !TODO - Break into different derived types for each kind of inversion?
 
      ! parameters for initializing inversion fields
      real(dp) :: &
@@ -1927,7 +1921,6 @@ module glissade_types
      real(dp) :: bmlt_anomaly_timescale = 0.0d0     !> number of years over which the bmlt_float anomaly is phased in linearly
                                                     !> If set to zero, then the anomaly is applied immediately.
 
-
     !> [basal_melt] options (parameters are above)
 
     integer :: bmlt_float_method = BMLT_FLOAT_METHOD_NONE
@@ -2027,7 +2020,6 @@ module glissade_types
      integer :: &
           thermal_forcing_anomaly_basin = 0         !> basin where anomaly is applied;
                                                     !> for default value of 0, apply to all basins
-
 
     !> [ocean_data] options (parameters are above)
 
@@ -2222,7 +2214,6 @@ module glissade_types
           imask => null()                     !> 2D mask; indicates whether glaciers are present in the input file
                                               !> TODO - Remove this field?  Easily derived from initial thickness > 0.
 
-
     !> [glaciers] switch
 
     logical :: enable_glaciers = .false.
@@ -2322,7 +2313,6 @@ module glissade_types
      real(dp) :: effecpress_delta = 0.02d0       !> min value for effecpress N relative to overburden (unitless)
      real(dp) :: bpmp_threshold = 0.1d0          !> temperature range over which N ramps up from a small value to overburden (deg C)
      real(dp) :: haf_threshold = 500.d0          !> thickness at which height above flotation is capped (m)
-
 
     !> [basal_hydro] switch
 
@@ -2522,6 +2512,7 @@ module glissade_types
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   type glissade_isos_elastic_type
+
      !> Holds data used by isostatic adjustment calculations
 
      real(dp) :: d = 0.24d25                !> flexural rigidity (N m)
@@ -2533,6 +2524,7 @@ module glissade_types
   end type glissade_isos_elastic_type
 
   type glissade_isostasy_type
+
      !> contains isostasy configuration
 
      integer :: lithosphere_method = LITHOSPHERE_METHOD_ELASTIC
@@ -2678,7 +2670,9 @@ module glissade_types
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   type glissade_global_type    ! type containing all of the above for an ice sheet model instance
-    integer              :: model_id = 0 !> identifier of this model instance (1..N, where N is the number of ice sheets in this run)
+
+    integer              :: model_id = 0 !> identifier of this model instance
+                                         !> (1,...N, where N is the number of ice sheets in this run)
     type(glissade_grid_type)     :: grid
     type(glissade_options_type)  :: options
     type(glissade_geometry_type) :: geometry
@@ -2942,7 +2936,7 @@ contains
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%f_ground)
     call coordsystem_allocate(model%grid%ice_grid,  model%geometry%f_ground_cell)
 
-    ! Basal Physics
+    ! basal physics arrays
     call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%bpmp_mask)
     call coordsystem_allocate(model%grid%ice_grid, model%basal_physics%effecpress)
     call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%effecpress_stag)
@@ -2950,7 +2944,7 @@ contains
     call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%c_space_factor_stag)
     call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%mintauf)
 
-    ! bmlt arrays
+    ! basal melt arrays
     call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt)
     call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_applied)
     call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_applied_tavg)
@@ -2975,7 +2969,7 @@ contains
     allocate(model%ocean_data%deltaT_ocn_basin(model%ocean_data%nbasin))
     model%ocean_data%deltaT_ocn_basin = 0.0d0   ! computed only for some deltaT_ocn options, but always written
 
-    ! glacier options
+    ! glacier arrays
     if (model%glaciers%enable_glaciers) then
        call coordsystem_allocate(model%grid%ice_grid, model%glaciers%rgi_glacier_id)
        call coordsystem_allocate(model%grid%ice_grid, model%glaciers%cism_glacier_id)
