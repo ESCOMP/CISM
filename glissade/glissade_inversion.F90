@@ -480,7 +480,7 @@ contains
                model%inversion%inversion_damping_factor,    &
                model%basal_physics%powerlaw_c_max,          &
                model%basal_physics%powerlaw_c_min,          &
-               model%geometry%f_ground,                     &
+               model%grounding_line%f_ground,               &
                stag_thck,                                   &  ! m
                stag_thck_obs,                               &  ! m
                stag_dthck_dt,                               &  ! m/s
@@ -516,7 +516,7 @@ contains
                model%inversion%inversion_damping_factor,    &
                model%basal_physics%coulomb_c_max,           &
                model%basal_physics%coulomb_c_min,           &
-               model%geometry%f_ground,                     &
+               model%grounding_line%f_ground,               &
                stag_thck,                                   &  ! m
                stag_thck_obs,                               &  ! m
                stag_dthck_dt,                               &  ! m/s
@@ -775,7 +775,7 @@ contains
             model%inversion%inversion_deltaT_ocn_length_scale, & ! m
             deltaT_ocn_relax,                                  &  ! degC
             model%inversion%inversion_damping_factor,          &
-            model%geometry%f_ground_cell,                      &
+            model%grounding_line%f_ground_cell,                &
             model%geometry%thck,                               &  ! m
             thck_obs,                                          &  ! m
             model%geometry%dthck_dt,                           &  ! m/s

@@ -849,15 +849,6 @@ module glissade_types
     real(dp),dimension(:,:),pointer :: usrf_obs => null()
     !> observed upper surface elevation (m)
 
-    real(dp),dimension(:,:),pointer :: f_flotation => null() 
-    !> flotation function, > 0 for floating ice and <= 0 for grounded ice
-
-    real(dp),dimension(:,:),pointer :: f_ground => null() 
-    !> The fractional area at each vertex which is grounded
-
-    real(dp),dimension(:,:),pointer :: f_ground_cell => null() 
-    !> The fractional area in each cell which is grounded
-
     real(dp),dimension(:,:,:),pointer :: ice_age => null()
     !> The age of a given ice layer; units are s internally, yr for I/O
 
@@ -1309,6 +1300,16 @@ module glissade_types
     !>          (without extrapolation to ice-free ocean, as in an older version)
     !> \item[3] Like (2), but with a correction for topg
     !> \end{description}
+
+    ! fields related to the grounding line
+    real(dp),dimension(:,:),pointer :: f_flotation => null() 
+    !> flotation function, > 0 for floating ice and <= 0 for grounded ice
+
+    real(dp),dimension(:,:),pointer :: f_ground => null() 
+    !> The fractional area at each vertex which is grounded
+
+    real(dp),dimension(:,:),pointer :: f_ground_cell => null() 
+    !> The fractional area in each cell which is grounded
 
   end type glissade_grounding_line_type
 
@@ -2918,9 +2919,9 @@ contains
     call coordsystem_allocate(model%grid%ice_grid,  model%geometry%thck_old)
     call coordsystem_allocate(model%grid%velo_grid, model%velocity%velo_sfc_obs)
     call coordsystem_allocate(model%grid%velo_grid, model%velocity%velo_sfc)
-    call coordsystem_allocate(model%grid%ice_grid,  model%geometry%f_flotation)
-    call coordsystem_allocate(model%grid%velo_grid, model%geometry%f_ground)
-    call coordsystem_allocate(model%grid%ice_grid,  model%geometry%f_ground_cell)
+    call coordsystem_allocate(model%grid%ice_grid,  model%grounding_line%f_flotation)
+    call coordsystem_allocate(model%grid%velo_grid, model%grounding_line%f_ground)
+    call coordsystem_allocate(model%grid%ice_grid,  model%grounding_line%f_ground_cell)
 
     ! basal physics arrays
     call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%bpmp_mask)
@@ -3616,12 +3617,12 @@ contains
         deallocate(model%geometry%thck_old)
     if (associated(model%geometry%tracers)) &
         deallocate(model%geometry%tracers)
-    if (associated(model%geometry%f_flotation)) &
-        deallocate(model%geometry%f_flotation)
-    if (associated(model%geometry%f_ground)) &
-        deallocate(model%geometry%f_ground)
-    if (associated(model%geometry%f_ground_cell)) &
-        deallocate(model%geometry%f_ground_cell)
+    if (associated(model%grounding_line%f_flotation)) &
+        deallocate(model%grounding_line%f_flotation)
+    if (associated(model%grounding_line%f_ground)) &
+        deallocate(model%grounding_line%f_ground)
+    if (associated(model%grounding_line%f_ground_cell)) &
+        deallocate(model%grounding_line%f_ground_cell)
 
     ! climate arrays
 

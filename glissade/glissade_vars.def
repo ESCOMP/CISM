@@ -1572,14 +1572,14 @@ load:          1
 dimensions:    time, y1, x1
 units:         unitless
 long_name:     flotation function
-data:          data%geometry%f_flotation
+data:          data%grounding_line%f_flotation
 load:          0
 
 [f_ground]
 dimensions:    time, y0, x0
 units:         unitless [0,1]
 long_name:     grounded ice fraction
-data:          data%geometry%f_ground
+data:          data%grounding_line%f_ground
 standard_name: grounded_fraction
 load:          0
 
@@ -1587,7 +1587,7 @@ load:          0
 dimensions:    time, y1, x1
 units:         unitless [0,1]
 long_name:     grounded ice fraction in cells
-data:          data%geometry%f_ground_cell
+data:          data%grounding_line%f_ground_cell
 standard_name: grounded_fraction_cell
 load:          0
 

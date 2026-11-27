@@ -1349,7 +1349,7 @@ contains
          model%climate%eus,                                            & ! m
          model%climate%artm_corrected,                                 & ! deg C
          model%grounding_line%grounding_line_param,                    &
-         model%geometry%f_ground_cell,                                 & ! [0,1]
+         model%grounding_line%f_ground_cell,                           & ! [0,1]
          model%temperature%bheatflx,                                   & ! W/m2
          model%temperature%bfricflx,                                   & ! W/m2
          model%temperature%bhydroflx,                                  & ! W/m2
@@ -2159,15 +2159,15 @@ contains
                                     model%grounding_line%grounding_line_param, &
                                     model%grounding_line%flotation_function,   &
                                     model%grounding_line%fground_no_glp,       &
-                                    model%geometry%f_flotation,                &
-                                    model%geometry%f_ground,                   &
-                                    model%geometry%f_ground_cell)
+                                    model%grounding_line%f_flotation,          &
+                                    model%grounding_line%f_ground,             &
+                                    model%grounding_line%f_ground_cell)
 
     if (verbose_glp) then
        if (this_rank == rtest) write(iulog,*) 'Called GLP subroutine, grounding_line_param =', model%grounding_line%grounding_line_param
-       call point_diag(model%geometry%f_flotation, 'f_flotation', itest, jtest, rtest, 7, 7, '(f10.5)')
-       call point_diag(model%geometry%f_ground, 'f_ground at vertex', itest, jtest, rtest, 7, 7, '(f10.5)')
-       call point_diag(model%geometry%f_ground_cell, 'f_ground_cell', itest, jtest, rtest, 7, 7, '(f10.5)')
+       call point_diag(model%grounding_line%f_flotation, 'f_flotation', itest, jtest, rtest, 7, 7, '(f10.5)')
+       call point_diag(model%grounding_line%f_ground, 'f_ground at vertex', itest, jtest, rtest, 7, 7, '(f10.5)')
+       call point_diag(model%grounding_line%f_ground_cell, 'f_ground_cell', itest, jtest, rtest, 7, 7, '(f10.5)')
     endif
 
     ! Compute the thickness tendency dH/dt from one step to the next (m/s)
@@ -2263,7 +2263,7 @@ contains
                               model%flow_law%flow_factor_float,          &
                               model%grounding_line%grounding_line_param, &
                               floating_mask,                             &
-                              model%geometry%f_ground_cell,              &
+                              model%grounding_line%f_ground_cell,        &
                               model%temperature%waterfrac,               &
                               model%calving%damage,                      &
                               model%flow_law%damage_flwa_feedback)

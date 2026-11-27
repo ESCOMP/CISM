@@ -430,9 +430,9 @@ module glissade_bmlt_float
          model%grounding_line%grounding_line_param, &
          model%grounding_line%flotation_function,   &
          model%grounding_line%fground_no_glp,       &
-         model%geometry%f_flotation,                &
-         model%geometry%f_ground,                   &
-         model%geometry%f_ground_cell)
+         model%grounding_line%f_flotation,          &
+         model%grounding_line%f_ground,             &
+         model%grounding_line%f_ground_cell)
 
     ! Note: Most of the following code is ignored on a standard restart but applied with a hybrid restart.
 
@@ -717,7 +717,7 @@ module glissade_bmlt_float
             floating_mask,                            &
             ocean_mask,                               &
             model%geometry%marine_connection_mask,    &
-            model%geometry%f_ground_cell,             &
+            model%grounding_line%f_ground_cell,       &
             model%geometry%thck,                      &   ! m
             model%geometry%lsrf,                      &   ! m
             model%geometry%topg,                      &   ! m
@@ -954,7 +954,7 @@ module glissade_bmlt_float
                floating_mask,                                          &
                ocean_mask,                                             &
                model%geometry%marine_connection_mask,                  &
-               model%geometry%f_ground_cell,                           &
+               model%grounding_line%f_ground_cell,                     &
                model%geometry%thck,                                    & ! m
                model%geometry%lsrf,                                    & ! m
                model%geometry%topg,                                    & ! m
@@ -978,7 +978,7 @@ module glissade_bmlt_float
                floating_mask,                                     &
                ocean_mask,                                        &
                model%geometry%marine_connection_mask,             &
-               model%geometry%f_ground_cell,                      &
+               model%grounding_line%f_ground_cell,                &
                model%geometry%thck,                               & ! m
                model%geometry%lsrf,                               & ! m
                model%geometry%topg,                               & ! m
@@ -1050,9 +1050,9 @@ module glissade_bmlt_float
           ! This option ensures smooth changes in bmlt_float as the GL migrates.
           ! However, it might allow spurious melting of grounded ice near the GL.
 
-          where (model%geometry%f_ground_cell > 0.0d0)
+          where (model%grounding_line%f_ground_cell > 0.0d0)
              model%basal_melt%bmlt_float = model%basal_melt%bmlt_float   &
-                                         * (1.0d0 - model%geometry%f_ground_cell)
+                                         * (1.0d0 - model%grounding_line%f_ground_cell)
           endwhere
 
        elseif (model%grounding_line%grounding_line_bmlt == GROUNDING_LINE_BMLT_ZERO_GROUNDED) then
@@ -1062,7 +1062,7 @@ module glissade_bmlt_float
           ! This option ensures no spurious melting of grounded ice near the GL.
           ! However, it may underestimate melting of floating ice near the GL, especially on coarser grids.
 
-          where (model%geometry%f_ground_cell > tiny(0.0d0))
+          where (model%grounding_line%f_ground_cell > tiny(0.0d0))
              model%basal_melt%bmlt_float = 0.0d0
           endwhere
 
@@ -1132,7 +1132,7 @@ module glissade_bmlt_float
           write(iulog,*) 'After glissade_bmlt_float_solve, grounding_line_bmlt =', model%grounding_line%grounding_line_bmlt
        endif
        if (model%grounding_line%grounding_line_param == GROUNDING_LINE_PARAM_DELUXE) then
-          call point_diag(1.0d0 - model%geometry%f_ground_cell, '1 - f_ground_cell', itest, jtest, rtest, 7, 7)
+          call point_diag(1.0d0 - model%grounding_line%f_ground_cell, '1 - f_ground_cell', itest, jtest, rtest, 7, 7)
        else
           call point_diag(floating_mask, 'floating_mask', itest, jtest, rtest, 7, 7)
        endif

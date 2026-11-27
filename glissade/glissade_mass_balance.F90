@@ -450,11 +450,11 @@
           call point_diag(model%climate%acab*scyr, 'acab (m/yr)', itest, jtest, rtest, 7, 7)
        endif
 
-       where (model%geometry%f_ground_cell < 1.0d0 .and. model%geometry%dthck_dt_obs_basin < 0.0d0)
+       where (model%grounding_line%f_ground_cell < 1.0d0 .and. model%geometry%dthck_dt_obs_basin < 0.0d0)
           ! floating ice is thinning in obs; apply a positive correction to acab
           ! Note: Both acab and dthck_dt_obs_basin have units of m/s
           model%climate%acab = model%climate%acab &
-               - (1.0d0 - model%geometry%f_ground_cell) * (model%geometry%dthck_dt_obs_basin)
+               - (1.0d0 - model%grounding_line%f_ground_cell) * (model%geometry%dthck_dt_obs_basin)
        endwhere
 
        if (verbose_smb) then

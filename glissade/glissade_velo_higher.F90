@@ -1085,9 +1085,9 @@
      sigma    => model%grid%sigma(:)
      stagsigma=> model%grid%stagsigma(:)
      stagwbndsigma=> model%grid%stagwbndsigma(:)
-     f_ground => model%geometry%f_ground(:,:)
-     f_ground_cell => model%geometry%f_ground_cell(:,:)
-     f_flotation => model%geometry%f_flotation(:,:)
+     f_ground => model%grounding_line%f_ground(:,:)
+     f_ground_cell => model%grounding_line%f_ground_cell(:,:)
+     f_flotation => model%grounding_line%f_flotation(:,:)
 
      temp     => model%temperature%temp
      flwa     => model%temperature%flwa(:,:,:)

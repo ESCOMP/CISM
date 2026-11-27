@@ -853,18 +853,18 @@ contains
             model%grounding_line%grounding_line_param, &
             model%grounding_line%flotation_function,   &
             model%grounding_line%fground_no_glp,       &
-            model%geometry%f_flotation,                &
-            model%geometry%f_ground,                   &
-            model%geometry%f_ground_cell)
+            model%grounding_line%f_flotation,          &
+            model%grounding_line%f_ground,             &
+            model%grounding_line%f_ground_cell)
 
        call remove_isthmuses(&
-            nx,           ny,              &
-            itest, jtest, rtest,           &
-            model%calving%f_ground_threshold, &
-            model%geometry%thck,           &
-            model%geometry%f_ground_cell,  &
-            floating_mask,                 &
-            ocean_mask,                    &
+            nx,           ny,                   &
+            itest, jtest, rtest,                &
+            model%calving%f_ground_threshold,   &
+            model%geometry%thck,                &
+            model%grounding_line%f_ground_cell, &
+            floating_mask,                      &
+            ocean_mask,                         &
             model%calving%calving_thck)
 
     endif  ! remove isthmuses
@@ -905,9 +905,9 @@ contains
             model%grounding_line%grounding_line_param, &
             model%grounding_line%flotation_function,   &
             model%grounding_line%fground_no_glp,       &
-            model%geometry%f_flotation,                &
-            model%geometry%f_ground,                   &
-            model%geometry%f_ground_cell)
+            model%grounding_line%f_flotation,          &
+            model%grounding_line%f_ground,             &
+            model%grounding_line%f_ground_cell)
 
        ! Remove icebergs.
        ! Icebergs are defined as floating cells that do not have a path through active cells
@@ -919,7 +919,7 @@ contains
             itest, jtest, rtest,                  &
             model%calving%f_ground_threshold,     &
             model%geometry%thck,                  &  ! m
-            model%geometry%f_ground_cell,         &
+            model%grounding_line%f_ground_cell,   &
             ice_mask,                             &
             floating_mask,                        &
             land_mask,                            &
@@ -3655,14 +3655,14 @@ contains
                                        model%grounding_line%grounding_line_param, &
                                        model%grounding_line%flotation_function,   &
                                        model%grounding_line%fground_no_glp,       &
-                                       model%geometry%f_flotation,                &
-                                       model%geometry%f_ground,                   &
-                                       model%geometry%f_ground_cell)
+                                       model%grounding_line%f_flotation,          &
+                                       model%grounding_line%f_ground,             &
+                                       model%grounding_line%f_ground_cell)
 
        ! Identify floating or weakly grounded cells with ice_fraction_retreat_mask exceeding a prescribed threshold.
        ! Note: f_ground_threshold is also used to identify weakly grounded cells in the algorithms
        !       to remove icebergs and isthmuses.  It would be possible to create a separate parameter for forced retreat.
-       where (model%geometry%f_ground_cell < model%calving%f_ground_threshold .and. &
+       where (model%grounding_line%f_ground_cell < model%calving%f_ground_threshold .and. &
               model%geometry%ice_fraction_retreat_mask > retreat_mask_threshold)
           retreat_mask = 1
        elsewhere
