@@ -89,11 +89,8 @@ contains
     ! Note: The sigma levels are written to the log when they are computed (glissade_load_sigma).
     call glissade_read_sigma(model,config)
 
-    !WHL - Moved isostasy configuration to glissade_setup
-!    call isos_readconfig(model%isos,config)
-!    call isos_printconfig(model%isos)
-
     ! read mapping from config file
+    !TODO - Old comment below; see if it's still valid
     ! **** Use of dew and dns here is an ugly fudge that
     ! **** allows the use of old [GLINT projection] config section
     ! **** for backwards compatibility. It will be deleted soon.
@@ -191,7 +188,7 @@ contains
     ! The sections are read in the order in which they are written to the log (glissade_printconfig).
     ! A section is read whenever it is present; if it is absent, its keys keep their default values.
     ! Note: The presence of a section does not turn on its feature; the feature's switch does
-    !       (e.g., isostasy, lateral_melt_method, bwat_method, enable_glaciers).
+    !       (e.g., compute_isostasy, lateral_melt_method, bwat_method, enable_glaciers).
     !       The handlers only read values, so reading a section for a feature that is off
     !       has no effect on the results.
     ! Note: The ocean and atmosphere levels (nzocn, dzocn, zocn, nbasin in [ocean_data]; nzatm, zatm in [climate])
@@ -426,21 +423,21 @@ contains
 
     type(glissade_global_type)  :: model !> model instance
 
-    ! convert dt from yr to s
-    model%time%dt     = model%time%tinc * scyr
+    ! compute dt by converting model%time%tinc from yr to s
+    model%time%dt = model%time%tinc * scyr
 
-    ! scale calving parameters
-    model%calving%calving_timescale = model%calving%calving_timescale * scyr                ! convert from yr to s
-    model%calving%cliff_timescale = model%calving%cliff_timescale * scyr    ! convert from yr to s
+    ! scale calving parameters (yr to s)
+    model%calving%calving_timescale = model%calving%calving_timescale * scyr
+    model%calving%cliff_timescale = model%calving%cliff_timescale * scyr
 
-    ! scale basal traction parameter
+    ! scale basal traction parameter (1/yr to 1/s)
     model%basal_physics%btrc_const = model%basal_physics%btrc_const/scyr
 
-    ! scale inversion parameters
-    model%inversion%inversion_babc_timescale = model%inversion%inversion_babc_timescale * scyr    ! convert yr to s
-    model%inversion%inversion_deltaT_ocn_timescale = model%inversion%inversion_deltaT_ocn_timescale * scyr   ! yr to s
+    ! scale inversion parameters (yr to s)
+    model%inversion%inversion_babc_timescale = model%inversion%inversion_babc_timescale * scyr
+    model%inversion%inversion_deltaT_ocn_timescale = model%inversion%inversion_deltaT_ocn_timescale * scyr
 
-    ! scale SMB/acab parameterss
+    ! scale SMB/acab parameters (1/yr to 1/s)
     model%climate%overwrite_acab_value = model%climate%overwrite_acab_value/scyr
 
     ! scale basal_hydro parameters
@@ -623,6 +620,8 @@ contains
   !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   ! grid sizes
 
+  ! Grid options and parameters
+
   subroutine handle_grid(section, model)
     use glimmer_config
     use glissade_types
@@ -660,8 +659,6 @@ contains
 
   subroutine print_grid(model)
 
-    ! Grid options and parameters
-
     use glissade_types
     use glimmer_log
     use glissade_log_config
@@ -692,7 +689,6 @@ contains
   end subroutine print_grid
 
 !--------------------------------------------------------------------------------
-
 
   ! Sigma levels
   subroutine handle_sigma(section, model)
@@ -731,7 +727,8 @@ contains
 
 !--------------------------------------------------------------------------------
 
-  ! time
+  ! Time options and parameters
+
   subroutine handle_time(section, model)
     use glimmer_config
     use glissade_types
@@ -797,8 +794,6 @@ contains
 
   subroutine print_time(model)
 
-    ! Time options and parameters
-
     use glissade_types
     use glimmer_log
     use glissade_log_config
@@ -857,8 +852,6 @@ contains
 
   subroutine print_diagnostics(model)
 
-    ! Diagnostic options
-
     use glissade_types
     use glimmer_log
     use glissade_log_config
@@ -890,7 +883,8 @@ contains
 
 !--------------------------------------------------------------------------------
 
-  ! options
+  ! General model options
+
   subroutine handle_options(section, model)
 
     use glimmer_config
@@ -916,8 +910,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_options(model)
-
-    ! General options
 
     use glissade_types
     use glimmer_log
@@ -945,7 +937,8 @@ contains
 
 !--------------------------------------------------------------------------------
 
-  ! parameters
+  ! Numerical options and parameters
+
   subroutine handle_numerics(section, model)
 
     ! Numerical options and parameters: computational blocks, reproducible sums,
@@ -974,8 +967,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_numerics(model)
-
-    ! Numerical options and parameters
 
     use glissade_types
     use glimmer_log
@@ -1016,7 +1007,8 @@ contains
 
   subroutine handle_constants(section, model)
 
-    ! Physical constants.
+    ! Physical constants
+
     !Note: The following physical constants have default values in glimmer_physcon.F90.
     !      Some test cases (e.g., MISMIP) specify different values. The default values
     !       can therefore be overridden by the user in the config file.
@@ -1050,7 +1042,6 @@ contains
 
   subroutine print_constants(model)
 
-    ! Physical constants
     ! Note: In CESM runs, CISM uses the CESM shared constants, which are written here.
 
     use glissade_types
@@ -1076,8 +1067,7 @@ contains
 
   subroutine handle_initialization(section, model)
 
-    ! Adjustments of the input fields at initialization: thickness, topography and
-    ! upper surface.
+    ! Options for adjusting input fields at initialization
 
     use glimmer_config
     use glissade_types
@@ -1095,8 +1085,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_initialization(model)
-
-    ! Options and parameters for adjusting the input fields at initialization
 
     use glissade_types
     use glimmer_log
@@ -1117,7 +1105,7 @@ contains
 
   subroutine handle_velocity(section, model)
 
-    ! Velocity options: Stokes approximation, effective viscosity, and surface gradient.
+    ! Velocity options: Stokes approximation, effective viscosity, and surface gradient
 
     use glimmer_config
     use glissade_types
@@ -1131,7 +1119,8 @@ contains
     call GetLogical(section,'diva_slope_correction',          model%velocity%diva_slope_correction)
     call GetOption(section,'efvs_method',                    efvs_method_choices, model%velocity%efvs_method)
     call GetOption(section,'surface_gradient_method',        surface_gradient_method_choices, model%velocity%surface_gradient_method)
-    call GetOption(section,'surface_gradient_margin_method', surface_gradient_margin_method_choices, model%velocity%surface_gradient_margin_method)
+    call GetOption(section,'surface_gradient_margin_method', surface_gradient_margin_method_choices, &
+         model%velocity%surface_gradient_margin_method)
 
     ! parameters
     call GetValue(section,'efvs_const',    model%velocity%efvs_const)
@@ -1143,8 +1132,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_velocity(model)
-
-    ! Velocity options and parameters
 
     use glissade_types
     use glimmer_log
@@ -1184,7 +1171,7 @@ contains
   subroutine handle_velocity_solver(section, model)
 
     ! Velocity solver options: nonlinear iteration, linear solver and preconditioner,
-    ! and the assembly of the matrix terms.
+    ! and the assembly of the matrix terms
 
     use glimmer_config
     use glissade_types
@@ -1216,8 +1203,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_velocity_solver(model)
-
-    ! Velocity solver options
 
     use glissade_types
     use glimmer_log
@@ -1321,8 +1306,6 @@ contains
 
   subroutine print_advection(model)
 
-    ! Advection options
-
     use glissade_types
     use glimmer_log
     use glissade_log_config
@@ -1344,7 +1327,7 @@ contains
 
     ! Ice temperature: the temperature (or enthalpy) scheme, its initialization,
     ! the dissipation term, the order of the thermal and transport solves, and
-    ! the pressure-melting-point parameters.
+    ! the pressure-melting-point parameters
 
     use glimmer_config
     use glissade_types
@@ -1367,8 +1350,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_temperature(model)
-
-    ! Temperature options and parameters
 
     use glissade_types
     use glimmer_log
@@ -1427,8 +1408,6 @@ contains
 
   subroutine print_flow_law(model)
 
-    ! Flow law options and parameters
-
     use glissade_types
     use glimmer_log
     use glissade_log_config
@@ -1455,7 +1434,7 @@ contains
   subroutine handle_basal_physics(section, model)
 
     ! Basal physics: the sliding law and its friction parameters, beta limits,
-    ! and the effective pressure used by the sliding laws.
+    ! and the effective pressure used by the sliding laws
 
     use glimmer_config
     use glissade_types
@@ -1523,8 +1502,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_basal_physics(model)
-
-    ! Basal physics (sliding law and basal friction) options and parameters
 
     use glissade_types
     use glimmer_log
@@ -1758,6 +1735,8 @@ contains
 
   subroutine handle_basal_hydro(section, model)
 
+    ! Basal hydrology options and parameters
+
     use glimmer_config
     use glissade_types
     implicit none
@@ -1799,8 +1778,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_basal_hydro(model)
-
-    ! Basal hydrology options and parameters
 
     use glissade_types
     use glimmer_log
@@ -1907,8 +1884,6 @@ contains
 
   subroutine print_grounding_line(model)
 
-    ! Grounding-line options
-
     use glissade_types
     use glimmer_log
     use glissade_log_config
@@ -1948,7 +1923,7 @@ contains
   subroutine handle_basal_melt(section, model)
 
     ! Basal melting of floating ice: the bmlt_float scheme and its parameters,
-    ! anomaly forcing, and whether basal melt enters the continuity equation.
+    ! anomaly forcing, and whether basal melt enters the continuity equation
 
     use glimmer_config
     use glissade_types
@@ -1959,7 +1934,8 @@ contains
 
     ! options
     call GetOption(section,'bmlt_float_method',                bmlt_float_method_choices, model%basal_melt%bmlt_float_method)
-    call GetOption(section,'bmlt_float_thermal_forcing_param', bmlt_float_thermal_forcing_param_choices, model%basal_melt%bmlt_float_thermal_forcing_param)
+    call GetOption(section,'bmlt_float_thermal_forcing_param', bmlt_float_thermal_forcing_param_choices, &
+         model%basal_melt%bmlt_float_thermal_forcing_param)
     call GetLogical(section,'bmlt_float_init',                  model%basal_melt%bmlt_float_init)
     call GetOption(section,'deltaT_ocn_method',                deltaT_ocn_method_choices, model%basal_melt%deltaT_ocn_method)
     call GetLogical(section,'enable_bmlt_anomaly',              model%basal_melt%enable_bmlt_anomaly)
@@ -1993,8 +1969,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_basal_melt(model)
-
-    ! Basal melting of floating ice: options and parameters
 
     use glissade_types
     use glimmer_log
@@ -2073,6 +2047,8 @@ contains
 
   subroutine handle_calving(section, model)
 
+    ! Calving options and parameters
+
     use glimmer_config
     use glissade_types
     implicit none
@@ -2119,9 +2095,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_calving(model)
-
-    ! Calving options and parameters.
-    ! Note: remove_isthmuses = .true. requires remove_icebergs = .true. (for stability).
 
     use glissade_types
     use glimmer_log
@@ -2241,6 +2214,8 @@ contains
 
   subroutine handle_lateral_melt(section, model)
 
+    ! Lateral melt options and parameters
+
     use glimmer_config
     use glissade_types
     implicit none
@@ -2261,8 +2236,6 @@ contains
   !--------------------------------------------------------------------------------
 
   subroutine print_lateral_melt(model)
-
-    ! Lateral melt options and parameters
 
     use glissade_types
     use glimmer_log
@@ -2312,8 +2285,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_removal(model)
-
-    ! Ice removal options
 
     use glissade_types
     use glimmer_log
@@ -2493,9 +2464,6 @@ contains
 
   subroutine print_climate(model, config)
 
-    ! Surface climate (SMB and surface temperature) options and parameters,
-    ! and the atmosphere levels (read or set by glissade_get_zatm), written if there is more than one level
-
     use glissade_types
     use glimmer_config
     use glimmer_log
@@ -2668,7 +2636,7 @@ contains
 
   subroutine handle_ocean_data(section, model)
 
-    ! Ocean data (thermal forcing) for the thermal-forcing basal melt schemes.
+    ! Ocean data (thermal forcing) for the thermal-forcing basal melt schemes
 
     use glimmer_config
     use glissade_types
@@ -2695,8 +2663,7 @@ contains
 
   subroutine print_ocean_data(model, config)
 
-    ! Ocean data (thermal forcing) options and parameters, and the ocean levels and basins.
-    ! The options and parameters are written only for the thermal-forcing basal melt scheme, which uses them;
+    ! Note: The options and parameters are written only for the thermal-forcing basal melt scheme, which uses them;
     ! the levels and basins are written when they are given in the config file (see glissade_get_zocn).
 
     use glissade_types
@@ -2765,7 +2732,7 @@ contains
 
   subroutine handle_geothermal(section, model)
 
-    ! Geothermal heat flux: uniform (geothermal_flux) or read from the input file.
+    ! Geothermal heat flux options and parameters: uniform (geothermal_flux) or read from the input file
 
     use glimmer_config
     use glissade_types
@@ -2782,8 +2749,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_geothermal(model)
-
-    ! Geothermal heat flux option and parameter
 
     use glissade_types
     use glimmer_log
@@ -2805,6 +2770,9 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine handle_isostasy(section, model)
+
+    ! Isostasy options and parameters
+
     use glimmer_config
     use glissade_types
     implicit none
@@ -2824,8 +2792,6 @@ contains
 !--------------------------------------------------------------------------------
 
   subroutine print_isostasy(model)
-
-    ! Isostasy options and parameters
 
     use glissade_types
     use glimmer_log
@@ -2897,8 +2863,7 @@ contains
 
   subroutine print_inversion(model)
 
-    ! Inversion parameters.
-    ! The section is written only when an inversion is selected: powerlaw_c_method or
+    ! Note: The section is written only when an inversion is selected: powerlaw_c_method or
     ! coulomb_c_method in [basal_physics], deltaT_ocn_method in [basal_melt], or
     ! glacier_powerlaw_c_method in [glaciers].
 
@@ -2968,6 +2933,8 @@ contains
 
   subroutine handle_glaciers(section, model)
 
+    ! Glacier options and parameters
+
     use glimmer_config
     use glissade_types
     implicit none
@@ -3007,7 +2974,6 @@ contains
 
   subroutine print_glaciers(model)
 
-    ! Glacier options and parameters.
     ! Note: length_scale_factor is used only with scale_area = .true. (see glissade_glacier_init).
     ! The parameters of the glacier powerlaw_c inversion are written in [inversion].
 
@@ -3098,7 +3064,8 @@ contains
     !------------------------------------------------------------------------------------
     type(glissade_global_type), intent (in) :: model  !> Derived type holding all model info
 
-    integer, intent(in) :: model_id  !> identifier of this ice sheet instance (1 - N, where N is the total number of ice sheet models in this run)
+    integer, intent(in) :: model_id  !> identifier of this ice sheet instance
+                                     !> (1,...N, where N is the total number of ice sheet models in this run)
 
     !------------------------------------------------------------------------------------
 
