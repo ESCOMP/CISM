@@ -100,13 +100,7 @@ contains
 !    call isos_readconfig(model%isos,config)
 !    call isos_printconfig(model%isos)
 
-    ! read mapping from config file
-    ! **** Use of dew and dns here is an ugly fudge that
-    ! **** allows the use of old [GLINT projection] config section
-    ! **** for backwards compatibility. It will be deleted soon.
-    ! **** (You have been warned!)
-    ! **** N.B. Here, dew and dns are unscaled - i.e. real distances in m
-
+    ! read the map projection, if any; dew and dns are used only for the deprecated [GLINT projection] section
     call glimmap_readconfig(model%projection,   config,   &
                             model%numerics%dew, model%numerics%dns)
 
