@@ -831,6 +831,12 @@ module glissade_types
     real(dp),dimension(:,:),pointer :: stagthck => null()
     !> ice thickness averaged onto the staggered grid (m)
 
+    ! horizontal derivatives of thickness and upper surface elevation on the staggered grid
+    real(dp),dimension(:,:),pointer :: dthckdew => null() !> E-W derivative of thickness
+    real(dp),dimension(:,:),pointer :: dusrfdew => null() !> E-W derivative of upper surface elevation
+    real(dp),dimension(:,:),pointer :: dthckdns => null() !> N-S derivative of thickness
+    real(dp),dimension(:,:),pointer :: dusrfdns => null() !> N-S derivative of upper surface elevation
+
     real(dp),dimension(:,:),pointer :: usrf => null()
     ! elevation of the upper ice surface (m)
 
@@ -985,25 +991,6 @@ module glissade_types
 
  end type glissade_mass_flux_type
 
-  !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-  type glissade_geomderv_type
-
-    !> Holds the horizontal and temporal derivatives of the thickness and
-    !> upper surface elevation, as well as the thickness on the staggered grid.
-
-    !*tb* Added a bunch of stuff here to clean up the higher order code that
-    !I've been writing.  Might be worth it to add a mechanism to conditionally
-    !allocate these depending on whether they are needed by the SIA core or by
-    !the higher-order extensions
-
-    !First derivatives on a staggered grid
-    real(dp),dimension(:,:),pointer :: dthckdew => null() !> E-W derivative of thickness.
-    real(dp),dimension(:,:),pointer :: dusrfdew => null() !> E-W derivative of upper surface elevation.
-    real(dp),dimension(:,:),pointer :: dthckdns => null() !> N-S derivative of thickness.
-    real(dp),dimension(:,:),pointer :: dusrfdns => null() !> N-S derivative of upper surface elevation.
-
-  end type glissade_geomderv_type
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -2676,7 +2663,6 @@ module glissade_types
     type(glissade_grid_type)     :: grid
     type(glissade_options_type)  :: options
     type(glissade_geometry_type) :: geometry
-    type(glissade_geomderv_type) :: geomderv
     type(glissade_velocity_type) :: velocity
     type(glissade_velocity_solver_type) :: velocity_solver
     type(glissade_advection_type) :: advection
@@ -2894,10 +2880,10 @@ contains
     !Note: model%geometry%tracers and related arrays are allocated later, in glissade_transport_setup_tracers,
     !      once we know model%geometry%ntracers
 
-    call coordsystem_allocate(model%grid%velo_grid, model%geomderv%dthckdew)
-    call coordsystem_allocate(model%grid%velo_grid, model%geomderv%dthckdns)
-    call coordsystem_allocate(model%grid%velo_grid, model%geomderv%dusrfdew)
-    call coordsystem_allocate(model%grid%velo_grid, model%geomderv%dusrfdns)
+    call coordsystem_allocate(model%grid%velo_grid, model%geometry%dthckdew)
+    call coordsystem_allocate(model%grid%velo_grid, model%geometry%dthckdns)
+    call coordsystem_allocate(model%grid%velo_grid, model%geometry%dusrfdew)
+    call coordsystem_allocate(model%grid%velo_grid, model%geometry%dusrfdns)
 
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_mask)
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%ice_mask_stag)
@@ -3529,14 +3515,14 @@ contains
         deallocate(model%geometry%dthck_dt_obs)
     if (associated(model%geometry%dthck_dt_obs_basin)) &
         deallocate(model%geometry%dthck_dt_obs_basin)
-    if (associated(model%geomderv%dthckdew)) &
-        deallocate(model%geomderv%dthckdew)
-    if (associated(model%geomderv%dthckdns)) &
-        deallocate(model%geomderv%dthckdns)
-    if (associated(model%geomderv%dusrfdew)) &
-        deallocate(model%geomderv%dusrfdew)
-    if (associated(model%geomderv%dusrfdns)) &
-        deallocate(model%geomderv%dusrfdns)
+    if (associated(model%geometry%dthckdew)) &
+        deallocate(model%geometry%dthckdew)
+    if (associated(model%geometry%dthckdns)) &
+        deallocate(model%geometry%dthckdns)
+    if (associated(model%geometry%dusrfdew)) &
+        deallocate(model%geometry%dusrfdew)
+    if (associated(model%geometry%dusrfdns)) &
+        deallocate(model%geometry%dusrfdns)
     if (associated(model%geometry%cell_area)) &
         deallocate(model%geometry%cell_area)
 

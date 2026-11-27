@@ -1773,7 +1773,7 @@ contains
                                model%grid%dew,     model%grid%dns,     model%grid%sigma,         &
                                parallel,                                                                       &
                                model%geometry%stagthck,                                                        &
-                               model%geomderv%dusrfdew,           model%geomderv%dusrfdns,                     &
+                               model%geometry%dusrfdew,           model%geometry%dusrfdns,                     &
                                model%velocity%uvel * scyr,        model%velocity%vvel * scyr,                  & ! m/yr
                                model%time%dt / scyr,                                                           & ! yr
                                model%time%adaptive_cfl_threshold,                                              &
@@ -2081,7 +2081,7 @@ contains
                            model%grid%dew,          model%grid%dns,          &
                            itest, jtest, rtest,                              &
                            model%geometry%usrf,                              &
-                           model%geomderv%dusrfdew, model%geomderv%dusrfdns)
+                           model%geometry%dusrfdew, model%geometry%dusrfdns)
 
     ! ------------------------------------------------------------------------
     ! Update some masks that are used for subsequent calculations
@@ -2448,8 +2448,8 @@ contains
                                                  ice_mask,                       &
                                                  model%geometry%stagthck,        & ! m
                                                  model%temperature%flwa,         & ! Pa^{-n} s^{-1}
-                                                 model%geomderv%dusrfdew,        & ! m/m
-                                                 model%geomderv%dusrfdns,        & ! m/m
+                                                 model%geometry%dusrfdew,        & ! m/m
+                                                 model%geometry%dusrfdns,        & ! m/m
                                                  model%temperature%dissip)
           
        else    ! first-order dissipation                                                                                                                                                               
@@ -2486,7 +2486,7 @@ contains
     !       Pass in the basal melt rate for grounded ice only, as in Glide.
     call glissade_wvelintg(model%velocity%uvel,               &
                            model%velocity%vvel,               &
-                           model%geomderv,                    &
+                           model%geometry,                    &
                            model%grid,                        &
                            model%numerics,                    &
                            model%geometry%thck * 0.0d0,       &  ! Just need a 2d array of all 0's for wgrd
