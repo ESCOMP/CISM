@@ -689,9 +689,6 @@ module glide_types
     integer  :: idiag = 1          ! global grid indices for diagnostic point
     integer  :: jdiag = 1          ! 
     !TODO - Glide does not need the local variables?
-    integer  :: idiag_local = 1    ! local grid indices for diagnostic point
-    integer  :: jdiag_local = 1
-    integer  :: rdiag_local = 0    ! task number for diagnostic point
 
   end type glide_numerics
 

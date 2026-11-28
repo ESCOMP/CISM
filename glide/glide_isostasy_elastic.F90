@@ -124,13 +124,12 @@ contains
 
   subroutine calc_elastic(&
        rbel,  load_factors,  load,  &
-       idiag, jdiag,                &
-       idiag_local, jdiag_local, rdiag_local)
+       idiag, jdiag)
 
     !> Calculate surface loading effect using elastic lithosphere approximation.
     !> Functionally equivalent to subroutine calc_elastic from Glimmer's original isostasy model.
 
-    use cism_parallel, only: this_rank, main_task
+    use cism_parallel, only: main_task
 
     implicit none
 
@@ -141,9 +140,7 @@ contains
 
     ! The following are needed only for diagnostic prints
     integer, intent(in) :: &
-         idiag, jdiag                              !> global coordinates of diagnostic point
-    integer, intent(in) :: &
-         idiag_local, jdiag_local, rdiag_local     !> local coordinates of diagnostic point
+         idiag, jdiag                              !> coordinates of diagnostic point
 
     ! local variables
 
@@ -184,11 +181,9 @@ contains
     if (verbose_elastic .and. main_task) then
 
        ! print value at diagnostic point
-       if (this_rank==rdiag_local) then
-          i = idiag_local
-          j = jdiag_local
-          write(iulog,*) 'ISOSTASY: r, i, j, load:', rdiag_local, i, j, load(i,j)
-       endif
+       i = idiag
+       j = jdiag
+       write(iulog,*) 'ISOSTASY: i, j, load:', i, j, load(i,j)
 
     endif  ! verbose_elastic
 

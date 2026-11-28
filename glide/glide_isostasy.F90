@@ -210,9 +210,9 @@ contains
     real(dp), dimension(:,:), intent(in)  :: load_factors !> load mass divided by mantle density
 
     integer :: itest, jtest, rtest
-    itest = model%numerics%idiag_local
-    jtest = model%numerics%jdiag_local
-    rtest = model%numerics%rdiag_local
+    itest = model%numerics%idiag
+    jtest = model%numerics%jdiag
+    rtest = 0     ! Glide runs on one task
 
     if (model%isostasy%lithosphere == LITHOSPHERE_LOCAL) then
 
@@ -233,8 +233,7 @@ contains
             load_factors,         &
             load,                 &
             model%numerics%idiag, &
-            model%numerics%jdiag, &
-            itest, jtest, rtest)
+            model%numerics%jdiag)
 
        if (verbose_isostasy) then
           call point_diag(load, 'load after calc_elastic', itest, jtest, rtest, 7, 7)
@@ -281,9 +280,9 @@ contains
     real(dp) :: ft1, ft2
 
     integer :: itest, jtest, rtest
-    itest = model%numerics%idiag_local
-    jtest = model%numerics%jdiag_local
-    rtest = model%numerics%rdiag_local
+    itest = model%numerics%idiag
+    jtest = model%numerics%jdiag
+    rtest = 0     ! Glide runs on one task
 
     ft1 = exp(-model%numerics%dt/model%isostasy%tau_relax_const)
     ft2 = 1.d0 - ft1

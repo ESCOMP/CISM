@@ -421,9 +421,9 @@ contains
     logical :: l_evolve_ice  ! local version of evolve_ice
 
     upn = model%general%upn
-    itest = model%numerics%idiag_local
-    jtest = model%numerics%jdiag_local
-    rtest = model%numerics%rdiag_local
+    itest = model%numerics%idiag
+    jtest = model%numerics%jdiag
+    rtest = 0     ! Glide runs on one task
 
     if (present(evolve_ice)) then
        l_evolve_ice = evolve_ice

@@ -115,32 +115,16 @@ contains
     endif
 
     !-----------------------------------------------------------------
-    ! Set the local indices and rank of the global diagnostic point.
-    ! Glide runs on a single task (rank 0) with no halo cells, so the local
-    ! indices are the same as the global indices.
-    ! Note: The global indices are checked in glide_setup (print_parameters).
+    ! Print the indices of the diagnostic point.
+    ! Glide runs on a single task with no halo cells, so local and global indices are the same.
+    ! Note: The indices are checked in glide_setup (print_parameters).
     !-----------------------------------------------------------------
-    !TODO - Just print out idiag and jdiag
-
-    model%numerics%idiag_local = model%numerics%idiag
-    model%numerics%jdiag_local = model%numerics%jdiag
-    model%numerics%rdiag_local = 0
 
     write(iulog,'(a26,2i6)') ' Global idiag, jdiag:     ',   &
                           model%numerics%idiag, model%numerics%jdiag
-    write(iulog,'(a26,3i6)') ' Local idiag, jdiag, task:',   &
-                          model%numerics%idiag_local,  &
-                          model%numerics%jdiag_local,  &
-                          model%numerics%rdiag_local
 
     write(message,'(a25,2i6)') 'Global idiag, jdiag:     ',   &
                                 model%numerics%idiag, model%numerics%jdiag
-    call write_log(trim(message), type = GM_DIAGNOSTIC)
-
-    write(message,'(a25,3i6)') 'Local idiag, jdiag, task:',   &
-                                model%numerics%idiag_local,  &
-                                model%numerics%jdiag_local,  &
-                                model%numerics%rdiag_local
     call write_log(trim(message), type = GM_DIAGNOSTIC)
 
   end subroutine glide_init_diag
@@ -603,12 +587,12 @@ contains
 
     ! Set local diagnostic values
 
-    if (model%numerics%idiag_local >= 1 .and. model%numerics%idiag_local <= ewn  &
+    if (model%numerics%idiag >= 1 .and. model%numerics%idiag <= ewn  &
                                         .and.                                    &
-        model%numerics%jdiag_local >= 1 .and. model%numerics%jdiag_local <= nsn) then
+        model%numerics%jdiag >= 1 .and. model%numerics%jdiag <= nsn) then
 
-       i = model%numerics%idiag_local
-       j = model%numerics%jdiag_local
+       i = model%numerics%idiag
+       j = model%numerics%jdiag
        usrf_diag = model%geometry%usrf(i,j)
        thck_diag = model%geometry%thck(i,j)
        topg_diag = model%geometry%topg(i,j)
@@ -631,11 +615,6 @@ contains
        write(message,'(a39,2i6)')  &
             'Grid point diagnostics: (i,j) =', model%numerics%idiag, &
                                                model%numerics%jdiag
-       call write_log(trim(message), type = GM_DIAGNOSTIC)
-       write(message,'(a39,3i6)')  &
-            'Local (i,j,rank) =             ', model%numerics%idiag_local, &
-                                               model%numerics%jdiag_local, &
-                                               model%numerics%rdiag_local
        call write_log(trim(message), type = GM_DIAGNOSTIC)
        call write_log(' ')
  
@@ -696,7 +675,7 @@ contains
 
        endif  ! gthf_compute
 
-    endif     ! idiag_local and jdiag_local in bounds
+    endif     ! idiag and jdiag in bounds
 
     call write_log(' ')
 
