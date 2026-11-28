@@ -2719,13 +2719,14 @@ contains
     global_ewn = model%parallel%global_ewn
     global_nsn = model%parallel%global_nsn
     
+    ! grid arrays
+
     ! horizontal coordinates
 
     allocate(model%grid%x0(ewn-1)); model%grid%x0 = 0.d0  ! velocity grid
     allocate(model%grid%y0(nsn-1)); model%grid%y0 = 0.d0
     allocate(model%grid%x1(ewn)); model%grid%x1 = 0.d0    ! ice grid (for scalars)
     allocate(model%grid%y1(nsn)); model%grid%y1 = 0.d0
-
     allocate(model%grid%x0_global(global_ewn-1)); model%grid%x0_global = 0.d0  ! velocity grid
     allocate(model%grid%y0_global(global_nsn-1)); model%grid%y0_global = 0.d0
     allocate(model%grid%x1_global(global_ewn)); model%grid%x1_global = 0.d0    ! ice grid (for scalars)
@@ -2733,7 +2734,6 @@ contains
 
     ! vertical sigma coordinates
     ! If we already have sigma, don't reallocate
-
     if (associated(model%grid%sigma)) then
        if (size(model%grid%sigma) /= upn) then
           call write_log('Wrong number of sigma levels given',GM_FATAL)
@@ -2741,7 +2741,6 @@ contains
     else
        allocate(model%grid%sigma(upn))
     endif
-
     allocate(model%grid%stagsigma(upn-1))
     allocate(model%grid%stagwbndsigma(0:upn))  !MJH added (0:upn) as separate variable
 
@@ -2754,116 +2753,6 @@ contains
 
     ! mask to identify cells at global domain edge
     call coordsystem_allocate(model%grid%ice_grid, model%grid%global_edge_mask)
-
-    ! temperature arrays
-
-    !NOTE: The temperature and flow factor live on
-    !       the staggered vertical grid, with temp and flwa defined at the
-    !       center of each layer k = 1:upn-1.  The temperature (but not flwa)
-    !       is defined at the upper surface (k = 0) and lower surface (k = upn).
-
-    allocate(model%temperature%temp(0:upn,1:ewn,1:nsn))
-    ! tempunstag has the same horizontal grid as temp, but is defined
-    ! on the unstaggered vertical grid (levels 1:upn)
-    allocate(model%temperature%tempunstag(upn,1:ewn,1:nsn))
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%temperature%flwa)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%temperature%dissip)
-
-    ! MJH - Set temp and flwa to physically unrealistic values so we can tell later if 
-    !       arrays were initialized correctly
-    model%temperature%temp(:,:,:) = unphys_val  ! large negative number
-    model%temperature%flwa(:,:,:) = unphys_val
-    model%temperature%dissip(:,:,:) = 0.d0
-    if (associated(model%temperature%tempunstag)) &
-         model%temperature%tempunstag(:,:,:) = unphys_val
-
-    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%bheatflx)
-    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%bpmp)
-    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%btemp)
-    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%btemp_ground)
-    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%btemp_float)
-    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%ucondflx)
-    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%flow_enhancement_factor)
-
-    call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bwat)
-    call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bwatflx)
-    if (model%basal_hydro%bwat_method == BWAT_METHOD_FLUX_ROUTING) then
-       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bmlt_hydro)
-       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bwat_diag)
-       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%head)
-       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%grad_head)
-    endif
-
-    call coordsystem_allocate(model%grid%ice_grid, model%temperature%bfricflx)
-    call coordsystem_allocate(model%grid%ice_grid, model%temperature%bhydroflx)
-    ! water fraction and enthalpy live at the midpoint of each layer (with temp and flwa)
-    ! enthalpy (like temp) is defined at the upper and lower surfaces as well
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%temperature%waterfrac)
-    allocate(model%temperature%enthalpy(0:upn,1:ewn,1:nsn))
-    model%temperature%enthalpy(:,:,:) = 0.d0
-
-    ! velocity arrays
-
-    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%uvel)
-    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%vvel)
-    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%velnorm)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%btrc)
-    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%resid_u)
-    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%resid_v)
-    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%rhs_u)
-    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%rhs_v)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%uvel_2d)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vvel_2d)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%uvel_mean)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vvel_mean)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%velnorm_mean)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%usfc_obs)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vsfc_obs)
-    call coordsystem_allocate(model%grid%ice_grid,  upn, model%velocity%wvel)
-
-    ! The following are on the extended staggered grid, which is the same size as the ice grid.
-    call coordsystem_allocate(model%grid%ice_grid,  upn, model%velocity%uvel_extend)
-    call coordsystem_allocate(model%grid%ice_grid,  upn, model%velocity%vvel_extend)
-    call coordsystem_allocate(model%grid%ice_grid,  model%velocity%uvel_2d_extend)
-    call coordsystem_allocate(model%grid%ice_grid,  model%velocity%vvel_2d_extend)
-
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%beta)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%beta_internal)
-    call coordsystem_allocate(model%grid%ice_grid, model%velocity%unstagbeta)
-    ! Set beta and unstagbeta to physically unrealistic values so we can tell later 
-    ! if these fields were read correctly from an input file
-    model%velocity%beta(:,:) = unphys_val   ! large negative number
-    model%velocity%unstagbeta(:,:) = unphys_val
-
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%kinbcmask)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%umask_no_penetration)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vmask_no_penetration)
-    call coordsystem_allocate(model%grid%ice_grid, model%velocity%divu)
-    call coordsystem_allocate(model%grid%ice_grid, model%velocity%shear)
-
-    ! higher-order stress arrays
-
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%efvs)
-    call coordsystem_allocate(model%grid%ice_grid, model%stress%efvs_vertavg)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%scalar) 
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%xz)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%yz)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%xx)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%yy)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%xy)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%scalar) 
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%xz)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%yz)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%xx)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%yy)
-    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%xy)
-    call coordsystem_allocate(model%grid%velo_grid, model%stress%btractx)
-    call coordsystem_allocate(model%grid%velo_grid, model%stress%btracty)
-    call coordsystem_allocate(model%grid%velo_grid, model%stress%btract)
-    call coordsystem_allocate(model%grid%ice_grid, model%stress%btractx_extend)
-    call coordsystem_allocate(model%grid%ice_grid, model%stress%btracty_extend)
-    call coordsystem_allocate(model%grid%velo_grid, model%stress%taudx)
-    call coordsystem_allocate(model%grid%velo_grid, model%stress%taudy)
 
     ! geometry arrays
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%thck)
@@ -2879,12 +2768,10 @@ contains
 
     !Note: model%advection%tracers and related arrays are allocated later, in glissade_transport_setup_tracers,
     !      once we know model%advection%ntracers
-
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%dthckdew)
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%dthckdns)
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%dusrfdew)
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%dusrfdns)
-
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_mask)
     call coordsystem_allocate(model%grid%velo_grid, model%geometry%ice_mask_stag)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%floating_mask)
@@ -2893,133 +2780,9 @@ contains
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_sheet_mask)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_cap_mask)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%ice_fraction_retreat_mask)
-    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_thck)
-    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_rate)
-    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_rate_tavg)
     call coordsystem_allocate(model%grid%ice_grid, model%geometry%reference_thck)
-
-    ! mass flux arrays
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%sfc_mbal_flux)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%sfc_mbal_flux_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%basal_mbal_flux)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%basal_mbal_flux_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%calving_flux)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%calving_flux_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%latmelt_flux)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%latmelt_flux_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%removal_flux)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%removal_flux_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux_east)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux_north)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux)
-    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux_tavg)
-
     call coordsystem_allocate(model%grid%ice_grid, upn-1, model%geometry%ice_age)
     call coordsystem_allocate(model%grid%ice_grid,  model%geometry%thck_old)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%velo_sfc_obs)
-    call coordsystem_allocate(model%grid%velo_grid, model%velocity%velo_sfc)
-    call coordsystem_allocate(model%grid%ice_grid,  model%grounding_line%f_flotation)
-    call coordsystem_allocate(model%grid%velo_grid, model%grounding_line%f_ground)
-    call coordsystem_allocate(model%grid%ice_grid,  model%grounding_line%f_ground_cell)
-
-    ! basal physics arrays
-    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%bpmp_mask)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_physics%effecpress)
-    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%effecpress_stag)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_physics%c_space_factor)
-    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%c_space_factor_stag)
-    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%mintauf)
-
-    ! basal melt arrays
-    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt)
-    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_applied)
-    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_applied_tavg)
-    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_ground)
-
-    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%basin_number)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float_anomaly)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%warm_ocean_mask)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float_target)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float_external)
-    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%thermal_forcing_mask)
-    ! Note: nzocn and nbasin should be set in the [ocean_data] section of the config file
-    ! The ocean arrays are allocated in every run, since they are used by several options (basal melt from
-    !  thermal forcing, deltaT_ocn inversion, lateral melt, GLAD coupling). With the defaults (nzocn = 1,
-    !  nbasin = 1), this costs only a few 2D fields in runs that do not use them.
-    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%nzocn, &
-                              model%ocean_data%thermal_forcing)
-    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%thermal_forcing_lsrf)
-    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%bmb_float)
-    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%deltaT_ocn)
-    allocate(model%ocean_data%deltaT_ocn_basin(model%ocean_data%nbasin))
-    model%ocean_data%deltaT_ocn_basin = 0.0d0   ! computed only for some deltaT_ocn options, but always written
-
-    ! glacier arrays
-    if (model%glaciers%enable_glaciers) then
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%rgi_glacier_id)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%cism_glacier_id)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%cism_glacier_id_init)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_glacier_id)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_glacier_id_init)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%dthck_dt_annmean)
-       call coordsystem_allocate(model%grid%velo_grid, model%glaciers%boundary_mask)
-
-       ! Note: The recent and RGI fields are used for glacier inversion
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%usrf_target)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%thck_target)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_rgi)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%delta_usrf_rgi)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_recent)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%delta_usrf_recent)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%snow_annmean)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%Tpos_annmean)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%snow_rgi_annmean)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%Tpos_rgi_annmean)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%snow_recent_annmean)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%Tpos_recent_annmean)
-       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_applied_annmean)
-
-       ! Allocate arrays with dimension(nglacier)
-       ! Note: nglacier = 1 by default, but can be changed in subroutine glissade_glacier_init
-       !        after reading the input file.  If so, these arrays will be reallocated.
-       !       On restart, nglacier is read from the restart file before calling glissade_allocarr,
-       !        so these allocations will be correct.
-       allocate(model%glaciers%glacierid(model%glaciers%nglacier))
-       allocate(model%glaciers%cism_to_rgi_glacier_id(model%glaciers%nglacier))
-       allocate(model%glaciers%area(model%glaciers%nglacier))
-       allocate(model%glaciers%volume(model%glaciers%nglacier))
-       allocate(model%glaciers%area_init(model%glaciers%nglacier))
-       allocate(model%glaciers%volume_init(model%glaciers%nglacier))
-       allocate(model%glaciers%area_init_extent(model%glaciers%nglacier))
-       allocate(model%glaciers%volume_init_extent(model%glaciers%nglacier))
-       allocate(model%glaciers%area_target(model%glaciers%nglacier))
-       allocate(model%glaciers%volume_target(model%glaciers%nglacier))
-       allocate(model%glaciers%mu_star(model%glaciers%nglacier))
-       allocate(model%glaciers%alpha_snow(model%glaciers%nglacier))
-       allocate(model%glaciers%beta_artm(model%glaciers%nglacier))
-       allocate(model%glaciers%smb(model%glaciers%nglacier))
-       allocate(model%glaciers%smb_obs(model%glaciers%nglacier))
-    endif
-
-    ! inversion and basal physics arrays
-    call coordsystem_allocate(model%grid%velo_grid,model%basal_physics%powerlaw_c)
-    call coordsystem_allocate(model%grid%velo_grid,model%basal_physics%coulomb_c)
-
-    if (model%basal_physics%coulomb_c_method == COULOMB_C_METHOD_INVERSION_BASIN .or. &
-        model%basal_physics%powerlaw_c_method == POWERLAW_C_METHOD_INVERSION_BASIN) then
-       if (model%ocean_data%nbasin < 1) then
-          call write_log ('Must set nbasin >= 1 for basin-scale inversion of C_c or C_p', GM_FATAL)
-       endif
-       call coordsystem_allocate(model%grid%ice_grid, model%inversion%grounded_thck_target)
-    endif
-
-    if (model%basal_melt%deltaT_ocn_method == DELTAT_OCN_METHOD_INVERSION_BASIN) then
-       if (model%ocean_data%nbasin < 1) then
-          call write_log ('Must set nbasin >= 1 for basin-scale deltaT_ocn inversion', GM_FATAL)
-       endif
-       call coordsystem_allocate(model%grid%ice_grid, model%inversion%floating_thck_target)
-    endif
 
     ! basin diagnostic arrays
     ! Note: These are allocated even if there is just one basin,
@@ -3042,61 +2805,156 @@ contains
        allocate(model%scalars%bmlt_float_target_basin(model%ocean_data%nbasin))
     endif
 
-    ! climate arrays
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_applied)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_applied_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_cpl)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_cpl_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied_glad)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied_glad_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied_tavg)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_anomaly)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_corrected)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_obs)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%artm)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_anomaly)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_corrected)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%snow)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%snow_anomaly)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%snow_corrected)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%precip)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%precip_anomaly)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%precip_corrected)
-    call coordsystem_allocate(model%grid%ice_grid, model%climate%overwrite_acab_mask)
+    ! mass flux arrays
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%sfc_mbal_flux)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%sfc_mbal_flux_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%basal_mbal_flux)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%basal_mbal_flux_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%calving_flux)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%calving_flux_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%latmelt_flux)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%latmelt_flux_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%removal_flux)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%removal_flux_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux_east)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux_north)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux)
+    call coordsystem_allocate(model%grid%ice_grid, model%mass_flux%gl_flux_tavg)
 
-    if (model%climate%smb_input_function == SMB_INPUT_FUNCTION_XY_GRADZ) then
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_ref)
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_gradz)
-       if (.not.associated(model%climate%usrf_ref)) &
-            call coordsystem_allocate(model%grid%ice_grid, model%climate%usrf_ref)
-    elseif (model%climate%smb_input_function == SMB_INPUT_FUNCTION_XYZ) then
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%nzatm, model%climate%smb_3d)
-       if (.not.associated(model%climate%zatm)) allocate(model%climate%zatm(model%climate%nzatm))
-    elseif (model%climate%smb_input_function == SMB_INPUT_FUNCTION_PDD) then
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%ablation)
+    ! velocity arrays
+    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%uvel)
+    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%vvel)
+    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%velnorm)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%btrc)
+    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%resid_u)
+    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%resid_v)
+    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%rhs_u)
+    call coordsystem_allocate(model%grid%velo_grid, upn, model%velocity%rhs_v)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%uvel_2d)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vvel_2d)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%uvel_mean)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vvel_mean)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%velnorm_mean)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%usfc_obs)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vsfc_obs)
+    call coordsystem_allocate(model%grid%ice_grid,  upn, model%velocity%wvel)
+
+    ! The following are on the extended staggered grid, which is the same size as the ice grid.
+    call coordsystem_allocate(model%grid%ice_grid,  upn, model%velocity%uvel_extend)
+    call coordsystem_allocate(model%grid%ice_grid,  upn, model%velocity%vvel_extend)
+    call coordsystem_allocate(model%grid%ice_grid,  model%velocity%uvel_2d_extend)
+    call coordsystem_allocate(model%grid%ice_grid,  model%velocity%vvel_2d_extend)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%beta)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%beta_internal)
+    call coordsystem_allocate(model%grid%ice_grid, model%velocity%unstagbeta)
+
+    ! Set beta and unstagbeta to physically unrealistic values so we can tell later 
+    ! if these fields were read correctly from an input file
+    model%velocity%beta(:,:) = unphys_val   ! large negative number
+    model%velocity%unstagbeta(:,:) = unphys_val
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%kinbcmask)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%umask_no_penetration)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%vmask_no_penetration)
+    call coordsystem_allocate(model%grid%ice_grid, model%velocity%divu)
+    call coordsystem_allocate(model%grid%ice_grid, model%velocity%shear)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%scalar) 
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%xz)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%yz)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%xx)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%yy)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%velocity%strain_rate%xy)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%velo_sfc_obs)
+    call coordsystem_allocate(model%grid%velo_grid, model%velocity%velo_sfc)
+
+    ! stress arrays
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%efvs)
+    call coordsystem_allocate(model%grid%ice_grid, model%stress%efvs_vertavg)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%scalar) 
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%xz)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%yz)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%xx)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%yy)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%stress%tau%xy)
+    call coordsystem_allocate(model%grid%velo_grid, model%stress%btractx)
+    call coordsystem_allocate(model%grid%velo_grid, model%stress%btracty)
+    call coordsystem_allocate(model%grid%velo_grid, model%stress%btract)
+    call coordsystem_allocate(model%grid%ice_grid, model%stress%btractx_extend)
+    call coordsystem_allocate(model%grid%ice_grid, model%stress%btracty_extend)
+    call coordsystem_allocate(model%grid%velo_grid, model%stress%taudx)
+    call coordsystem_allocate(model%grid%velo_grid, model%stress%taudy)
+
+    ! temperature arrays
+    !NOTE: The temperature and flow factor live on
+    !       the staggered vertical grid, with temp and flwa defined at the
+    !       center of each layer k = 1:upn-1.  The temperature (but not flwa)
+    !       is defined at the upper surface (k = 0) and lower surface (k = upn).
+    allocate(model%temperature%temp(0:upn,1:ewn,1:nsn))
+
+    ! tempunstag has the same horizontal grid as temp, but is defined
+    ! on the unstaggered vertical grid (levels 1:upn)
+    allocate(model%temperature%tempunstag(upn,1:ewn,1:nsn))
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%temperature%flwa)
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%temperature%dissip)
+
+    ! MJH - Set temp and flwa to physically unrealistic values so we can tell later if 
+    !       arrays were initialized correctly
+    model%temperature%temp(:,:,:) = unphys_val  ! large negative number
+    model%temperature%flwa(:,:,:) = unphys_val
+    model%temperature%dissip(:,:,:) = 0.d0
+    if (associated(model%temperature%tempunstag)) &
+         model%temperature%tempunstag(:,:,:) = unphys_val
+    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%bheatflx)
+    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%bpmp)
+    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%btemp)
+    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%btemp_ground)
+    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%btemp_float)
+    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%ucondflx)
+    call coordsystem_allocate(model%grid%ice_grid,  model%temperature%flow_enhancement_factor)
+    call coordsystem_allocate(model%grid%ice_grid, model%temperature%bfricflx)
+    call coordsystem_allocate(model%grid%ice_grid, model%temperature%bhydroflx)
+
+    ! water fraction and enthalpy live at the midpoint of each layer (with temp and flwa)
+    ! enthalpy (like temp) is defined at the upper and lower surfaces as well
+    call coordsystem_allocate(model%grid%ice_grid, upn-1, model%temperature%waterfrac)
+    allocate(model%temperature%enthalpy(0:upn,1:ewn,1:nsn))
+    model%temperature%enthalpy(:,:,:) = 0.d0
+
+    ! basal physics arrays
+    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%bpmp_mask)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_physics%effecpress)
+    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%effecpress_stag)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_physics%c_space_factor)
+    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%c_space_factor_stag)
+    call coordsystem_allocate(model%grid%velo_grid, model%basal_physics%mintauf)
+    call coordsystem_allocate(model%grid%velo_grid,model%basal_physics%powerlaw_c)
+    call coordsystem_allocate(model%grid%velo_grid,model%basal_physics%coulomb_c)
+
+    ! basal hydrology arrays
+    call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bwat)
+    call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bwatflx)
+    if (model%basal_hydro%bwat_method == BWAT_METHOD_FLUX_ROUTING) then
+       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bmlt_hydro)
+       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%bwat_diag)
+       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%head)
+       call coordsystem_allocate(model%grid%ice_grid,  model%basal_hydro%grad_head)
     endif
 
-    ! Note: Typically, smb_input_function and artm_input_function will have the same value.
-    !       If both use a lapse rate, they will share the array usrf_ref
-    !       If both are 3d, they will share the array smb_levels.
-    if (model%climate%artm_input_function == ARTM_INPUT_FUNCTION_XY_GRADZ) then
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_ref)
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_gradz)
-       if (.not.associated(model%climate%usrf_ref)) then
-          call coordsystem_allocate(model%grid%ice_grid, model%climate%usrf_ref)
-       endif
-    elseif (model%climate%smb_input_function == ARTM_INPUT_FUNCTION_XYZ) then
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%nzatm, model%climate%artm_3d)
-       if (.not.associated(model%climate%zatm)) allocate(model%climate%zatm(model%climate%nzatm))
-    elseif (model%climate%artm_input_function == ARTM_INPUT_FUNCTION_XY_LAPSE) then
-       call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_ref)
-       if (.not.associated(model%climate%usrf_ref)) then
-          call coordsystem_allocate(model%grid%ice_grid, model%climate%usrf_ref)
-       endif
-    endif
+    ! grounding line arrays
+    call coordsystem_allocate(model%grid%ice_grid,  model%grounding_line%f_flotation)
+    call coordsystem_allocate(model%grid%velo_grid, model%grounding_line%f_ground)
+    call coordsystem_allocate(model%grid%ice_grid,  model%grounding_line%f_ground_cell)
+
+    ! basal melt arrays
+    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt)
+    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_applied)
+    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_applied_tavg)
+    call coordsystem_allocate(model%grid%ice_grid,  model%basal_melt%bmlt_ground)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float_anomaly)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%warm_ocean_mask)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float_target)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%bmlt_float_external)
+    call coordsystem_allocate(model%grid%ice_grid, model%basal_melt%thermal_forcing_mask)
 
     ! calving arrays
     call coordsystem_allocate(model%grid%ice_grid, model%calving%calving_thck)
@@ -3147,14 +3005,150 @@ contains
        call coordsystem_allocate(model%grid%ice_grid, model%lateral_melt%melt_front_mask)
     endif
 
-    ! isostasy arrays
+    ! removal arrays
+    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_thck)
+    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_rate)
+    call coordsystem_allocate(model%grid%ice_grid, model%removal%removal_rate_tavg)
 
+    ! climate arrays
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_applied)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_applied_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_cpl)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_cpl_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied_glad)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied_glad_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%acab_unapplied_tavg)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_anomaly)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_corrected)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_obs)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%artm)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_anomaly)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_corrected)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%snow)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%snow_anomaly)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%snow_corrected)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%precip)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%precip_anomaly)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%precip_corrected)
+    call coordsystem_allocate(model%grid%ice_grid, model%climate%overwrite_acab_mask)
+    if (model%climate%smb_input_function == SMB_INPUT_FUNCTION_XY_GRADZ) then
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_ref)
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%smb_gradz)
+       if (.not.associated(model%climate%usrf_ref)) &
+            call coordsystem_allocate(model%grid%ice_grid, model%climate%usrf_ref)
+    elseif (model%climate%smb_input_function == SMB_INPUT_FUNCTION_XYZ) then
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%nzatm, model%climate%smb_3d)
+       if (.not.associated(model%climate%zatm)) allocate(model%climate%zatm(model%climate%nzatm))
+    elseif (model%climate%smb_input_function == SMB_INPUT_FUNCTION_PDD) then
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%ablation)
+    endif
+
+    ! Note: Typically, smb_input_function and artm_input_function will have the same value.
+    !       If both use a lapse rate, they will share the array usrf_ref
+    !       If both are 3d, they will share the array smb_levels.
+    if (model%climate%artm_input_function == ARTM_INPUT_FUNCTION_XY_GRADZ) then
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_ref)
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_gradz)
+       if (.not.associated(model%climate%usrf_ref)) then
+          call coordsystem_allocate(model%grid%ice_grid, model%climate%usrf_ref)
+       endif
+    elseif (model%climate%smb_input_function == ARTM_INPUT_FUNCTION_XYZ) then
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%nzatm, model%climate%artm_3d)
+       if (.not.associated(model%climate%zatm)) allocate(model%climate%zatm(model%climate%nzatm))
+    elseif (model%climate%artm_input_function == ARTM_INPUT_FUNCTION_XY_LAPSE) then
+       call coordsystem_allocate(model%grid%ice_grid, model%climate%artm_ref)
+       if (.not.associated(model%climate%usrf_ref)) then
+          call coordsystem_allocate(model%grid%ice_grid, model%climate%usrf_ref)
+       endif
+    endif
+
+    ! ocean data arrays
+    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%basin_number)
+
+    ! Note: nzocn and nbasin should be set in the [ocean_data] section of the config file
+    ! The ocean arrays are allocated in every run, since they are used by several options (basal melt from
+    !  thermal forcing, deltaT_ocn inversion, lateral melt, GLAD coupling). With the defaults (nzocn = 1,
+    !  nbasin = 1), this costs only a few 2D fields in runs that do not use them.
+    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%nzocn, &
+                              model%ocean_data%thermal_forcing)
+    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%thermal_forcing_lsrf)
+    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%bmb_float)
+    call coordsystem_allocate(model%grid%ice_grid, model%ocean_data%deltaT_ocn)
+    allocate(model%ocean_data%deltaT_ocn_basin(model%ocean_data%nbasin))
+    model%ocean_data%deltaT_ocn_basin = 0.0d0   ! computed only for some deltaT_ocn options, but always written
+
+    ! isostasy arrays
     ! Note: relx needs to be allocated always
     call coordsystem_allocate(model%grid%ice_grid, model%isostasy%relx)
     if (model%isostasy%compute_isostasy) then
        call coordsystem_allocate(model%grid%ice_grid, model%isostasy%load)
        call coordsystem_allocate(model%grid%ice_grid, model%isostasy%load_factors)
        call coordsystem_allocate(model%grid%ice_grid, model%isostasy%tau_relax)
+    endif
+
+    ! inversion arrays
+    if (model%basal_physics%coulomb_c_method == COULOMB_C_METHOD_INVERSION_BASIN .or. &
+        model%basal_physics%powerlaw_c_method == POWERLAW_C_METHOD_INVERSION_BASIN) then
+       if (model%ocean_data%nbasin < 1) then
+          call write_log ('Must set nbasin >= 1 for basin-scale inversion of C_c or C_p', GM_FATAL)
+       endif
+       call coordsystem_allocate(model%grid%ice_grid, model%inversion%grounded_thck_target)
+    endif
+    if (model%basal_melt%deltaT_ocn_method == DELTAT_OCN_METHOD_INVERSION_BASIN) then
+       if (model%ocean_data%nbasin < 1) then
+          call write_log ('Must set nbasin >= 1 for basin-scale deltaT_ocn inversion', GM_FATAL)
+       endif
+       call coordsystem_allocate(model%grid%ice_grid, model%inversion%floating_thck_target)
+    endif
+
+    ! glacier arrays
+    if (model%glaciers%enable_glaciers) then
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%rgi_glacier_id)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%cism_glacier_id)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%cism_glacier_id_init)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_glacier_id)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_glacier_id_init)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%dthck_dt_annmean)
+       call coordsystem_allocate(model%grid%velo_grid, model%glaciers%boundary_mask)
+
+       ! Note: The recent and RGI fields are used for glacier inversion
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%usrf_target)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%thck_target)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_rgi)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%delta_usrf_rgi)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_recent)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%delta_usrf_recent)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%snow_annmean)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%Tpos_annmean)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%snow_rgi_annmean)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%Tpos_rgi_annmean)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%snow_recent_annmean)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%Tpos_recent_annmean)
+       call coordsystem_allocate(model%grid%ice_grid, model%glaciers%smb_applied_annmean)
+
+       ! Allocate arrays with dimension(nglacier)
+       ! Note: nglacier = 1 by default, but can be changed in subroutine glissade_glacier_init
+       !        after reading the input file.  If so, these arrays will be reallocated.
+       !       On restart, nglacier is read from the restart file before calling glissade_allocarr,
+       !        so these allocations will be correct.
+       allocate(model%glaciers%glacierid(model%glaciers%nglacier))
+       allocate(model%glaciers%cism_to_rgi_glacier_id(model%glaciers%nglacier))
+       allocate(model%glaciers%area(model%glaciers%nglacier))
+       allocate(model%glaciers%volume(model%glaciers%nglacier))
+       allocate(model%glaciers%area_init(model%glaciers%nglacier))
+       allocate(model%glaciers%volume_init(model%glaciers%nglacier))
+       allocate(model%glaciers%area_init_extent(model%glaciers%nglacier))
+       allocate(model%glaciers%volume_init_extent(model%glaciers%nglacier))
+       allocate(model%glaciers%area_target(model%glaciers%nglacier))
+       allocate(model%glaciers%volume_target(model%glaciers%nglacier))
+       allocate(model%glaciers%mu_star(model%glaciers%nglacier))
+       allocate(model%glaciers%alpha_snow(model%glaciers%nglacier))
+       allocate(model%glaciers%beta_artm(model%glaciers%nglacier))
+       allocate(model%glaciers%smb(model%glaciers%nglacier))
+       allocate(model%glaciers%smb_obs(model%glaciers%nglacier))
     endif
 
   end subroutine glissade_allocarr
@@ -3168,6 +3162,8 @@ contains
 
     implicit none
     type(glissade_global_type),intent(inout) :: model
+
+    ! grid arrays
 
     ! horizontal coordinates
 
@@ -3197,7 +3193,6 @@ contains
         deallocate(model%grid%global_edge_mask)
 
     ! vertical sigma coordinates
-
     if (associated(model%grid%sigma)) &
         deallocate(model%grid%sigma)
     if (associated(model%grid%stagsigma)) &
@@ -3205,41 +3200,113 @@ contains
     if (associated(model%grid%stagwbndsigma)) &
         deallocate(model%grid%stagwbndsigma)
 
-    ! temperature arrays
+    ! geometry arrays
+    if (associated(model%geometry%thck)) &
+        deallocate(model%geometry%thck)
+    if (associated(model%geometry%stagthck)) &
+        deallocate(model%geometry%stagthck)
+    if (associated(model%geometry%usrf)) &
+        deallocate(model%geometry%usrf)
+    if (associated(model%geometry%lsrf)) &
+        deallocate(model%geometry%lsrf)
+    if (associated(model%geometry%topg)) &
+        deallocate(model%geometry%topg)
+    if (associated(model%geometry%usrf_obs)) &
+        deallocate(model%geometry%usrf_obs)
+    if (associated(model%geometry%dthck_dt)) &
+        deallocate(model%geometry%dthck_dt)
+    if (associated(model%geometry%dthck_dt_obs)) &
+        deallocate(model%geometry%dthck_dt_obs)
+    if (associated(model%geometry%dthck_dt_obs_basin)) &
+        deallocate(model%geometry%dthck_dt_obs_basin)
+    if (associated(model%geometry%dthckdew)) &
+        deallocate(model%geometry%dthckdew)
+    if (associated(model%geometry%dthckdns)) &
+        deallocate(model%geometry%dthckdns)
+    if (associated(model%geometry%dusrfdew)) &
+        deallocate(model%geometry%dusrfdew)
+    if (associated(model%geometry%dusrfdns)) &
+        deallocate(model%geometry%dusrfdns)
+    if (associated(model%geometry%cell_area)) &
+        deallocate(model%geometry%cell_area)
+    if (associated(model%geometry%ice_mask)) &
+       deallocate(model%geometry%ice_mask)
+    if (associated(model%geometry%ice_mask_stag)) &
+       deallocate(model%geometry%ice_mask_stag)
+    if (associated(model%geometry%floating_mask)) &
+       deallocate(model%geometry%floating_mask)
+    if (associated(model%geometry%grounded_mask)) &
+       deallocate(model%geometry%grounded_mask)
+    if (associated(model%geometry%marine_connection_mask)) &
+       deallocate(model%geometry%marine_connection_mask)
+    if (associated(model%geometry%ice_sheet_mask)) &
+       deallocate(model%geometry%ice_sheet_mask)
+    if (associated(model%geometry%ice_cap_mask)) &
+       deallocate(model%geometry%ice_cap_mask)
+    if (associated(model%geometry%ice_fraction_retreat_mask)) &
+       deallocate(model%geometry%ice_fraction_retreat_mask)
+    if (associated(model%geometry%reference_thck)) &
+       deallocate(model%geometry%reference_thck)
+    if (associated(model%geometry%ice_age)) &
+        deallocate(model%geometry%ice_age)
+    if (associated(model%geometry%thck_old)) &
+        deallocate(model%geometry%thck_old)
 
-    if (associated(model%temperature%temp)) &
-        deallocate(model%temperature%temp)
-    if (associated(model%temperature%tempunstag)) &
-        deallocate(model%temperature%tempunstag)
-    if (associated(model%temperature%bheatflx)) &
-        deallocate(model%temperature%bheatflx)
-    if (associated(model%temperature%bpmp)) &
-        deallocate(model%temperature%bpmp)
-    if (associated(model%temperature%btemp)) &
-        deallocate(model%temperature%btemp)
-    if (associated(model%temperature%btemp_ground)) &
-        deallocate(model%temperature%btemp_ground)
-    if (associated(model%temperature%btemp_float)) &
-        deallocate(model%temperature%btemp_float)
-    if (associated(model%temperature%bfricflx)) &
-        deallocate(model%temperature%bfricflx)
-    if (associated(model%temperature%bhydroflx)) &
-        deallocate(model%temperature%bhydroflx)
-    if (associated(model%temperature%ucondflx)) &
-        deallocate(model%temperature%ucondflx)
-    if (associated(model%temperature%waterfrac)) &
-        deallocate(model%temperature%waterfrac)
-    if (associated(model%temperature%enthalpy)) &
-        deallocate(model%temperature%enthalpy)
-    if (associated(model%temperature%flwa)) &
-        deallocate(model%temperature%flwa)
-    if (associated(model%temperature%dissip)) &
-        deallocate(model%temperature%dissip)
-    if (associated(model%temperature%flow_enhancement_factor)) &
-        deallocate(model%temperature%flow_enhancement_factor)
+    ! scalar (basin diagnostic) arrays
+    if (associated(model%scalars%iarea_basin)) &
+         deallocate(model%scalars%iarea_basin)
+    if (associated(model%scalars%iareag_basin)) &
+         deallocate(model%scalars%iareag_basin)
+    if (associated(model%scalars%iareaf_basin)) &
+         deallocate(model%scalars%iareaf_basin)
+    if (associated(model%scalars%ivol_basin)) &
+         deallocate(model%scalars%ivol_basin)
+    if (associated(model%scalars%ivol_above_flotation_basin)) &
+         deallocate(model%scalars%ivol_above_flotation_basin)
+    if (associated(model%scalars%imass_basin)) &
+         deallocate(model%scalars%imass_basin)
+    if (associated(model%scalars%imass_above_flotation_basin)) &
+         deallocate(model%scalars%imass_above_flotation_basin)
+    if (associated(model%scalars%icap_area_basin)) &
+         deallocate(model%scalars%icap_area_basin)
+    if (associated(model%scalars%icap_vol_basin)) &
+         deallocate(model%scalars%icap_vol_basin)
+    if (associated(model%scalars%bmlt_float_basin)) &
+         deallocate(model%scalars%bmlt_float_basin)
+    if (associated(model%scalars%bmlt_float_target_basin)) &
+         deallocate(model%scalars%bmlt_float_target_basin)
+
+    ! mass flux arrays
+    if (associated(model%mass_flux%sfc_mbal_flux)) &
+        deallocate(model%mass_flux%sfc_mbal_flux)
+    if (associated(model%mass_flux%sfc_mbal_flux_tavg)) &
+        deallocate(model%mass_flux%sfc_mbal_flux_tavg)
+    if (associated(model%mass_flux%basal_mbal_flux)) &
+        deallocate(model%mass_flux%basal_mbal_flux)
+    if (associated(model%mass_flux%basal_mbal_flux_tavg)) &
+        deallocate(model%mass_flux%basal_mbal_flux_tavg)
+    if (associated(model%mass_flux%calving_flux)) &
+        deallocate(model%mass_flux%calving_flux)
+    if (associated(model%mass_flux%calving_flux_tavg)) &
+        deallocate(model%mass_flux%calving_flux_tavg)
+    if (associated(model%mass_flux%latmelt_flux)) &
+        deallocate(model%mass_flux%latmelt_flux)
+    if (associated(model%mass_flux%latmelt_flux_tavg)) &
+        deallocate(model%mass_flux%latmelt_flux_tavg)
+    if (associated(model%mass_flux%removal_flux)) &
+        deallocate(model%mass_flux%removal_flux)
+    if (associated(model%mass_flux%removal_flux_tavg)) &
+        deallocate(model%mass_flux%removal_flux_tavg)
+    if (associated(model%mass_flux%gl_flux_east)) &
+        deallocate(model%mass_flux%gl_flux_east)
+    if (associated(model%mass_flux%gl_flux_north)) &
+        deallocate(model%mass_flux%gl_flux_north)
+    if (associated(model%mass_flux%gl_flux)) &
+        deallocate(model%mass_flux%gl_flux)
+    if (associated(model%mass_flux%gl_flux_tavg)) &
+        deallocate(model%mass_flux%gl_flux_tavg)
 
     ! velocity arrays
-
     if (associated(model%velocity%uvel)) &
         deallocate(model%velocity%uvel)
     if (associated(model%velocity%vvel)) &
@@ -3287,7 +3354,6 @@ contains
 
 !!    if (associated(model%velocity%velmask)) &   ! no longer used
 !!       deallocate(model%velocity%velmask) 
-
     if (associated(model%velocity%beta)) &
         deallocate(model%velocity%beta)
     if (associated(model%velocity%unstagbeta)) &
@@ -3304,9 +3370,20 @@ contains
         deallocate(model%velocity%divu)
     if (associated(model%velocity%shear)) &
         deallocate(model%velocity%shear)
+    if (associated(model%velocity%strain_rate%scalar)) &
+        deallocate(model%velocity%strain_rate%scalar)
+    if (associated(model%velocity%strain_rate%xz)) &
+        deallocate(model%velocity%strain_rate%xz)
+    if (associated(model%velocity%strain_rate%yz)) &
+        deallocate(model%velocity%strain_rate%yz)
+    if (associated(model%velocity%strain_rate%xx)) &
+        deallocate(model%velocity%strain_rate%xx)
+    if (associated(model%velocity%strain_rate%yy)) &
+        deallocate(model%velocity%strain_rate%yy)
+    if (associated(model%velocity%strain_rate%xy)) &
+        deallocate(model%velocity%strain_rate%xy)
 
-    ! higher-order stress arrays
-
+    ! stress arrays
     if (associated(model%stress%efvs)) &
         deallocate(model%stress%efvs)
     if (associated(model%stress%efvs_vertavg)) &
@@ -3323,18 +3400,6 @@ contains
         deallocate(model%stress%tau%yy)
     if (associated(model%stress%tau%xy)) &
         deallocate(model%stress%tau%xy)
-    if (associated(model%velocity%strain_rate%scalar)) &
-        deallocate(model%velocity%strain_rate%scalar)
-    if (associated(model%velocity%strain_rate%xz)) &
-        deallocate(model%velocity%strain_rate%xz)
-    if (associated(model%velocity%strain_rate%yz)) &
-        deallocate(model%velocity%strain_rate%yz)
-    if (associated(model%velocity%strain_rate%xx)) &
-        deallocate(model%velocity%strain_rate%xx)
-    if (associated(model%velocity%strain_rate%yy)) &
-        deallocate(model%velocity%strain_rate%yy)
-    if (associated(model%velocity%strain_rate%xy)) &
-        deallocate(model%velocity%strain_rate%xy)
     if (associated(model%stress%btractx)) &
         deallocate(model%stress%btractx)
     if (associated(model%stress%btracty)) &
@@ -3350,19 +3415,47 @@ contains
     if (associated(model%stress%taudy)) &
         deallocate(model%stress%taudy)
 
-    ! basal hydrology arrays
-    if (associated(model%basal_hydro%bwat)) &
-        deallocate(model%basal_hydro%bwat)
-    if (associated(model%basal_hydro%bwatflx)) &
-        deallocate(model%basal_hydro%bwatflx)
-    if (associated(model%basal_hydro%bmlt_hydro)) &
-        deallocate(model%basal_hydro%bmlt_hydro)
-    if (associated(model%basal_hydro%bwat_diag)) &
-        deallocate(model%basal_hydro%bwat_diag)
-    if (associated(model%basal_hydro%head)) &
-        deallocate(model%basal_hydro%head)
-    if (associated(model%basal_hydro%grad_head)) &
-        deallocate(model%basal_hydro%grad_head)
+    ! advection (tracer) arrays
+    if (associated(model%advection%tracers)) &
+        deallocate(model%advection%tracers)
+    if (associated(model%advection%tracers_usrf)) &
+        deallocate(model%advection%tracers_usrf)
+    if (associated(model%advection%tracers_lsrf)) &
+        deallocate(model%advection%tracers_lsrf)
+    if (associated(model%advection%tracers)) &
+        deallocate(model%advection%tracers)
+
+    ! temperature arrays
+    if (associated(model%temperature%temp)) &
+        deallocate(model%temperature%temp)
+    if (associated(model%temperature%tempunstag)) &
+        deallocate(model%temperature%tempunstag)
+    if (associated(model%temperature%bheatflx)) &
+        deallocate(model%temperature%bheatflx)
+    if (associated(model%temperature%bpmp)) &
+        deallocate(model%temperature%bpmp)
+    if (associated(model%temperature%btemp)) &
+        deallocate(model%temperature%btemp)
+    if (associated(model%temperature%btemp_ground)) &
+        deallocate(model%temperature%btemp_ground)
+    if (associated(model%temperature%btemp_float)) &
+        deallocate(model%temperature%btemp_float)
+    if (associated(model%temperature%bfricflx)) &
+        deallocate(model%temperature%bfricflx)
+    if (associated(model%temperature%bhydroflx)) &
+        deallocate(model%temperature%bhydroflx)
+    if (associated(model%temperature%ucondflx)) &
+        deallocate(model%temperature%ucondflx)
+    if (associated(model%temperature%waterfrac)) &
+        deallocate(model%temperature%waterfrac)
+    if (associated(model%temperature%enthalpy)) &
+        deallocate(model%temperature%enthalpy)
+    if (associated(model%temperature%flwa)) &
+        deallocate(model%temperature%flwa)
+    if (associated(model%temperature%dissip)) &
+        deallocate(model%temperature%dissip)
+    if (associated(model%temperature%flow_enhancement_factor)) &
+        deallocate(model%temperature%flow_enhancement_factor)
 
     ! basal physics arrays
     if (associated(model%basal_physics%bpmp_mask)) &
@@ -3377,9 +3470,34 @@ contains
         deallocate(model%basal_physics%c_space_factor_stag)
     if (associated(model%basal_physics%mintauf)) &
        deallocate(model%basal_physics%mintauf)
+    if (associated(model%basal_physics%powerlaw_c)) &
+        deallocate(model%basal_physics%powerlaw_c)
+    if (associated(model%basal_physics%coulomb_c)) &
+        deallocate(model%basal_physics%coulomb_c)
+
+    ! basal hydrology arrays
+    if (associated(model%basal_hydro%bwat)) &
+        deallocate(model%basal_hydro%bwat)
+    if (associated(model%basal_hydro%bwatflx)) &
+        deallocate(model%basal_hydro%bwatflx)
+    if (associated(model%basal_hydro%bmlt_hydro)) &
+        deallocate(model%basal_hydro%bmlt_hydro)
+    if (associated(model%basal_hydro%bwat_diag)) &
+        deallocate(model%basal_hydro%bwat_diag)
+    if (associated(model%basal_hydro%head)) &
+        deallocate(model%basal_hydro%head)
+    if (associated(model%basal_hydro%grad_head)) &
+        deallocate(model%basal_hydro%grad_head)
+
+    ! grounding line arrays
+    if (associated(model%grounding_line%f_flotation)) &
+        deallocate(model%grounding_line%f_flotation)
+    if (associated(model%grounding_line%f_ground)) &
+        deallocate(model%grounding_line%f_ground)
+    if (associated(model%grounding_line%f_ground_cell)) &
+        deallocate(model%grounding_line%f_ground_cell)
 
     ! basal melt arrays
-
     if (associated(model%basal_melt%bmlt)) &
         deallocate(model%basal_melt%bmlt)
     if (associated(model%basal_melt%bmlt_applied)) &
@@ -3401,6 +3519,136 @@ contains
     if (associated(model%basal_melt%thermal_forcing_mask)) &
         deallocate(model%basal_melt%thermal_forcing_mask)
 
+    ! calving arrays
+    if (associated(model%calving%calving_thck)) &
+        deallocate(model%calving%calving_thck)
+    if (associated(model%calving%calving_rate)) &
+        deallocate(model%calving%calving_rate)
+    if (associated(model%calving%calving_rate_tavg)) &
+        deallocate(model%calving%calving_rate_tavg)
+    if (associated(model%calving%calving_mask)) &
+        deallocate(model%calving%calving_mask)
+    if (associated(model%calving%subgrid_calving_mask)) &
+        deallocate(model%calving%subgrid_calving_mask)
+    if (associated(model%calving%calving_front_mask)) &
+        deallocate(model%calving%calving_front_mask)
+    if (associated(model%calving%beyond_cf_mask)) &
+        deallocate(model%calving%beyond_cf_mask)
+    if (associated(model%calving%thck_effective)) &
+        deallocate(model%calving%thck_effective)
+    if (associated(model%calving%effective_areafrac)) &
+        deallocate(model%calving%effective_areafrac)
+    if (associated(model%calving%tau_eigen1)) &
+        deallocate(model%calving%tau_eigen1)
+    if (associated(model%calving%tau_eigen2)) &
+        deallocate(model%calving%tau_eigen2)
+    if (associated(model%calving%eps_eigen1)) &
+        deallocate(model%calving%eps_eigen1)
+    if (associated(model%calving%eps_eigen2)) &
+        deallocate(model%calving%eps_eigen2)
+    if (associated(model%calving%damage)) &
+        deallocate(model%calving%damage)
+    if (associated(model%calving%axis)) &
+        deallocate(model%calving%axis)
+    if (associated(model%calving%cf_locx)) &
+        deallocate(model%calving%cf_locx)
+    if (associated(model%calving%cf_locy)) &
+        deallocate(model%calving%cf_locy)
+    if (associated(model%calving%cf_radius)) &
+        deallocate(model%calving%cf_radius)
+    if (associated(model%calving%cf_thck)) &
+        deallocate(model%calving%cf_thck)
+    if (associated(model%calving%cf_uvel)) &
+        deallocate(model%calving%cf_uvel)
+    if (associated(model%calving%cf_vvel)) &
+        deallocate(model%calving%cf_vvel)
+
+    ! lateral melt arrays
+    if (associated(model%lateral_melt%runoff_applied)) &
+        deallocate(model%lateral_melt%runoff_applied)
+    if (associated(model%lateral_melt%thermal_forcing_applied)) &
+        deallocate(model%lateral_melt%thermal_forcing_applied)
+    if (associated(model%lateral_melt%latmelt_thck)) &
+        deallocate(model%lateral_melt%latmelt_thck)
+    if (associated(model%lateral_melt%latmelt_rate)) &
+        deallocate(model%lateral_melt%latmelt_rate)
+    if (associated(model%lateral_melt%latmelt_rate_tavg)) &
+        deallocate(model%lateral_melt%latmelt_rate_tavg)
+    if (associated(model%lateral_melt%melt_front_mask)) &
+        deallocate(model%lateral_melt%melt_front_mask)
+
+    ! removal arrays
+    if (associated(model%removal%removal_thck)) &
+       deallocate(model%removal%removal_thck)
+    if (associated(model%removal%removal_rate)) &
+       deallocate(model%removal%removal_rate)
+    if (associated(model%removal%removal_rate_tavg)) &
+       deallocate(model%removal%removal_rate_tavg)
+
+    ! climate arrays
+    if (associated(model%climate%acab)) &
+        deallocate(model%climate%acab)
+    if (associated(model%climate%acab_applied)) &
+        deallocate(model%climate%acab_applied)
+    if (associated(model%climate%acab_applied_tavg)) &
+        deallocate(model%climate%acab_applied_tavg)
+    if (associated(model%climate%acab_cpl)) &
+        deallocate(model%climate%acab_cpl)
+    if (associated(model%climate%acab_cpl_tavg)) &
+        deallocate(model%climate%acab_cpl_tavg)
+    if (associated(model%climate%acab_unapplied_glad)) &
+        deallocate(model%climate%acab_unapplied_glad)
+    if (associated(model%climate%acab_unapplied_glad_tavg)) &
+        deallocate(model%climate%acab_unapplied_glad_tavg)
+    if (associated(model%climate%acab_unapplied)) &
+        deallocate(model%climate%acab_unapplied)
+    if (associated(model%climate%acab_unapplied_tavg)) &
+        deallocate(model%climate%acab_unapplied_tavg)
+    if (associated(model%climate%smb)) &
+        deallocate(model%climate%smb)
+    if (associated(model%climate%smb_anomaly)) &
+        deallocate(model%climate%smb_anomaly)
+    if (associated(model%climate%smb_corrected)) &
+        deallocate(model%climate%smb_corrected)
+    if (associated(model%climate%artm)) &
+        deallocate(model%climate%artm)
+    if (associated(model%climate%artm_anomaly)) &
+        deallocate(model%climate%artm_anomaly)
+    if (associated(model%climate%artm_corrected)) &
+        deallocate(model%climate%artm_corrected)
+    if (associated(model%climate%snow)) &
+        deallocate(model%climate%snow)
+    if (associated(model%climate%snow_anomaly)) &
+        deallocate(model%climate%snow_anomaly)
+    if (associated(model%climate%snow_corrected)) &
+        deallocate(model%climate%snow_corrected)
+    if (associated(model%climate%precip)) &
+        deallocate(model%climate%precip)
+    if (associated(model%climate%precip_anomaly)) &
+        deallocate(model%climate%precip_anomaly)
+    if (associated(model%climate%precip_corrected)) &
+        deallocate(model%climate%precip_corrected)
+    if (associated(model%climate%overwrite_acab_mask)) &
+        deallocate(model%climate%overwrite_acab_mask)
+    if (associated(model%climate%smb_ref)) &
+        deallocate(model%climate%smb_ref)
+    if (associated(model%climate%smb_gradz)) &
+        deallocate(model%climate%smb_gradz)
+    if (associated(model%climate%usrf_ref)) &
+        deallocate(model%climate%usrf_ref)
+    if (associated(model%climate%artm_ref)) &
+        deallocate(model%climate%artm_ref)
+    if (associated(model%climate%artm_gradz)) &
+        deallocate(model%climate%artm_gradz)
+    if (associated(model%climate%smb_3d)) &
+        deallocate(model%climate%smb_3d)
+    if (associated(model%climate%artm_3d)) &
+        deallocate(model%climate%artm_3d)
+    if (associated(model%climate%smb_obs)) &
+        deallocate(model%climate%smb_obs)
+    if (associated(model%climate%ablation)) &
+        deallocate(model%climate%ablation)
+
     ! ocean data arrays
     if (associated(model%ocean_data%basin_number)) &
         deallocate(model%ocean_data%basin_number)
@@ -3412,6 +3660,22 @@ contains
         deallocate(model%ocean_data%thermal_forcing_lsrf)
     if (associated(model%ocean_data%bmb_float)) &
         deallocate(model%ocean_data%bmb_float)
+
+    ! isostasy arrays
+    if (associated(model%isostasy%relx)) &
+        deallocate(model%isostasy%relx)
+    if (associated(model%isostasy%load)) &
+        deallocate(model%isostasy%load)
+    if (associated(model%isostasy%load_factors)) &
+        deallocate(model%isostasy%load_factors)
+    if (associated(model%isostasy%tau_relax)) &
+        deallocate(model%isostasy%tau_relax)
+
+    ! inversion arrays
+    if (associated(model%inversion%floating_thck_target)) &
+        deallocate(model%inversion%floating_thck_target)
+    if (associated(model%inversion%grounded_thck_target)) &
+        deallocate(model%inversion%grounded_thck_target)
 
     ! glacier arrays
     if (associated(model%glaciers%glacierid)) &
@@ -3484,278 +3748,6 @@ contains
         deallocate(model%glaciers%delta_usrf_recent)
     if (associated(model%glaciers%boundary_mask)) &
         deallocate(model%glaciers%boundary_mask)
-
-    ! inversion arrays
-    if (associated(model%basal_physics%powerlaw_c)) &
-        deallocate(model%basal_physics%powerlaw_c)
-    if (associated(model%basal_physics%coulomb_c)) &
-        deallocate(model%basal_physics%coulomb_c)
-    if (associated(model%inversion%floating_thck_target)) &
-        deallocate(model%inversion%floating_thck_target)
-    if (associated(model%inversion%grounded_thck_target)) &
-        deallocate(model%inversion%grounded_thck_target)
-
-    ! geometry arrays
-
-    if (associated(model%geometry%thck)) &
-        deallocate(model%geometry%thck)
-    if (associated(model%geometry%stagthck)) &
-        deallocate(model%geometry%stagthck)
-    if (associated(model%geometry%usrf)) &
-        deallocate(model%geometry%usrf)
-    if (associated(model%geometry%lsrf)) &
-        deallocate(model%geometry%lsrf)
-    if (associated(model%geometry%topg)) &
-        deallocate(model%geometry%topg)
-    if (associated(model%geometry%usrf_obs)) &
-        deallocate(model%geometry%usrf_obs)
-    if (associated(model%geometry%dthck_dt)) &
-        deallocate(model%geometry%dthck_dt)
-    if (associated(model%geometry%dthck_dt_obs)) &
-        deallocate(model%geometry%dthck_dt_obs)
-    if (associated(model%geometry%dthck_dt_obs_basin)) &
-        deallocate(model%geometry%dthck_dt_obs_basin)
-    if (associated(model%geometry%dthckdew)) &
-        deallocate(model%geometry%dthckdew)
-    if (associated(model%geometry%dthckdns)) &
-        deallocate(model%geometry%dthckdns)
-    if (associated(model%geometry%dusrfdew)) &
-        deallocate(model%geometry%dusrfdew)
-    if (associated(model%geometry%dusrfdns)) &
-        deallocate(model%geometry%dusrfdns)
-    if (associated(model%geometry%cell_area)) &
-        deallocate(model%geometry%cell_area)
-
-    if (associated(model%advection%tracers)) &
-        deallocate(model%advection%tracers)
-    if (associated(model%advection%tracers_usrf)) &
-        deallocate(model%advection%tracers_usrf)
-    if (associated(model%advection%tracers_lsrf)) &
-        deallocate(model%advection%tracers_lsrf)
-
-    if (associated(model%mass_flux%sfc_mbal_flux)) &
-        deallocate(model%mass_flux%sfc_mbal_flux)
-    if (associated(model%mass_flux%sfc_mbal_flux_tavg)) &
-        deallocate(model%mass_flux%sfc_mbal_flux_tavg)
-    if (associated(model%mass_flux%basal_mbal_flux)) &
-        deallocate(model%mass_flux%basal_mbal_flux)
-    if (associated(model%mass_flux%basal_mbal_flux_tavg)) &
-        deallocate(model%mass_flux%basal_mbal_flux_tavg)
-    if (associated(model%mass_flux%calving_flux)) &
-        deallocate(model%mass_flux%calving_flux)
-    if (associated(model%mass_flux%calving_flux_tavg)) &
-        deallocate(model%mass_flux%calving_flux_tavg)
-    if (associated(model%mass_flux%latmelt_flux)) &
-        deallocate(model%mass_flux%latmelt_flux)
-    if (associated(model%mass_flux%latmelt_flux_tavg)) &
-        deallocate(model%mass_flux%latmelt_flux_tavg)
-    if (associated(model%mass_flux%removal_flux)) &
-        deallocate(model%mass_flux%removal_flux)
-    if (associated(model%mass_flux%removal_flux_tavg)) &
-        deallocate(model%mass_flux%removal_flux_tavg)
-    if (associated(model%mass_flux%gl_flux_east)) &
-        deallocate(model%mass_flux%gl_flux_east)
-    if (associated(model%mass_flux%gl_flux_north)) &
-        deallocate(model%mass_flux%gl_flux_north)
-    if (associated(model%mass_flux%gl_flux)) &
-        deallocate(model%mass_flux%gl_flux)
-    if (associated(model%mass_flux%gl_flux_tavg)) &
-        deallocate(model%mass_flux%gl_flux_tavg)
-
-    if (associated(model%geometry%ice_mask)) &
-       deallocate(model%geometry%ice_mask)
-    if (associated(model%geometry%ice_mask_stag)) &
-       deallocate(model%geometry%ice_mask_stag)
-    if (associated(model%geometry%floating_mask)) &
-       deallocate(model%geometry%floating_mask)
-    if (associated(model%geometry%grounded_mask)) &
-       deallocate(model%geometry%grounded_mask)
-    if (associated(model%geometry%marine_connection_mask)) &
-       deallocate(model%geometry%marine_connection_mask)
-    if (associated(model%geometry%ice_sheet_mask)) &
-       deallocate(model%geometry%ice_sheet_mask)
-    if (associated(model%geometry%ice_cap_mask)) &
-       deallocate(model%geometry%ice_cap_mask)
-    if (associated(model%geometry%ice_fraction_retreat_mask)) &
-       deallocate(model%geometry%ice_fraction_retreat_mask)
-    if (associated(model%removal%removal_thck)) &
-       deallocate(model%removal%removal_thck)
-    if (associated(model%removal%removal_rate)) &
-       deallocate(model%removal%removal_rate)
-    if (associated(model%removal%removal_rate_tavg)) &
-       deallocate(model%removal%removal_rate_tavg)
-    if (associated(model%geometry%reference_thck)) &
-       deallocate(model%geometry%reference_thck)
-
-    if (associated(model%scalars%iarea_basin)) &
-         deallocate(model%scalars%iarea_basin)
-    if (associated(model%scalars%iareag_basin)) &
-         deallocate(model%scalars%iareag_basin)
-    if (associated(model%scalars%iareaf_basin)) &
-         deallocate(model%scalars%iareaf_basin)
-    if (associated(model%scalars%ivol_basin)) &
-         deallocate(model%scalars%ivol_basin)
-    if (associated(model%scalars%ivol_above_flotation_basin)) &
-         deallocate(model%scalars%ivol_above_flotation_basin)
-    if (associated(model%scalars%imass_basin)) &
-         deallocate(model%scalars%imass_basin)
-    if (associated(model%scalars%imass_above_flotation_basin)) &
-         deallocate(model%scalars%imass_above_flotation_basin)
-    if (associated(model%scalars%icap_area_basin)) &
-         deallocate(model%scalars%icap_area_basin)
-    if (associated(model%scalars%icap_vol_basin)) &
-         deallocate(model%scalars%icap_vol_basin)
-    if (associated(model%scalars%bmlt_float_basin)) &
-         deallocate(model%scalars%bmlt_float_basin)
-    if (associated(model%scalars%bmlt_float_target_basin)) &
-         deallocate(model%scalars%bmlt_float_target_basin)
-
-    if (associated(model%geometry%ice_age)) &
-        deallocate(model%geometry%ice_age)
-    if (associated(model%geometry%thck_old)) &
-        deallocate(model%geometry%thck_old)
-    if (associated(model%advection%tracers)) &
-        deallocate(model%advection%tracers)
-    if (associated(model%grounding_line%f_flotation)) &
-        deallocate(model%grounding_line%f_flotation)
-    if (associated(model%grounding_line%f_ground)) &
-        deallocate(model%grounding_line%f_ground)
-    if (associated(model%grounding_line%f_ground_cell)) &
-        deallocate(model%grounding_line%f_ground_cell)
-
-    ! climate arrays
-
-    if (associated(model%climate%acab)) &
-        deallocate(model%climate%acab)
-    if (associated(model%climate%acab_applied)) &
-        deallocate(model%climate%acab_applied)
-    if (associated(model%climate%acab_applied_tavg)) &
-        deallocate(model%climate%acab_applied_tavg)
-    if (associated(model%climate%acab_cpl)) &
-        deallocate(model%climate%acab_cpl)
-    if (associated(model%climate%acab_cpl_tavg)) &
-        deallocate(model%climate%acab_cpl_tavg)
-    if (associated(model%climate%acab_unapplied_glad)) &
-        deallocate(model%climate%acab_unapplied_glad)
-    if (associated(model%climate%acab_unapplied_glad_tavg)) &
-        deallocate(model%climate%acab_unapplied_glad_tavg)
-    if (associated(model%climate%acab_unapplied)) &
-        deallocate(model%climate%acab_unapplied)
-    if (associated(model%climate%acab_unapplied_tavg)) &
-        deallocate(model%climate%acab_unapplied_tavg)
-    if (associated(model%climate%smb)) &
-        deallocate(model%climate%smb)
-    if (associated(model%climate%smb_anomaly)) &
-        deallocate(model%climate%smb_anomaly)
-    if (associated(model%climate%smb_corrected)) &
-        deallocate(model%climate%smb_corrected)
-    if (associated(model%climate%artm)) &
-        deallocate(model%climate%artm)
-    if (associated(model%climate%artm_anomaly)) &
-        deallocate(model%climate%artm_anomaly)
-    if (associated(model%climate%artm_corrected)) &
-        deallocate(model%climate%artm_corrected)
-    if (associated(model%climate%snow)) &
-        deallocate(model%climate%snow)
-    if (associated(model%climate%snow_anomaly)) &
-        deallocate(model%climate%snow_anomaly)
-    if (associated(model%climate%snow_corrected)) &
-        deallocate(model%climate%snow_corrected)
-    if (associated(model%climate%precip)) &
-        deallocate(model%climate%precip)
-    if (associated(model%climate%precip_anomaly)) &
-        deallocate(model%climate%precip_anomaly)
-    if (associated(model%climate%precip_corrected)) &
-        deallocate(model%climate%precip_corrected)
-    if (associated(model%climate%overwrite_acab_mask)) &
-        deallocate(model%climate%overwrite_acab_mask)
-    if (associated(model%climate%smb_ref)) &
-        deallocate(model%climate%smb_ref)
-    if (associated(model%climate%smb_gradz)) &
-        deallocate(model%climate%smb_gradz)
-    if (associated(model%climate%usrf_ref)) &
-        deallocate(model%climate%usrf_ref)
-    if (associated(model%climate%artm_ref)) &
-        deallocate(model%climate%artm_ref)
-    if (associated(model%climate%artm_gradz)) &
-        deallocate(model%climate%artm_gradz)
-    if (associated(model%climate%smb_3d)) &
-        deallocate(model%climate%smb_3d)
-    if (associated(model%climate%artm_3d)) &
-        deallocate(model%climate%artm_3d)
-    if (associated(model%climate%smb_obs)) &
-        deallocate(model%climate%smb_obs)
-    if (associated(model%climate%ablation)) &
-        deallocate(model%climate%ablation)
-
-    ! calving arrays
-    if (associated(model%calving%calving_thck)) &
-        deallocate(model%calving%calving_thck)
-    if (associated(model%calving%calving_rate)) &
-        deallocate(model%calving%calving_rate)
-    if (associated(model%calving%calving_rate_tavg)) &
-        deallocate(model%calving%calving_rate_tavg)
-    if (associated(model%calving%calving_mask)) &
-        deallocate(model%calving%calving_mask)
-    if (associated(model%calving%subgrid_calving_mask)) &
-        deallocate(model%calving%subgrid_calving_mask)
-    if (associated(model%calving%calving_front_mask)) &
-        deallocate(model%calving%calving_front_mask)
-    if (associated(model%calving%beyond_cf_mask)) &
-        deallocate(model%calving%beyond_cf_mask)
-    if (associated(model%calving%thck_effective)) &
-        deallocate(model%calving%thck_effective)
-    if (associated(model%calving%effective_areafrac)) &
-        deallocate(model%calving%effective_areafrac)
-    if (associated(model%calving%tau_eigen1)) &
-        deallocate(model%calving%tau_eigen1)
-    if (associated(model%calving%tau_eigen2)) &
-        deallocate(model%calving%tau_eigen2)
-    if (associated(model%calving%eps_eigen1)) &
-        deallocate(model%calving%eps_eigen1)
-    if (associated(model%calving%eps_eigen2)) &
-        deallocate(model%calving%eps_eigen2)
-    if (associated(model%calving%damage)) &
-        deallocate(model%calving%damage)
-    if (associated(model%calving%axis)) &
-        deallocate(model%calving%axis)
-    if (associated(model%calving%cf_locx)) &
-        deallocate(model%calving%cf_locx)
-    if (associated(model%calving%cf_locy)) &
-        deallocate(model%calving%cf_locy)
-    if (associated(model%calving%cf_radius)) &
-        deallocate(model%calving%cf_radius)
-    if (associated(model%calving%cf_thck)) &
-        deallocate(model%calving%cf_thck)
-    if (associated(model%calving%cf_uvel)) &
-        deallocate(model%calving%cf_uvel)
-    if (associated(model%calving%cf_vvel)) &
-        deallocate(model%calving%cf_vvel)
-
-    ! lateral melt arrays
-    if (associated(model%lateral_melt%runoff_applied)) &
-        deallocate(model%lateral_melt%runoff_applied)
-    if (associated(model%lateral_melt%thermal_forcing_applied)) &
-        deallocate(model%lateral_melt%thermal_forcing_applied)
-    if (associated(model%lateral_melt%latmelt_thck)) &
-        deallocate(model%lateral_melt%latmelt_thck)
-    if (associated(model%lateral_melt%latmelt_rate)) &
-        deallocate(model%lateral_melt%latmelt_rate)
-    if (associated(model%lateral_melt%latmelt_rate_tavg)) &
-        deallocate(model%lateral_melt%latmelt_rate_tavg)
-    if (associated(model%lateral_melt%melt_front_mask)) &
-        deallocate(model%lateral_melt%melt_front_mask)
-
-    ! isostasy arrays
-
-    if (associated(model%isostasy%relx)) &
-        deallocate(model%isostasy%relx)
-    if (associated(model%isostasy%load)) &
-        deallocate(model%isostasy%load)
-    if (associated(model%isostasy%load_factors)) &
-        deallocate(model%isostasy%load_factors)
-    if (associated(model%isostasy%tau_relax)) &
-        deallocate(model%isostasy%tau_relax)
 
     ! projection arrays
     if (associated(model%projection%stere)) then
