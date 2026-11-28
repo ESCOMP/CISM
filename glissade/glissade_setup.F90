@@ -1111,7 +1111,8 @@ contains
     call GetOption(section,'stokes_approx',                  stokes_approx_choices, model%velocity%stokes_approx)
     call GetLogical(section,'diva_slope_correction',          model%velocity%diva_slope_correction)
     call GetOption(section,'efvs_method',                    efvs_method_choices, model%velocity%efvs_method)
-    call GetOption(section,'surface_gradient_method',        surface_gradient_method_choices, model%velocity%surface_gradient_method)
+    call GetOption(section,'surface_gradient_method', surface_gradient_method_choices, &
+         model%velocity%surface_gradient_method)
     call GetOption(section,'surface_gradient_margin_method', surface_gradient_margin_method_choices, &
          model%velocity%surface_gradient_margin_method)
 
@@ -1687,7 +1688,8 @@ contains
        call write_log('Weertman-style power law higher-order basal boundary condition is not currently scientifically &
             &supported.  USE AT YOUR OWN RISK.', GM_WARNING)
        !TODO - Use powerlaw_c instead of friction_powerlaw_k?  Allow p and q to be set in config file instead of hard-wired?
-       call log_param('friction_powerlaw_k', model%basal_physics%friction_powerlaw_k, 'roughness parameter for the power-law friction law')
+       call log_param('friction_powerlaw_k', model%basal_physics%friction_powerlaw_k, &
+            'roughness parameter for the power-law friction law')
     endif
 
     ! With powerlaw_c_method = constant or an inversion method, powerlaw_c_const sets (or initializes) the powerlaw_c

@@ -497,7 +497,8 @@
        model%scalars%iareaf_basin(:) = &
             parallel_global_sum_patch(cell_area*floating_mask, model%ocean_data%nbasin, model%ocean_data%basin_number, parallel)
        model%scalars%ivol_basin(:)   = &
-            parallel_global_sum_patch(cell_area*ice_mask*model%geometry%thck, model%ocean_data%nbasin, model%ocean_data%basin_number, parallel)
+            parallel_global_sum_patch(cell_area*ice_mask*model%geometry%thck, model%ocean_data%nbasin, &
+                                      model%ocean_data%basin_number, parallel)
        model%scalars%ivol_above_flotation_basin(:) = &
             parallel_global_sum_patch(volume_above_flotation, model%ocean_data%nbasin, model%ocean_data%basin_number, parallel)
        model%scalars%imass_basin(:) = model%scalars%ivol_basin(:)*rhoi

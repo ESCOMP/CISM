@@ -2799,9 +2799,12 @@
                 write(iulog,*) 'i, diag, max, min, sum:'
                 do i = 1, nx-1
                    write(iulog,*) ' '
-                   write(iulog,'(a4, i4, 4f16.8)') 'Auu:', i, Auu(m,k,i,j), maxval(Auu(:,k,i,j)), minval(Auu(:,k,i,j)), sum(Auu(:,k,i,j))
-                   write(iulog,'(a4, i4, 4f16.8)') 'Auv:', i, Auv(m,k,i,j), maxval(Auv(:,k,i,j)), minval(Auv(:,k,i,j)), sum(Auv(:,k,i,j))
-                   write(iulog,'(a4, i4, 4f16.8)') 'Avv:', i, Avv(m,k,i,j), maxval(Avv(:,k,i,j)), minval(Avv(:,k,i,j)), sum(Avv(:,k,i,j))
+                   write(iulog,'(a4, i4, 4f16.8)') 'Auu:', i, Auu(m,k,i,j), &
+                        maxval(Auu(:,k,i,j)), minval(Auu(:,k,i,j)), sum(Auu(:,k,i,j))
+                   write(iulog,'(a4, i4, 4f16.8)') 'Auv:', i, Auv(m,k,i,j), &
+                        maxval(Auv(:,k,i,j)), minval(Auv(:,k,i,j)), sum(Auv(:,k,i,j))
+                   write(iulog,'(a4, i4, 4f16.8)') 'Avv:', i, Avv(m,k,i,j), &
+                        maxval(Avv(:,k,i,j)), minval(Avv(:,k,i,j)), sum(Avv(:,k,i,j))
                 enddo
              
              endif  ! verbose_matrix

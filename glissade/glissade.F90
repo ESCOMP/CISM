@@ -2164,7 +2164,8 @@ contains
                                     model%grounding_line%f_ground_cell)
 
     if (verbose_glp) then
-       if (this_rank == rtest) write(iulog,*) 'Called GLP subroutine, grounding_line_param =', model%grounding_line%grounding_line_param
+       if (this_rank == rtest) write(iulog,*) 'Called GLP subroutine, grounding_line_param =', &
+            model%grounding_line%grounding_line_param
        call point_diag(model%grounding_line%f_flotation, 'f_flotation', itest, jtest, rtest, 7, 7, '(f10.5)')
        call point_diag(model%grounding_line%f_ground, 'f_ground at vertex', itest, jtest, rtest, 7, 7, '(f10.5)')
        call point_diag(model%grounding_line%f_ground_cell, 'f_ground_cell', itest, jtest, rtest, 7, 7, '(f10.5)')

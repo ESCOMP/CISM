@@ -324,7 +324,8 @@ module glissade_types
   integer, parameter :: SLIDING_LAW_YIELD_PICARD = 14
   type(option_choice), dimension(15), parameter :: sliding_law_choices = [ &
        option_choice(SLIDING_LAW_BETA_CONSTANT,       'beta_constant',       'constant beta'), &
-       option_choice(SLIDING_LAW_BETA_BPMP,           'beta_bpmp',           'beta depends on basal temperature (melting or frozen)'), &
+       option_choice(SLIDING_LAW_BETA_BPMP,           'beta_bpmp', &
+                     'beta depends on basal temperature (melting or frozen)'), &
        option_choice(SLIDING_LAW_PSEUDO_PLASTIC,      'pseudo_plastic',      'pseudo-plastic sliding law, new C_c options'), &
        option_choice(SLIDING_LAW_PSEUDO_PLASTIC_OLD,  'pseudo_plastic_old',  'pseudo-plastic sliding law, old tan(phi) options'), &
        option_choice(SLIDING_LAW_NO_SLIP,             'no_slip',             'no slip (using large beta)'), &
@@ -447,8 +448,10 @@ module glissade_types
   integer, parameter :: FGROUND_NO_GLP_GROUNDED_NEIGHBOR = 0
   integer, parameter :: FGROUND_NO_GLP_FLOTATION_FUNCTION = 1
   type(option_choice), dimension(2), parameter :: fground_no_glp_choices = [ &
-       option_choice(FGROUND_NO_GLP_GROUNDED_NEIGHBOR,  'grounded_neighbor',  'f_ground = 1 at vertex if any neighbor cell is grounded'), &
-       option_choice(FGROUND_NO_GLP_FLOTATION_FUNCTION, 'flotation_function', 'f_ground = 0 or 1 at vertex based on staggered f_flotation') ]
+       option_choice(FGROUND_NO_GLP_GROUNDED_NEIGHBOR,  'grounded_neighbor', &
+                     'f_ground = 1 at vertex if any neighbor cell is grounded'), &
+       option_choice(FGROUND_NO_GLP_FLOTATION_FUNCTION, 'flotation_function', &
+                     'f_ground = 0 or 1 at vertex based on staggered f_flotation') ]
 
   ! [grounding_line] grounding_line_bmlt
   integer, parameter :: GROUNDING_LINE_BMLT_NONE = 0
@@ -492,7 +495,8 @@ module glissade_types
        option_choice(BMLT_FLOAT_TF_PARAM_QUADRATIC,             'quadratic',             'quadratic function of thermal forcing'), &
        option_choice(BMLT_FLOAT_TF_PARAM_ISMIP6_LOCAL,          'ismip6_local',          'ISMIP6 local quadratic'), &
        option_choice(BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL,       'ismip6_nonlocal',       'ISMIP6 nonlocal quadratic'), &
-       option_choice(BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL_SLOPE, 'ismip6_nonlocal_slope', 'ISMIP6 nonlocal quadratic, slope-dependent') ]
+       option_choice(BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL_SLOPE, 'ismip6_nonlocal_slope', &
+                     'ISMIP6 nonlocal quadratic, slope-dependent') ]
 
   ! [basal_melt] deltaT_ocn_method
   integer, parameter :: DELTAT_OCN_METHOD_NONE = 0
@@ -922,7 +926,7 @@ module glissade_types
                                                                         !> climate%acab_applied
      real(dp),dimension(:,:),  pointer :: sfc_mbal_flux_tavg =>null()   !> surface mass balance (kg m^-2 s^-1, time average)
      real(dp),dimension(:,:),  pointer :: basal_mbal_flux =>null()      !> basal mass balance (kg m^-2 s^-1), diagnosed from
-                                                                        !> climate%bmlt_applied
+                                                                        !> basal_melt%bmlt_applied
      real(dp),dimension(:,:),  pointer :: basal_mbal_flux_tavg =>null() !> basal mass balance (kg m^-2 s^-1, time average)
      real(dp),dimension(:,:),  pointer :: calving_flux =>null()         !> calving flux (kg m^-2 s^-1), diagnosed from
                                                                         !> calving%calving_thck
