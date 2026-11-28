@@ -526,8 +526,8 @@ contains
 
     do j = 1, nsn
        do i = 1, ewn
-          if (model%basal_melt%bmlt_applied(i,j) > max_bmlt) then
-             max_bmlt = model%basal_melt%bmlt_applied(i,j)
+          if (model%basal_melt%bmlt(i,j) > max_bmlt) then
+             max_bmlt = model%basal_melt%bmlt(i,j)
              imax = i
              jmax = j
           endif
@@ -617,8 +617,8 @@ contains
           load_diag = model%isostasy%load(i,j)
        endif
        artm_diag = model%climate%artm(i,j)
-       acab_diag = model%climate%acab_applied(i,j) * scyr
-       bmlt_diag = model%basal_melt%bmlt_applied(i,j) * scyr
+       acab_diag = model%climate%acab(i,j) * scyr
+       bmlt_diag = model%basal_melt%bmlt(i,j) * scyr
        bwat_diag = model%basal_hydro%bwat(i,j)
        bheatflx_diag = model%temper%bheatflx(i,j)
        temp_diag(:) = model%temper%temp(1:upn,i,j)

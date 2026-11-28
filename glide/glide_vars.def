@@ -316,14 +316,6 @@ data:          data%climate%acab
 factor:        scyr
 standard_name: land_ice_surface_specific_mass_balance
 load:          1
-
-[acab_applied]
-dimensions:    time, y1, x1
-units:         meter/year
-long_name:     applied accumulation, ablation rate
-data:          data%climate%acab_applied
-factor:        scyr
-standard_name: land_ice_surface_specific_mass_balance_applied
 average:       1
 
 [smb]
@@ -348,7 +340,7 @@ long_name:     basal melt rate
 data:          data%basal_melt%bmlt
 factor:        scyr
 standard_name: land_ice_basal_melt_rate
-#average:       1
+average:       1
 
 [bmlt_ground]
 dimensions:    time, y1, x1
@@ -357,15 +349,6 @@ long_name:     basal melt rate for grounded ice
 data:          data%basal_melt%bmlt_ground
 factor:        scyr
 standard_name: grounded_ice_basal_melt_rate
-
-[bmlt_applied]
-dimensions:    time, y1, x1
-units:         meter/year
-long_name:     applied basal melt rate
-data:          data%basal_melt%bmlt_applied
-factor:        scyr
-standard_name: land_ice_basal_melt_rate_applied
-average:       1
 
 [bwat]
 dimensions:    time, y1, x1

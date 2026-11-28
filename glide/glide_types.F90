@@ -462,28 +462,25 @@ module glide_types
   !       acab has units of m/yr ice for I/O, and SI units in most of the code.
   !       Terms with a prefix 'smb_' or 'acab_' follow the same units convention.
 
-  ! Note on acab_applied_tavg: This is the average value of acab_applied over an output interval.
-  !                    If 'average = 1' in the acab_applied entry of glide_vars.def, then acab_applied_tavg is automatically
+  ! Note on acab_tavg: This is the average value of acab over an output interval.
+  !                    If 'average = 1' in the acab entry of glide_vars.def, then acab_tavg is automatically
   !                     accumulated and averaged during runtime, without any additional code needed.
   !                    Other variables with a '_tavg' suffix are handled similarly.
-  !                    Between writes, the array acab_applied_tavg holds the running sum of acab_applied*tinc, not the average.
-  !                    The sum is divided by the total time only when the output variable acab_applied_tavg is written,
+  !                    Between writes, the array acab_tavg holds the running sum of acab*tinc, not the average.
+  !                    The sum is divided by the total time only when the output variable acab_tavg is written,
   !                     and then the array is reset to zero (see NAME_avg_accumulate and NAME_avg_reset
   !                     in ncdf_template.F90.in).
   !                    For exact restart in the middle of an averaging interval, the same array is also written
-  !                     to restart files, without dividing by the total time, as the output variable acab_applied_tavg_sum.
-  !                     On a standard restart, acab_applied_tavg_sum is read back into the array acab_applied_tavg.
+  !                     to restart files, without dividing by the total time, as the output variable acab_tavg_sum.
+  !                     On a standard restart, acab_tavg_sum is read back into the array acab_tavg.
   !                    The '_tavg_sum' variables are generated automatically (generate_ncvars.py) and added
   !                     automatically to the restart variable list for each '_tavg' field in an output file;
   !                     there is no separate '_tavg_sum' array, and users should not list them in output files.
 
   type glide_climate
      !> Holds fields used to drive the model
-     !TODO - Remove acab_applied and acab_applied_tavg, add acab_tavg?
      real(dp),dimension(:,:),pointer :: acab            => null() !> Surface mass balance (m/yr ice for I/O, m/s ice in code)
-     real(dp),dimension(:,:),pointer :: acab_applied    => null() !> Surface mass balance applied to ice (m/yr ice)
-     real(dp),dimension(:,:),pointer :: acab_applied_tavg => null() !> Surface mass balance applied to ice (m/yr ice, time average)
-                                                                  !>    = 0 for ice-free cells with acab < 0
+     real(dp),dimension(:,:),pointer :: acab_tavg       => null() !> Surface mass balance (time average)
      real(dp),dimension(:,:),pointer :: smb             => null() !> Surface mass balance (mm/yr water equivalent)
      real(dp),dimension(:,:),pointer :: artm            => null() !> Annual mean air temperature (degC)
      real(dp),dimension(:,:),pointer :: precip          => null() !> precipitation rate (mm/yr w.e.)
@@ -547,12 +544,9 @@ module glide_types
      ! basal melt fields
 
      real(dp), dimension(:,:), pointer :: &
-          !TODO - remove bmlt_applied and bmlt_applied_tavg, add bmlt_tavg?
           bmlt => null(),                         & !> basal melt rate (m/s); (> 0 for melt, < 0 for freeze-on)
                                                     !> bmlt = bmlt_ground in Glide
-          bmlt_applied => null(),                 & !> basal melt rate applied to ice (m/s)
-                                                    !>    = 0 for ice-free cells with bmlt > 0
-          bmlt_applied_tavg => null(),            & !> basal melt rate applied to ice (m/s, time average)
+          bmlt_tavg => null(),                    & !> basal melt rate (time average)
           bmlt_ground => null()                     !> basal melt rate for grounded ice (m/s)
 
   end type glide_basal_melt
@@ -969,14 +963,12 @@ contains
 
     ! bmlt arrays
     call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt)
-    call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_applied)
-    call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_applied_tavg)
+    call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_tavg)
     call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_ground)
 
     ! climate arrays
     call coordsystem_allocate(model%general%ice_grid, model%climate%acab)
-    call coordsystem_allocate(model%general%ice_grid, model%climate%acab_applied)
-    call coordsystem_allocate(model%general%ice_grid, model%climate%acab_applied_tavg)
+    call coordsystem_allocate(model%general%ice_grid, model%climate%acab_tavg)
     call coordsystem_allocate(model%general%ice_grid, model%climate%smb)
     call coordsystem_allocate(model%general%ice_grid, model%climate%artm)
     call coordsystem_allocate(model%general%ice_grid, model%climate%precip)
@@ -1111,10 +1103,8 @@ contains
 
     if (associated(model%basal_melt%bmlt)) &
         deallocate(model%basal_melt%bmlt)
-    if (associated(model%basal_melt%bmlt_applied)) &
-        deallocate(model%basal_melt%bmlt_applied)
-    if (associated(model%basal_melt%bmlt_applied_tavg)) &
-        deallocate(model%basal_melt%bmlt_applied_tavg)
+    if (associated(model%basal_melt%bmlt_tavg)) &
+        deallocate(model%basal_melt%bmlt_tavg)
     if (associated(model%basal_melt%bmlt_ground)) &
         deallocate(model%basal_melt%bmlt_ground)
 
@@ -1159,10 +1149,8 @@ contains
 
     if (associated(model%climate%acab)) &
         deallocate(model%climate%acab)
-    if (associated(model%climate%acab_applied)) &
-        deallocate(model%climate%acab_applied)
-    if (associated(model%climate%acab_applied_tavg)) &
-        deallocate(model%climate%acab_applied_tavg)
+    if (associated(model%climate%acab_tavg)) &
+        deallocate(model%climate%acab_tavg)
     if (associated(model%climate%smb)) &
         deallocate(model%climate%smb)
     if (associated(model%climate%artm)) &
