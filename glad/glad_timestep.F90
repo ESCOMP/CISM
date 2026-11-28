@@ -46,11 +46,10 @@ module glad_timestep
 
 contains
 
-
   !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   subroutine glad_i_tstep_gcm(time,            instance,       &
-                               ice_tstep)
+                              ice_tstep)
 
     ! Performs time-step of an ice model instance. 
     ! Input quantities here are accumulated/average totals since the last call.
@@ -366,7 +365,6 @@ contains
     enddo
 
   end subroutine glad_find_bath
-
 
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

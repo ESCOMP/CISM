@@ -726,7 +726,6 @@ contains
 
 !=======================================================================
 
-  !TODO - Add mask_2d here and below
   function parallel_global_sum_stagger_real8_3d(arr1, parallel, arr2, mask_2d)
 
     ! Calculate the global sum of a 3D double-precision field on the staggered grid

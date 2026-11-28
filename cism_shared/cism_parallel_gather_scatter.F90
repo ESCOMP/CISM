@@ -4077,7 +4077,7 @@ contains
 !
 ! !INPUT PARAMETERS: 
 !
-      real(sp),               intent(in)  :: sendbuf(*)
+      real(sp),              intent(in)  :: sendbuf(*)
       integer,               intent(in)  :: sendcnt
       integer,               intent(in)  :: sendtype
       integer, dimension(:), intent(in)  :: recvcnts
@@ -4210,7 +4210,7 @@ contains
 !
 ! !INPUT PARAMETERS: 
 !
-      real(dp),               intent(in)  :: sendbuf(*)
+      real(dp),              intent(in)  :: sendbuf(*)
       integer,               intent(in)  :: sendcnt
       integer,               intent(in)  :: sendtype
       integer, dimension(:), intent(in)  :: recvcnts

@@ -56,7 +56,7 @@ module glimmer_physcon
                                          
   real(dp),parameter :: pi = 3.14159265358979d0  !< Value of \f$\pi\f$.
   real(dp),parameter :: rhow = 1000.0d0          !< The density of fresh water (kg m<SUP>-3</SUP>)  
-  real(dp),parameter :: rearth  = 6.37122d6      ! radius of earth (m)  
+  real(dp),parameter :: rearth  = 6.37122d6      !< radius of earth (m)
 
   !Note: The following are not declared as parameters, because the default values can be overridden in the config file.
   !      This may be desirable for test problems such as MISMIP that specify values different from CISM's default values. 
@@ -111,7 +111,7 @@ module glimmer_physcon
 
   ! Time conversions
   ! Note: days_in_year, years2hours and hours2years are used by the GCM coupling layers
-  !       (GLAD and Glint), which reset them at runtime by calling set_year_length.
+  !       (Glad and Glint), which reset them at runtime by calling set_year_length.
   real(dp),parameter :: scyr = 31536000.d0       !< Number of seconds in a year of exactly 365 days
   real(dp),parameter :: scday = 86400.d0         !< Number of seconds in a day
   real(dp),parameter :: days2hours = 24.d0       !< Days to hours conversion factor
@@ -119,7 +119,6 @@ module glimmer_physcon
   integer  :: days_in_year = 360                 !< The number of days in a year
   real(dp) :: years2hours = 24.d0*360.d0         !< Years to hours conversion factor
   real(dp) :: hours2years = 1.d0/(24.d0*360.d0)  !< Hours to years conversion factor
-
 
 contains
 

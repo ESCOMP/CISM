@@ -69,7 +69,7 @@ module glad_type
                                                             !> (WJS: Note that origin may be incorrect with multiple tasks;
                                                             !>  as far as I can tell, this isn't currently a problem)
      type(glad_input_averages_type)   :: glad_inputs        !> Time-averaged inputs from the climate model
-     type(glissade_global_type)          :: model              !> The instance and all its arrays.
+     type(glissade_global_type)       :: model              !> The instance and all its arrays.
      character(fname_length)          :: paramfile          !> The name of the configuration file.
      character(fname_length)          :: gcm_restart_file   !> Name of restart file
      integer                          :: ice_tstep          !> Ice timestep in hours
@@ -78,7 +78,7 @@ module glad_type
                                                             !> (defaults to ice time-step)
      integer                          :: ice_tstep_multiply=1 !> Ice time multiplier (non-dimensional)
      integer                          :: n_icetstep         !> Number of ice time-steps per mass-balance accumulation
-     real(dp)                         :: glissade_time         !> Time as seen by Glissade (years)
+     real(dp)                         :: glissade_time      !> Time as seen by Glissade (years)
      integer                          :: next_time          !> The next time we expect to be called (hours)
 
      ! History settings, for history managed by the host ESM. GLAD (and the rest of CISM)

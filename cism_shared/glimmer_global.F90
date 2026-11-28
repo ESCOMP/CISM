@@ -30,64 +30,36 @@
 
 module glimmer_global
 
-  !> Module holding global variables for Glimmer.
+  !> Module holding global variables for CISM.
   !> Holds real and integer kind values and other global code parameters.
 
   implicit none
 
+  !> Single precision --- Fortran single-precision real-type kind value
   integer,parameter :: sp = kind(1.0)
 
-  !> Single precision --- Fortran single-precision real-type kind 
-  !> value. Used internally.
-  !>
-  !> Note that if the code is being compiled with forced typing (e.g. with 
-  !> the -r8 flag), then this parameter may need to be set in agreement with 
-  !> that.
-
+  !> Double precision --- Fortran double-precision real-type kind value
   integer,parameter :: dp = kind(1.0d0)
   
-  !> Double precision --- Fortran double-precision real-type kind 
-  !> value. Used internally.
-  !>
-  !> Note that if the code is being compiled with forced typing (e.g. with
-  !> the -r8 flag), then this parameter may need to be set in agreement
-  !> with that
-
   ! Integer kinds
   ! Note: Integers are i4 by default.
   !       i8 integers can be used to generate reproducible sums
   integer, parameter :: i4 = kind(1)
   integer, parameter :: i8 = kind(1_8)
 
-!WHL - Removed rk from the code, so commenting out these declarations
-!!#ifdef GLIMMER_SP
-!!  integer,parameter :: rk=sp !< Precision of glimmer module --- the general Fortran real-type kind value for the Glimmer module and its interfaces.
-!!#else
-!!  integer,parameter :: rk=dp !< Precision of glimmer module --- the general Fortran real-type kind value for the Glimmer module and its interfaces.
-!!#endif
-
   integer,parameter :: size_t = kind(1)
 
-  !> Precision of glimmer module --- the general Fortran real-type kind value 
-  !> for the Glimmer module and its interfaces.
-  !>
-  !> Note that if the code is being compiled with forced typing (e.g. with 
-  !> the -r8 flag), then this parameter must be set in agreement with that. 
-
   integer,parameter :: fname_length=200 !< Specifies the length of character string variables used to hold filenames.
-  integer,parameter :: msg_length=500  !< lenght of message buffers
-
-  !> Specifies the length of character string variables used to
-  !> hold filenames.
+  integer,parameter :: msg_length=500   !< length of message buffers
 
   character, parameter :: dirsep = '/'
   !> directory separator
 
+  !> ASCII linefeed and carriage-return characters,
+  !> and set up default newline appropriate for UNIX-type systems
   character, parameter :: linefeed = achar(10)          !< ASCII linefeed
   character, parameter :: char_ret = achar(13)          !< ASCII carriage-return
   character(2), parameter :: cr_lf = char_ret//linefeed !< default newline appropriate for UNIX-type systems
   character, parameter :: endline = linefeed
-  !> ASCII linefeed and carriage-return characters,
-  !> and set up default newline appropriate for UNIX-type systems
 
 end module glimmer_global
