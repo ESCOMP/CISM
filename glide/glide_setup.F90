@@ -89,7 +89,6 @@ contains
     end if
 
     ! read parameters
-    !TODO - Put some sets of related parameters in their own section
     call GetSection(config,section,'parameters')
     if (associated(section)) then
        call handle_parameters(section, model)
@@ -289,17 +288,6 @@ contains
 
     end select
 
-    ! Compute stagsigma (= sigma values at layers midpoints)
-
-    model%numerics%stagsigma(1:upn-1) =   &
-            (model%numerics%sigma(1:upn-1) + model%numerics%sigma(2:upn)) / 2.0_dp
-
-    ! Compute stagwbndsigma, adding the boundaries to stagsigma
-
-    model%numerics%stagwbndsigma(1:upn-1) = model%numerics%stagsigma(1:upn-1)
-    model%numerics%stagwbndsigma(0) = 0.d0
-    model%numerics%stagwbndsigma(upn) = 1.d0        
-
     call print_sigma(model)
 
     return
@@ -485,12 +473,6 @@ contains
        write(message,*) 'diagnostic interval (steps):',model%numerics%ndiag
        call write_log(message)
     endif
-
-     !WHL - Written to log in glide_init_diag
-!    write(message,*) 'idiag               : ',model%numerics%idiag
-!    call write_log(message)
-!    write(message,*) 'jdiag               : ',model%numerics%jdiag
-!    call write_log(message)
 
     call write_log('')
 
@@ -1153,7 +1135,8 @@ contains
     !------------------------------------------------------------------------------------
     type(glide_global_type), intent (in) :: model  !> Derived type holding all model info
 
-    integer, intent(in) :: model_id  !> identifier of this ice sheet instance (1 - N, where N is the total number of ice sheet models in this run)
+    integer, intent(in) :: model_id  !> identifier of this ice sheet instance (1 - N, where N is the total number of ice sheet
+                                     !> models in this run)
 
     !------------------------------------------------------------------------------------
     ! Internal variables
@@ -1169,13 +1152,13 @@ contains
     !------------------------------------------------------------------------------------
 
     !This was the restart list as of 1/11/13 using the old hot=1 system in glide_vars.def:
-    !restart_variable_list=' lat  relx  tauf  thk  thkmask  topg  bheatflx  bmlt_ground  bwat  uvel  vvel  wgrd  flwa  temp  litho_temp  age '
+    !restart_variable_list=' lat  relx  tauf  thk  thkmask  topg  bheatflx  bmlt_ground  bwat  uvel  vvel  wgrd  flwa  temp &
+    !                        litho_temp  age '
 
     ! Start with a few variables that we always want - prognostic variables and b.c.
     ! topg - needed to reconstruct all other geometry fields
     ! thk - prognostic variable
     ! temp - prognostic variable
-    ! Note: the conversion from temp/flwa to tempstag/flwastag (if necessary) happens in glide_io.F90
     ! bheatflx, artm, acab - boundary conditions.  Of course if these fields are 0 they don't need 
     !        to be in the restart file, but without adding a check for that we cannot assume any of them are.
     !        There are some options where artm would not be needed.  Logic could be added to make that distinction.

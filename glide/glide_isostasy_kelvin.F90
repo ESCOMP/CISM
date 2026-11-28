@@ -409,6 +409,3 @@ contains
   end function s_dkei
 
 end module glide_isostasy_kelvin
-
-
-

@@ -45,9 +45,6 @@ module glide_thck
   use glimmer_sparse
   use glimmer_sparse_type
 
-  !DEBUG only
-!!  use xls
-
   implicit none
 
   private
@@ -69,14 +66,6 @@ contains
     use glimmer_paramets, only: GLC_DEBUG
     implicit none
     type(glide_global_type) :: model
-
-      ! Removed this messy array
-!!    model%solver_data%fc2 = (/ model%numerics%alpha * model%numerics%dt / (2.0d0 * model%numerics%dew * model%numerics%dew), &
-!!                               model%numerics%dt,                                   &
-!!                               (1.0d0 - model%numerics%alpha) / model%numerics%alpha, &
-!!                               1.0d0 / model%numerics%alpha,                        &
-!!                               model%numerics%alpha * model%numerics%dt / (2.0d0 * model%numerics%dns * model%numerics%dns), &
-!!                               0.0d0 /) 
 
     ! WJS: The following code has syntax errors; simply commenting it out for now
     ! if (GLC_DEBUG) then
@@ -606,11 +595,16 @@ contains
 
     !EIB! old way
       ! fill sparse matrix
-    !  call putpcgc(model%solver_data,sumd(1), model%geometry%thck_index(ewm,ns), model%geometry%thck_index(ew,ns))       ! point (ew-1,ns)
-    !  call putpcgc(model%solver_data,sumd(2), model%geometry%thck_index(ewp,ns), model%geometry%thck_index(ew,ns))       ! point (ew+1,ns)
-    !  call putpcgc(model%solver_data,sumd(3), model%geometry%thck_index(ew,nsm), model%geometry%thck_index(ew,ns))       ! point (ew,ns-1)
-    !  call putpcgc(model%solver_data,sumd(4), model%geometry%thck_index(ew,nsp), model%geometry%thck_index(ew,ns))       ! point (ew,ns+1)
-    !  call putpcgc(model%solver_data,1.0d0 + sumd(5), model%geometry%thck_index(ew,ns), model%geometry%thck_index(ew,ns))! point (ew,ns)
+    !  call putpcgc(model%solver_data,sumd(1), model%geometry%thck_index(ewm,ns), &   ! point (ew-1,ns)
+    !               model%geometry%thck_index(ew,ns))
+    !  call putpcgc(model%solver_data,sumd(2), model%geometry%thck_index(ewp,ns), &   ! point (ew+1,ns)
+    !               model%geometry%thck_index(ew,ns))
+    !  call putpcgc(model%solver_data,sumd(3), model%geometry%thck_index(ew,nsm), &   ! point (ew,ns-1)
+    !               model%geometry%thck_index(ew,ns))
+    !  call putpcgc(model%solver_data,sumd(4), model%geometry%thck_index(ew,nsp), &   ! point (ew,ns+1)
+    !               model%geometry%thck_index(ew,ns))
+    !  call putpcgc(model%solver_data,1.0d0 + sumd(5), model%geometry%thck_index(ew,ns), &   ! point (ew,ns)
+    !               model%geometry%thck_index(ew,ns))
 
       ! calculate RHS
       if (calc_rhs) then

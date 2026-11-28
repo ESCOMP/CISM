@@ -68,22 +68,6 @@ standard_name: land_ice_sigma_coordinate
 positive:      down
 dimlen:        model%general%upn
 
-[staglevel]
-dimensions:    staglevel
-units:         1
-long_name:     stag sigma layers
-standard_name: land_ice_stag_sigma_coordinate
-positive:      down
-dimlen:        model%general%upn-1
-
-[stagwbndlevel]
-dimensions:    stagwbndlevel
-units:         1
-long_name:     stag sigma layers with boundaries
-standard_name: land_ice_stag_sigma_coordinate_with_bnd
-positive:      down
-dimlen:        model%general%upn+1
-
 [lithoz]
 dimensions:    lithoz
 units:         meter
@@ -332,14 +316,6 @@ data:          data%climate%acab
 factor:        scyr
 standard_name: land_ice_surface_specific_mass_balance
 load:          1
-
-[acab_applied]
-dimensions:    time, y1, x1
-units:         meter/year
-long_name:     applied accumulation, ablation rate
-data:          data%climate%acab_applied
-factor:        scyr
-standard_name: land_ice_surface_specific_mass_balance_applied
 average:       1
 
 [smb]
@@ -364,7 +340,7 @@ long_name:     basal melt rate
 data:          data%basal_melt%bmlt
 factor:        scyr
 standard_name: land_ice_basal_melt_rate
-#average:       1
+average:       1
 
 [bmlt_ground]
 dimensions:    time, y1, x1
@@ -373,15 +349,6 @@ long_name:     basal melt rate for grounded ice
 data:          data%basal_melt%bmlt_ground
 factor:        scyr
 standard_name: grounded_ice_basal_melt_rate
-
-[bmlt_applied]
-dimensions:    time, y1, x1
-units:         meter/year
-long_name:     applied basal melt rate
-data:          data%basal_melt%bmlt_applied
-factor:        scyr
-standard_name: land_ice_basal_melt_rate_applied
-average:       1
 
 [bwat]
 dimensions:    time, y1, x1
@@ -476,33 +443,12 @@ data:          data%temper%flwa(up,:,:)
 factor:        scyr
 load:          1
 
-[flwastag]
-dimensions:    time, staglevel, y1, x1
-units:         pascal**(-n) year**(-1)
-long_name:     Pre-exponential flow law parameter
-data:          data%temper%flwa(up,:,:)
-factor:        scyr
-# hot=0 because we do not want the stag version to be in the hotvars definition. 
-# The conversion to stag happens if needed in check_for_tempstag
-# but we do want it loadable in case flwa is listed as hot.
-load:          1
-
 [temp]
 dimensions:    time, level, y1, x1
 units:         degree_Celsius
 long_name:     ice temperature
 data:          data%temper%temp(up,1:data%general%ewn,1:data%general%nsn)
 standard_name: land_ice_temperature
-load:          1
-
-[tempstag]
-dimensions:    time, stagwbndlevel, y1, x1
-units:         degree_Celsius
-long_name:     ice temperature on staggered vertical levels with boundaries
-data:          data%temper%temp(up,1:data%general%ewn,1:data%general%nsn)
-standard_name: land_ice_temperature_stag
-# hot=0 because we do not want the stag version to be in the hotvars definition.
-# The conversion to stag happens if needed in check_for_tempstag.
 load:          1
 
 [bpmp]
@@ -569,14 +515,6 @@ standard_name: ice_thermal_conductivity
 
 [dissip]
 dimensions:   time, level, y1, x1
-units:        deg C/yr
-long_name:    dissipation rate (W m-3) divided by rhoi Ci
-data:         data%temper%dissip(up,:,:)
-factor:       scyr
-load:         1
-
-[dissipstag]
-dimensions:   time, staglevel, y1, x1
 units:        deg C/yr
 long_name:    dissipation rate (W m-3) divided by rhoi Ci
 data:         data%temper%dissip(up,:,:)

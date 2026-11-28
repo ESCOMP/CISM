@@ -154,19 +154,6 @@ contains
     status = parallel_put_var(NCO%id,varid,model%numerics%sigma)
     call nc_errorhandle(__FILE__,__LINE__,status)
 
-    ! layer midpoints
-
-    status = parallel_inq_varid(NCO%id,'staglevel',varid)
-    status = parallel_put_var(NCO%id,varid,model%numerics%stagsigma)
-    call nc_errorhandle(__FILE__,__LINE__,status)
-
-    ! layer midpoints, plus upper and lower surfaces
-    ! (e.g., temperature field in HO dycore)
-
-    status = parallel_inq_varid(NCO%id,'stagwbndlevel',varid)
-    status = parallel_put_var(NCO%id,varid,model%numerics%stagwbndsigma)
-    call nc_errorhandle(__FILE__,__LINE__,status)
-
     ! lithosphere vertical coordinate
 
     if (model%options%gthf == GTHF_COMPUTE) then

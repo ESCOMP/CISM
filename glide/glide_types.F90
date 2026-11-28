@@ -102,9 +102,10 @@ module glide_types
   integer, parameter :: GTHF_PRESCRIBED_2D = 1
   integer, parameter :: GTHF_COMPUTE = 2
 
-  integer, parameter :: RELAXED_TOPO_INPUT = 1    ! set relx to input topg
-  integer, parameter :: RELAXED_TOPO_COMPUTE = 2  ! Input topo in isostatic equilibrium
-                                                  ! compute relaxed topo
+  integer, parameter :: RELAXED_TOPO_SEPARATE_RELX = 0  ! both topg and relx from input file
+  integer, parameter :: RELAXED_TOPO_FROM_TOPG = 1   ! set relx to input topg
+  integer, parameter :: RELAXED_TOPO_FROM_LOAD = 2   ! Input topo in isostatic equilibrium
+                                                     ! compute relaxed topo
 
   integer, parameter :: ISOSTASY_NONE = 0
   integer, parameter :: ISOSTASY_COMPUTE = 1
@@ -260,7 +261,6 @@ module glide_types
     !> \item[1] Basal mass balance included in continuity equation
     !> \end{description}
 
-    !TODO - Change name to smb_input_units?
     integer :: smb_input = 0
 
     !> units for SMB input:
@@ -345,7 +345,6 @@ module glide_types
     logical :: forcewrite_final = .false.
     !> if true, then force a write to output and restart files when the model finishes
 
-    !TODO - Change 'is_restart' to 'restart'
     integer :: is_restart = 0
     !> if the run is a restart of a previous run
     !> \begin{description}
@@ -450,7 +449,6 @@ module glide_types
     real(dp),dimension(:,:)  ,pointer :: diffu => null()        !> 
     real(dp),dimension(:,:)  ,pointer :: total_diffu => null()  !> total diffusivity
     real(dp),dimension(:,:)  ,pointer :: btrc  => null()        !> basal traction (scalar field)
-    real(dp),dimension(:,:)  ,pointer :: beta  => null()        !> basal shear coefficient on velo grid (Pa yr/m)
     real(dp),dimension(:,:)  ,pointer :: tau_x => null()        !> SIA basal shear stress, x-dir
     real(dp),dimension(:,:)  ,pointer :: tau_y => null()        !> SIA basal shear stress, y-dir
 
@@ -458,23 +456,22 @@ module glide_types
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-  !TODO - Make eus a config file parameter if we want to run Glide with time-varying sea level
   ! Note: smb and acab are both SMB variables, but they have different units.
   !       smb has units of kg/m^2/yr w.e. = mm/yr w.e.
   !       acab has units of m/yr ice for I/O, and SI units in most of the code.
   !       Terms with a prefix 'smb_' or 'acab_' follow the same units convention.
 
-  ! Note on acab_applied_tavg: This is the average value of acab_applied over an output interval.
-  !                    If 'average = 1' in the acab_applied entry of glide_vars.def, then acab_applied_tavg is automatically
+  ! Note on acab_tavg: This is the average value of acab over an output interval.
+  !                    If 'average = 1' in the acab entry of glide_vars.def, then acab_tavg is automatically
   !                     accumulated and averaged during runtime, without any additional code needed.
   !                    Other variables with a '_tavg' suffix are handled similarly.
-  !                    Between writes, the array acab_applied_tavg holds the running sum of acab_applied*tinc, not the average.
-  !                    The sum is divided by the total time only when the output variable acab_applied_tavg is written,
+  !                    Between writes, the array acab_tavg holds the running sum of acab*tinc, not the average.
+  !                    The sum is divided by the total time only when the output variable acab_tavg is written,
   !                     and then the array is reset to zero (see NAME_avg_accumulate and NAME_avg_reset
   !                     in ncdf_template.F90.in).
   !                    For exact restart in the middle of an averaging interval, the same array is also written
-  !                     to restart files, without dividing by the total time, as the output variable acab_applied_tavg_sum.
-  !                     On a standard restart, acab_applied_tavg_sum is read back into the array acab_applied_tavg.
+  !                     to restart files, without dividing by the total time, as the output variable acab_tavg_sum.
+  !                     On a standard restart, acab_tavg_sum is read back into the array acab_tavg.
   !                    The '_tavg_sum' variables are generated automatically (generate_ncvars.py) and added
   !                     automatically to the restart variable list for each '_tavg' field in an output file;
   !                     there is no separate '_tavg_sum' array, and users should not list them in output files.
@@ -482,12 +479,9 @@ module glide_types
   type glide_climate
      !> Holds fields used to drive the model
      real(dp),dimension(:,:),pointer :: acab            => null() !> Surface mass balance (m/yr ice for I/O, m/s ice in code)
-     real(dp),dimension(:,:),pointer :: acab_applied    => null() !> Surface mass balance applied to ice (m/yr ice)
-     real(dp),dimension(:,:),pointer :: acab_applied_tavg => null() !> Surface mass balance applied to ice (m/yr ice, time average)
-                                                                  !>    = 0 for ice-free cells with acab < 0
+     real(dp),dimension(:,:),pointer :: acab_tavg       => null() !> Surface mass balance (time average)
      real(dp),dimension(:,:),pointer :: smb             => null() !> Surface mass balance (mm/yr water equivalent)
      real(dp),dimension(:,:),pointer :: artm            => null() !> Annual mean air temperature (degC)
-     real(dp),dimension(:,:),pointer :: precip          => null() !> precipitation rate (mm/yr w.e.)
 
      real(dp) :: eus = 0.d0                                       !> eustatic sea level (m)
 
@@ -497,7 +491,8 @@ module glide_types
 
   type glide_calving
      !> holds fields and parameters related to calving
-     real(dp),dimension(:,:),  pointer :: calving_thck => null()   !> thickness loss in grid cell due to calving during one time step (m)
+     real(dp),dimension(:,:),  pointer :: calving_thck => null()   !> thickness loss in grid cell due to calving during one time
+                                                                   !> step (m)
   
      real(dp) :: marine_limit =  -200.d0         !> value of topg/relx at which floating ice calves (m)
                                                  !> (whichcalving = CALVING_RELX_THRESHOLD, CALVING_TOPG_THRESHOLD)
@@ -550,9 +545,7 @@ module glide_types
      real(dp), dimension(:,:), pointer :: &
           bmlt => null(),                         & !> basal melt rate (m/s); (> 0 for melt, < 0 for freeze-on)
                                                     !> bmlt = bmlt_ground in Glide
-          bmlt_applied => null(),                 & !> basal melt rate applied to ice (m/s)
-                                                    !>    = 0 for ice-free cells with bmlt > 0
-          bmlt_applied_tavg => null(),            & !> basal melt rate applied to ice (m/s, time average)
+          bmlt_tavg => null(),                    & !> basal melt rate (time average)
           bmlt_ground => null()                     !> basal melt rate for grounded ice (m/s)
 
   end type glide_basal_melt
@@ -687,9 +680,6 @@ module glide_types
     ! Vertical coordinate ---------------------------------------------------
                                                                
     real(dp),dimension(:),pointer :: sigma => null()         !> Sigma values for vertical spacing of model levels
-    real(dp),dimension(:),pointer :: stagsigma => null()     !> Staggered values of sigma (layer midpts)
-    real(dp),dimension(:),pointer :: stagwbndsigma => null() !> Staggered values of sigma (layer midpts) with boundaries
-    real(dp), dimension(:,:), pointer :: dups => null()      !> vertical grid quantities related to sigma and stagsigma
 
     integer :: profile_period = 100            ! profile frequency
 
@@ -699,9 +689,7 @@ module glide_types
                                    ! ndiag = 0 => never write diagnostic output
     integer  :: idiag = 1          ! global grid indices for diagnostic point
     integer  :: jdiag = 1          ! 
-    integer  :: idiag_local = 1    ! local grid indices for diagnostic point
-    integer  :: jdiag_local = 1
-    integer  :: rdiag_local = 0    ! task number for diagnostic point
+    !TODO - Glide does not need the local variables?
 
   end type glide_numerics
 
@@ -818,7 +806,8 @@ module glide_types
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
        
   type glide_global_type    ! type containing all of the above for an ice sheet model instance
-    integer              :: model_id = 0 !> identifier of this model instance (1..N, where N is the number of ice sheets in this run)
+    integer              :: model_id = 0 !> identifier of this model instance (1..N, where N is the number of ice sheets in this
+                                         !> run)
     type(glide_general)  :: general
     type(glide_options)  :: options
     type(glide_geometry) :: geometry
@@ -894,9 +883,6 @@ contains
        allocate(model%numerics%sigma(upn))
     endif
 
-    allocate(model%numerics%stagsigma(upn-1))
-    allocate(model%numerics%stagwbndsigma(0:upn))  !MJH added (0:upn) as separate variable
-    allocate(model%numerics%dups(upn+1,2))    !TODO - upn-1 instead?
 
     ! latitude and longitude
     call coordsystem_allocate(model%general%ice_grid, model%general%lat)
@@ -972,17 +958,14 @@ contains
 
     ! bmlt arrays
     call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt)
-    call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_applied)
-    call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_applied_tavg)
+    call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_tavg)
     call coordsystem_allocate(model%general%ice_grid,  model%basal_melt%bmlt_ground)
 
     ! climate arrays
     call coordsystem_allocate(model%general%ice_grid, model%climate%acab)
-    call coordsystem_allocate(model%general%ice_grid, model%climate%acab_applied)
-    call coordsystem_allocate(model%general%ice_grid, model%climate%acab_applied_tavg)
+    call coordsystem_allocate(model%general%ice_grid, model%climate%acab_tavg)
     call coordsystem_allocate(model%general%ice_grid, model%climate%smb)
     call coordsystem_allocate(model%general%ice_grid, model%climate%artm)
-    call coordsystem_allocate(model%general%ice_grid, model%climate%precip)
 
     ! calving arrays
     call coordsystem_allocate(model%general%ice_grid, model%calving%calving_thck)
@@ -1045,12 +1028,6 @@ contains
 
     if (associated(model%numerics%sigma)) &
         deallocate(model%numerics%sigma)
-    if (associated(model%numerics%stagsigma)) &
-        deallocate(model%numerics%stagsigma)
-    if (associated(model%numerics%stagwbndsigma)) &
-        deallocate(model%numerics%stagwbndsigma)
-    if (associated(model%numerics%dups)) &
-        deallocate(model%numerics%dups)
 
     ! temperature arrays
 
@@ -1103,8 +1080,6 @@ contains
         deallocate(model%velocity%tau_x)
     if (associated(model%velocity%tau_y)) &
         deallocate(model%velocity%tau_y)
-    if (associated(model%velocity%beta)) &
-        deallocate(model%velocity%beta)
 
     ! basal hydrology arrays
     if (associated(model%basal_hydro%bwat)) &
@@ -1118,10 +1093,8 @@ contains
 
     if (associated(model%basal_melt%bmlt)) &
         deallocate(model%basal_melt%bmlt)
-    if (associated(model%basal_melt%bmlt_applied)) &
-        deallocate(model%basal_melt%bmlt_applied)
-    if (associated(model%basal_melt%bmlt_applied_tavg)) &
-        deallocate(model%basal_melt%bmlt_applied_tavg)
+    if (associated(model%basal_melt%bmlt_tavg)) &
+        deallocate(model%basal_melt%bmlt_tavg)
     if (associated(model%basal_melt%bmlt_ground)) &
         deallocate(model%basal_melt%bmlt_ground)
 
@@ -1166,16 +1139,12 @@ contains
 
     if (associated(model%climate%acab)) &
         deallocate(model%climate%acab)
-    if (associated(model%climate%acab_applied)) &
-        deallocate(model%climate%acab_applied)
-    if (associated(model%climate%acab_applied_tavg)) &
-        deallocate(model%climate%acab_applied_tavg)
+    if (associated(model%climate%acab_tavg)) &
+        deallocate(model%climate%acab_tavg)
     if (associated(model%climate%smb)) &
         deallocate(model%climate%smb)
     if (associated(model%climate%artm)) &
         deallocate(model%climate%artm)
-    if (associated(model%climate%precip)) &
-        deallocate(model%climate%precip)
 
     ! calving arrays
     if (associated(model%calving%calving_thck)) &
