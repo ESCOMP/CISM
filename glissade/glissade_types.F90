@@ -689,67 +689,67 @@ module glissade_types
 
   type glissade_grid_type
 
-    !> Holds fundamental parameters of the ice model geometry.
+     !> Holds fundamental parameters of the ice model geometry.
 
-    integer :: ewn = 0  !> The number of grid-points in the E-W direction.
-    integer :: nsn = 0  !> The number of grid-points in the N-S direction.
-    integer :: upn = 3  !> The number of vertical levels in the model.
+     integer :: ewn = 0  !> The number of grid-points in the E-W direction.
+     integer :: nsn = 0  !> The number of grid-points in the N-S direction.
+     integer :: upn = 3  !> The number of vertical levels in the model.
 
-    type(coordsystem_type) :: ice_grid  !> coordinate system of the ice grid
-    type(coordsystem_type) :: velo_grid !> coordinate system of the velocity grid
+     type(coordsystem_type) :: ice_grid  !> coordinate system of the ice grid
+     type(coordsystem_type) :: velo_grid !> coordinate system of the velocity grid
 
-    ! horizontal dimensions: (x1,y1) for unstaggered ice grid, (x0,y0) for staggered velocity grid
-    real(dp), dimension(:),pointer :: x0 => null() !original x0 grid 
-    real(dp), dimension(:),pointer :: y0 => null() !original y0 grid
-    real(dp), dimension(:),pointer :: x1 => null() !original x1 grid
-    real(dp), dimension(:),pointer :: y1 => null() !original y1 grid
+     ! horizontal dimensions: (x1,y1) for unstaggered ice grid, (x0,y0) for staggered velocity grid
+     real(dp), dimension(:),pointer :: x0 => null() !original x0 grid 
+     real(dp), dimension(:),pointer :: y0 => null() !original y0 grid
+     real(dp), dimension(:),pointer :: x1 => null() !original x1 grid
+     real(dp), dimension(:),pointer :: y1 => null() !original y1 grid
 
-    ! global versions of horizontal dimension arrays
-    ! These contain all values in the global domain, not just those on the local block
-    real(dp), dimension(:),pointer :: x0_global => null()
-    real(dp), dimension(:),pointer :: y0_global => null()
-    real(dp), dimension(:),pointer :: x1_global => null()
-    real(dp), dimension(:),pointer :: y1_global => null()
+     ! global versions of horizontal dimension arrays
+     ! These contain all values in the global domain, not just those on the local block
+     real(dp), dimension(:),pointer :: x0_global => null()
+     real(dp), dimension(:),pointer :: y0_global => null()
+     real(dp), dimension(:),pointer :: x1_global => null()
+     real(dp), dimension(:),pointer :: y1_global => null()
 
-    ! latitude and longitude on the unstaggered ice grid
-    real(dp), dimension(:,:),pointer :: lat => null()
-    real(dp), dimension(:,:),pointer :: lon => null()
+     ! latitude and longitude on the unstaggered ice grid
+     real(dp), dimension(:,:),pointer :: lat => null()
+     real(dp), dimension(:,:),pointer :: lon => null()
 
-    integer :: global_bc = GLOBAL_BC_PERIODIC
+     integer :: global_bc = GLOBAL_BC_PERIODIC
 
-    ! added to handle the active-blocks option
-    integer, dimension(:,:), pointer :: ice_domain_mask => null()  ! = 1 for cells that are potentially active
+     ! added to handle the active-blocks option
+     integer, dimension(:,:), pointer :: ice_domain_mask => null()  ! = 1 for cells that are potentially active
 
-    ! mask to identify cells at the edge of the global domain
-    integer, dimension(:,:), pointer :: global_edge_mask => null() ! = 1 for cells at edge of global domain
+     ! mask to identify cells at the edge of the global domain
+     integer, dimension(:,:), pointer :: global_edge_mask => null() ! = 1 for cells at edge of global domain
 
-    integer :: nx_block = 0      ! user-specified block sizes
-    integer :: ny_block = 0      ! one task per block; optionally, tasks not assigned to inactive blocks
+     integer :: nx_block = 0      ! user-specified block sizes
+     integer :: ny_block = 0      ! one task per block; optionally, tasks not assigned to inactive blocks
 
-    real(dp) :: dew = 20.d3      !> grid cell size in east-west direction (m)
-    real(dp) :: dns = 20.d3      !> grid cell size in north-south direction (m)
+     real(dp) :: dew = 20.d3      !> grid cell size in east-west direction (m)
+     real(dp) :: dns = 20.d3      !> grid cell size in north-south direction (m)
 
-    !TODO - Change default to true? Would then specify as false for idealized runs
-    logical :: read_lat_lon = .false.
-    !> if true, then read lat and lon fields from the input file and write to restarts
+     !TODO - Change default to true? Would then specify as false for idealized runs
+     logical :: read_lat_lon = .false.
+     !> if true, then read lat and lon fields from the input file and write to restarts
 
-    ! Vertical coordinate ---------------------------------------------------
+     ! Vertical coordinate ---------------------------------------------------
 
-    integer :: sigma_method = SIGMA_METHOD_GLIDE
-    !> \begin{description}
-    !> \item[glide] compute standard Glimmer sigma coordinates
-    !> \item[file] sigma coordinates are given in external file
-    !> \item[config] sigma coordinates are given in configuration file
-    !> \item[uniform] evenly spaced levels
-    !> \item[pattyn] compute Pattyn sigma coordinates
-    !> \end{description}
+     integer :: sigma_method = SIGMA_METHOD_GLIDE
+     !> \begin{description}
+     !> \item[glide] compute standard Glimmer sigma coordinates
+     !> \item[file] sigma coordinates are given in external file
+     !> \item[config] sigma coordinates are given in configuration file
+     !> \item[uniform] evenly spaced levels
+     !> \item[pattyn] compute Pattyn sigma coordinates
+     !> \end{description}
 
-    character(len=fname_length) :: sigma_file = ''           !> file with sigma levels (sigma_method = file)
+     character(len=fname_length) :: sigma_file = ''           !> file with sigma levels (sigma_method = file)
 
-    real(dp),dimension(:),pointer :: sigma => null() !> Sigma values for vertical spacing of
-                                                     !> model levels
-    real(dp),dimension(:),pointer :: stagsigma => null()     !> Staggered values of sigma (layer midpts)
-    real(dp),dimension(:),pointer :: stagwbndsigma => null() !> Staggered values of sigma (layer midpts) with boundaries
+     real(dp),dimension(:),pointer :: sigma => null() !> Sigma values for vertical spacing of
+                                                      !> model levels
+     real(dp),dimension(:),pointer :: stagsigma => null()     !> Staggered values of sigma (layer midpts)
+     real(dp),dimension(:),pointer :: stagwbndsigma => null() !> Staggered values of sigma (layer midpts) with boundaries
 
   end type glissade_grid_type
 
@@ -757,60 +757,60 @@ module glissade_types
 
   type glissade_geometry_type
 
-    !> Holds fields and other information relating to the geometry of the ice sheet and bedrock.
+     !> Holds fields and other information relating to the geometry of the ice sheet and bedrock.
 
-    real(dp),dimension(:,:),pointer :: thck => null()
-    !> ice thickness (m)
+     real(dp),dimension(:,:),pointer :: thck => null()
+     !> ice thickness (m)
 
-    real(dp),dimension(:,:),pointer :: stagthck => null()
-    !> ice thickness averaged onto the staggered grid (m)
+     real(dp),dimension(:,:),pointer :: stagthck => null()
+     !> ice thickness averaged onto the staggered grid (m)
 
-    ! horizontal derivatives of thickness and upper surface elevation on the staggered grid
-    real(dp),dimension(:,:),pointer :: dthckdew => null() !> E-W derivative of thickness
-    real(dp),dimension(:,:),pointer :: dusrfdew => null() !> E-W derivative of upper surface elevation
-    real(dp),dimension(:,:),pointer :: dthckdns => null() !> N-S derivative of thickness
-    real(dp),dimension(:,:),pointer :: dusrfdns => null() !> N-S derivative of upper surface elevation
+     ! horizontal derivatives of thickness and upper surface elevation on the staggered grid
+     real(dp),dimension(:,:),pointer :: dthckdew => null() !> E-W derivative of thickness
+     real(dp),dimension(:,:),pointer :: dusrfdew => null() !> E-W derivative of upper surface elevation
+     real(dp),dimension(:,:),pointer :: dthckdns => null() !> N-S derivative of thickness
+     real(dp),dimension(:,:),pointer :: dusrfdns => null() !> N-S derivative of upper surface elevation
 
-    real(dp),dimension(:,:),pointer :: usrf => null()
-    ! elevation of the upper ice surface (m)
+     real(dp),dimension(:,:),pointer :: usrf => null()
+     ! elevation of the upper ice surface (m)
 
-    real(dp),dimension(:,:),pointer :: lsrf => null() 
-    ! elevation of the lower ice surface (m)
+     real(dp),dimension(:,:),pointer :: lsrf => null() 
+     ! elevation of the lower ice surface (m)
 
-    real(dp),dimension(:,:),pointer :: topg => null() 
-    !> elevation of the bed topography (m)
+     real(dp),dimension(:,:),pointer :: topg => null() 
+     !> elevation of the bed topography (m)
 
-    real(dp),dimension(:,:),pointer :: usrf_obs => null()
-    !> observed upper surface elevation (m)
+     real(dp),dimension(:,:),pointer :: usrf_obs => null()
+     !> observed upper surface elevation (m)
 
-    real(dp),dimension(:,:,:),pointer :: ice_age => null()
-    !> The age of a given ice layer; units are s internally, yr for I/O
+     real(dp),dimension(:,:,:),pointer :: ice_age => null()
+     !> The age of a given ice layer; units are s internally, yr for I/O
 
-    real(dp),dimension(:,:),pointer :: thck_old => null()           !> old ice thickness (m)
-    real(dp),dimension(:,:),pointer :: dthck_dt => null()           !> ice thickness tendency (m/s)
-    real(dp),dimension(:,:),pointer :: dthck_dt_obs => null()       !> observed rate of change of ice thickness (m/s)
-    real(dp),dimension(:,:),pointer :: dthck_dt_obs_basin => null() !> basin_average of dthck_dt_obs (m/s)
+     real(dp),dimension(:,:),pointer :: thck_old => null()           !> old ice thickness (m)
+     real(dp),dimension(:,:),pointer :: dthck_dt => null()           !> ice thickness tendency (m/s)
+     real(dp),dimension(:,:),pointer :: dthck_dt_obs => null()       !> observed rate of change of ice thickness (m/s)
+     real(dp),dimension(:,:),pointer :: dthck_dt_obs_basin => null() !> basin_average of dthck_dt_obs (m/s)
 
-    real(dp),dimension(:,:),pointer :: cell_area => null()          !> grid cell area (m^2)
+     real(dp),dimension(:,:),pointer :: cell_area => null()          !> grid cell area (m^2)
 
-    !WHL TODO - Move masks to a mask derived type (probably after the config reorg)
-    integer, dimension(:,:),pointer :: ice_mask => null()        !> = 1 where ice is present, else = 0
-    integer, dimension(:,:),pointer :: ice_mask_stag => null()   !> = 1 where ice is present on staggered grid, else = 0
-    integer, dimension(:,:),pointer :: floating_mask => null()   !> = 1 where ice is present and floating, else = 0
-    integer, dimension(:,:),pointer :: grounded_mask => null()   !> = 1 where ice is present and grounded, else = 0
+     !WHL TODO - Move masks to a mask derived type (probably after the config reorg)
+     integer, dimension(:,:),pointer :: ice_mask => null()        !> = 1 where ice is present, else = 0
+     integer, dimension(:,:),pointer :: ice_mask_stag => null()   !> = 1 where ice is present on staggered grid, else = 0
+     integer, dimension(:,:),pointer :: floating_mask => null()   !> = 1 where ice is present and floating, else = 0
+     integer, dimension(:,:),pointer :: grounded_mask => null()   !> = 1 where ice is present and grounded, else = 0
 
-    ! marine connection mask
-    integer, dimension(:,:),pointer :: marine_connection_mask => null()   !> = 1 for cells with a marine connection to the ocean, else = 0
+     ! marine connection mask
+     integer, dimension(:,:),pointer :: marine_connection_mask => null()   !> = 1 for cells with a marine connection to the ocean, else = 0
 
-    ! masks for ice cap removal
-    integer, dimension(:,:),pointer :: ice_sheet_mask => null()  !> = 1 for ice sheet cells, = 0 for ice cap cells
-    integer, dimension(:,:),pointer :: ice_cap_mask => null()    !> = 1 for ice cap cells disconnected from the main ice sheet
+     ! masks for ice cap removal
+     integer, dimension(:,:),pointer :: ice_sheet_mask => null()  !> = 1 for ice sheet cells, = 0 for ice cap cells
+     integer, dimension(:,:),pointer :: ice_cap_mask => null()    !> = 1 for ice cap cells disconnected from the main ice sheet
 
-    ! fields for forced retreat, as in ISMIP6 ocean-forced retreat for Greenland
-    real(dp),dimension(:,:),pointer :: ice_fraction_retreat_mask => null() !> = 0.0 where ice is forced to retreat, = 1.0 where 
-                                                                 !> ice is left intact; ice is thinned based on reference_thck for 
-                                                                 !> values between 0 and 1
-    real(dp),dimension(:,:),pointer :: reference_thck => null()  !> reference thickness giving upper limit for retreating ice
+     ! fields for forced retreat, as in ISMIP6 ocean-forced retreat for Greenland
+     real(dp),dimension(:,:),pointer :: ice_fraction_retreat_mask => null() !> = 0.0 where ice is forced to retreat, = 1.0 where 
+                                                                  !> ice is left intact; ice is thinned based on reference_thck for 
+                                                                  !> values between 0 and 1
+     real(dp),dimension(:,:),pointer :: reference_thck => null()  !> reference thickness giving upper limit for retreating ice
 
   end type glissade_geometry_type
 
@@ -818,27 +818,27 @@ module glissade_types
 
   type glissade_time_type
 
-    !> [time] keys and the time-stepping state
-    real(dp) :: tstart =     0.d0 !> starting time
-                                  !> Note: For restarts, tstart is set to the time the restart begins
-    real(dp) :: tend   =  1000.d0 !> end time
-    real(dp) :: time   =     0.d0 !> main loop counter in years
-    real(dp) :: tinc   =     1.d0 !> time step of main loop in years (key dt)
-    real(dp) :: dt     =     0.d0     !> ice dynamics timestep (s)
-    integer  :: nsteps_per_year = 0   !> number of time steps per year (for dt_input_option = nsteps_per_year)
-    integer  :: tstep_count = 0   !> number of time steps since the start of the simulation
+     !> [time] keys and the time-stepping state
+     real(dp) :: tstart =     0.d0 !> starting time
+                                   !> Note: For restarts, tstart is set to the time the restart begins
+     real(dp) :: tend   =  1000.d0 !> end time
+     real(dp) :: time   =     0.d0 !> main loop counter in years
+     real(dp) :: tinc   =     1.d0 !> time step of main loop in years (key dt)
+     real(dp) :: dt     =     0.d0     !> ice dynamics timestep (s)
+     integer  :: nsteps_per_year = 0   !> number of time steps per year (for dt_input_option = nsteps_per_year)
+     integer  :: tstep_count = 0   !> number of time steps since the start of the simulation
 
-    integer :: dt_input_option = DT_INPUT_OPTION_DT
-    !> \begin{description}
-    !> \item[dt] Input dt in years
-    !> \item[nsteps_per_year] Input dt in steps per year
-    !> \end{description}
+     integer :: dt_input_option = DT_INPUT_OPTION_DT
+     !> \begin{description}
+     !> \item[dt] Input dt in years
+     !> \item[nsteps_per_year] Input dt in steps per year
+     !> \end{description}
 
-    ! CFL diagnostics and adaptive subcycling
-    real(dp) :: adv_cfl_dt = 0.0d0  ! maximum allowable dt (yrs) based on advective CFL (calculated by model for each time step)
-    real(dp) :: diff_cfl_dt = 0.0d0 ! maximum allowable dt (yrs) based on diffusive CFL (calculated by model for each time step)
-    real(dp) :: adaptive_cfl_threshold = 0.0d0  ! adaptively subcycle the advection when advective CFL exceeds this value
-                                                ! (zero value means no adaptive subcycling)
+     ! CFL diagnostics and adaptive subcycling
+     real(dp) :: adv_cfl_dt = 0.0d0  ! maximum allowable dt (yrs) based on advective CFL (calculated by model for each time step)
+     real(dp) :: diff_cfl_dt = 0.0d0 ! maximum allowable dt (yrs) based on diffusive CFL (calculated by model for each time step)
+     real(dp) :: adaptive_cfl_threshold = 0.0d0  ! adaptively subcycle the advection when advective CFL exceeds this value
+                                                 ! (zero value means no adaptive subcycling)
 
   end type glissade_time_type
 
@@ -846,28 +846,28 @@ module glissade_types
 
   type glissade_diagnostics_type
 
-    !> [diagnostics] keys and the local diagnostic point
-    real(dp) :: dt_diag = 0.d0     ! diagnostic interval (write diagnostic output every dt_diag years)
-                                   ! dt_diag = 0 => never write diagnostic output
-    integer  :: ndiag = 0          ! diagnostic interval (write diagnostic output every ndiag timesteps)
-                                   ! ndiag = 0 => never write diagnostic output
-    integer  :: idiag = 1          ! global grid indices for diagnostic point
-    integer  :: jdiag = 1          ! 
-    integer  :: idiag_local = 1    ! local grid indices for diagnostic point
-    integer  :: jdiag_local = 1
-    integer  :: rdiag_local = 0    ! task number for diagnostic point
+     !> [diagnostics] keys and the local diagnostic point
+     real(dp) :: dt_diag = 0.d0     ! diagnostic interval (write diagnostic output every dt_diag years)
+                                    ! dt_diag = 0 => never write diagnostic output
+     integer  :: ndiag = 0          ! diagnostic interval (write diagnostic output every ndiag timesteps)
+                                    ! ndiag = 0 => never write diagnostic output
+     integer  :: idiag = 1          ! global grid indices for diagnostic point
+     integer  :: jdiag = 1          ! 
+     integer  :: idiag_local = 1    ! local grid indices for diagnostic point
+     integer  :: jdiag_local = 1
+     integer  :: rdiag_local = 0    ! task number for diagnostic point
 
-    integer :: dm_dt_diag = DM_DT_DIAG_KG_PER_S
-    !> \begin{description}
-    !> \item[kg_per_s] Write dmass/dt diagnostic in units of kg/s
-    !> \item[gt_per_yr] Write dmass/dt diagnostic in units of Gt/yr
-    !> \end{description}
+     integer :: dm_dt_diag = DM_DT_DIAG_KG_PER_S
+     !> \begin{description}
+     !> \item[kg_per_s] Write dmass/dt diagnostic in units of kg/s
+     !> \item[gt_per_yr] Write dmass/dt diagnostic in units of Gt/yr
+     !> \end{description}
 
-    integer :: diag_ice_threshold = DIAG_ICE_THRESHOLD_THCKLIM
-    !> \begin{description}
-    !> \item[zero] Include cells with H > 0 in global diagnostics
-    !> \item[thcklim] Include cells with H > thcklim in global diagnostics
-    !> \end{description}
+     integer :: diag_ice_threshold = DIAG_ICE_THRESHOLD_THCKLIM
+     !> \begin{description}
+     !> \item[zero] Include cells with H > 0 in global diagnostics
+     !> \item[thcklim] Include cells with H > thcklim in global diagnostics
+     !> \end{description}
 
   end type glissade_diagnostics_type
 
@@ -875,33 +875,33 @@ module glissade_types
 
   type glissade_scalars_type
 
-    !> Holds various global and basin-scale diagnostic scalars that can be written to output
+     !> Holds various global and basin-scale diagnostic scalars that can be written to output
 
-    ! global scalars
-    real(dp) :: iarea                  ! total ice area (m^2)
-    real(dp) :: iareag                 ! total grounded ice area (m^2)
-    real(dp) :: iareaf                 ! total floating ice area (m^2)
-    real(dp) :: ivol                   ! total ice volume (m^3)
-    real(dp) :: ivol_above_flotation   ! total ice volume above flotation (m^3)
-    real(dp) :: imass                  ! total ice mass (kg)
-    real(dp) :: imass_above_flotation  ! total ice mass above flotation (kg)
-    real(dp) :: icap_area              ! total ice cap area (m^2) (included within iarea)
-    real(dp) :: icap_vol               ! total ice cap volume (m^3) (included within ivol)
-    real(dp) :: total_bmlt_float          ! global sum of bmlt_float (kg s^-1)
-    real(dp) :: total_bmlt_float_target   ! global sum of bmlt_float_target (kg s^-1)
+     ! global scalars
+     real(dp) :: iarea                  ! total ice area (m^2)
+     real(dp) :: iareag                 ! total grounded ice area (m^2)
+     real(dp) :: iareaf                 ! total floating ice area (m^2)
+     real(dp) :: ivol                   ! total ice volume (m^3)
+     real(dp) :: ivol_above_flotation   ! total ice volume above flotation (m^3)
+     real(dp) :: imass                  ! total ice mass (kg)
+     real(dp) :: imass_above_flotation  ! total ice mass above flotation (kg)
+     real(dp) :: icap_area              ! total ice cap area (m^2) (included within iarea)
+     real(dp) :: icap_vol               ! total ice cap volume (m^3) (included within ivol)
+     real(dp) :: total_bmlt_float          ! global sum of bmlt_float (kg s^-1)
+     real(dp) :: total_bmlt_float_target   ! global sum of bmlt_float_target (kg s^-1)
 
-    ! basin-scale scalars
-    real(dp), dimension(:), pointer :: iarea_basin    ! total ice area per basin (m^2)
-    real(dp), dimension(:), pointer :: iareag_basin   ! total grounded ice area per basin (m^2)
-    real(dp), dimension(:), pointer :: iareaf_basin   ! total floating ice area per basin (m^2)
-    real(dp), dimension(:), pointer :: ivol_basin     ! total ice volume per basin (m^3)
-    real(dp), dimension(:), pointer :: ivol_above_flotation_basin   ! total ice volume above flotation per basin (m^3)
-    real(dp), dimension(:), pointer :: imass_basin    ! total ice mass per basin (kg)
-    real(dp), dimension(:), pointer :: imass_above_flotation_basin   ! total ice mass above flotation per basin (kg)
-    real(dp), dimension(:), pointer :: icap_area_basin   ! total ice cap area per basin (m^2)
-    real(dp), dimension(:), pointer :: icap_vol_basin    ! total ice cap volume per basin (m^3)
-    real(dp), dimension(:), pointer :: bmlt_float_basin         ! total bmlt_float per basin (kg s^-1)
-    real(dp), dimension(:), pointer :: bmlt_float_target_basin  ! total bmlt_float_target per basin (kg s^-1)
+     ! basin-scale scalars
+     real(dp), dimension(:), pointer :: iarea_basin    ! total ice area per basin (m^2)
+     real(dp), dimension(:), pointer :: iareag_basin   ! total grounded ice area per basin (m^2)
+     real(dp), dimension(:), pointer :: iareaf_basin   ! total floating ice area per basin (m^2)
+     real(dp), dimension(:), pointer :: ivol_basin     ! total ice volume per basin (m^3)
+     real(dp), dimension(:), pointer :: ivol_above_flotation_basin   ! total ice volume above flotation per basin (m^3)
+     real(dp), dimension(:), pointer :: imass_basin    ! total ice mass per basin (kg)
+     real(dp), dimension(:), pointer :: imass_above_flotation_basin   ! total ice mass above flotation per basin (kg)
+     real(dp), dimension(:), pointer :: icap_area_basin   ! total ice cap area per basin (m^2)
+     real(dp), dimension(:), pointer :: icap_vol_basin    ! total ice cap volume per basin (m^3)
+     real(dp), dimension(:), pointer :: bmlt_float_basin         ! total bmlt_float per basin (kg s^-1)
+     real(dp), dimension(:), pointer :: bmlt_float_target_basin  ! total bmlt_float_target per basin (kg s^-1)
 
  end type glissade_scalars_type
 
@@ -909,49 +909,49 @@ module glissade_types
 
   type glissade_mass_flux_type
 
-    !> Holds various mass flux diagnostics
+     !> Holds various mass flux diagnostics
 
-    ! mass fluxes at upper, lower and lateral boundaries
-    ! Note: sfc_mbal_flux and basal_mbal_flux are equal to acab_applied and bmlt_applied multipled by a constant.
-    ! Icebergs and isthmuses are included in the calving flux.
-    ! The removal flux accounts for cells removed as ice caps without explicitly calving.
+     ! mass fluxes at upper, lower and lateral boundaries
+     ! Note: sfc_mbal_flux and basal_mbal_flux are equal to acab_applied and bmlt_applied multipled by a constant.
+     ! Icebergs and isthmuses are included in the calving flux.
+     ! The removal flux accounts for cells removed as ice caps without explicitly calving.
 
-    real(dp),dimension(:,:),  pointer :: sfc_mbal_flux =>null()        !> surface mass balance (kg m^-2 s^-1), diagnosed from climate%acab_applied
-    real(dp),dimension(:,:),  pointer :: sfc_mbal_flux_tavg =>null()   !> surface mass balance (kg m^-2 s^-1, time average)
-    real(dp),dimension(:,:),  pointer :: basal_mbal_flux =>null()      !> basal mass balance (kg m^-2 s^-1), diagnosed from climate%bmlt_applied
-    real(dp),dimension(:,:),  pointer :: basal_mbal_flux_tavg =>null() !> basal mass balance (kg m^-2 s^-1, time average)
-    real(dp),dimension(:,:),  pointer :: calving_flux =>null()         !> calving flux (kg m^-2 s^-1), diagnosed from calving%calving_thck
-    real(dp),dimension(:,:),  pointer :: calving_flux_tavg =>null()    !> calving flux (kg m^-2 s^-1, time average)
-    real(dp),dimension(:,:),  pointer :: latmelt_flux =>null()         !> lateral melt flux (kg m^-2 s^-1), diagnosed from lateral_melt%melt_thck
-    real(dp),dimension(:,:),  pointer :: latmelt_flux_tavg =>null()    !> lateral melt flux (kg m^-2 s^-1, time average)
-    real(dp),dimension(:,:),  pointer :: removal_flux =>null()         !> removal flux (kg m^-2 s^-1), diagnosed from calving%%removal_thck
-    real(dp),dimension(:,:),  pointer :: removal_flux_tavg =>null()    !> removal flux (kg m^-2 s^-1, time average)
-    real(dp),dimension(:,:),  pointer :: gl_flux_east =>null()         !> mass flux eastward at grounding line, edge-based (kg m^-1 s^-1)
-    real(dp),dimension(:,:),  pointer :: gl_flux_north =>null()        !> mass flux northward at grounding line, edge_based (kg m^-1 s^-1)
-    real(dp),dimension(:,:),  pointer :: gl_flux =>null()              !> mass flux at grounding line, cell-based (kg m^-1 s^-1)
-    real(dp),dimension(:,:),  pointer :: gl_flux_tavg =>null()         !> mass flux at grounding line, cell-based (kg m^-1 s^-1, time average)
+     real(dp),dimension(:,:),  pointer :: sfc_mbal_flux =>null()        !> surface mass balance (kg m^-2 s^-1), diagnosed from climate%acab_applied
+     real(dp),dimension(:,:),  pointer :: sfc_mbal_flux_tavg =>null()   !> surface mass balance (kg m^-2 s^-1, time average)
+     real(dp),dimension(:,:),  pointer :: basal_mbal_flux =>null()      !> basal mass balance (kg m^-2 s^-1), diagnosed from climate%bmlt_applied
+     real(dp),dimension(:,:),  pointer :: basal_mbal_flux_tavg =>null() !> basal mass balance (kg m^-2 s^-1, time average)
+     real(dp),dimension(:,:),  pointer :: calving_flux =>null()         !> calving flux (kg m^-2 s^-1), diagnosed from calving%calving_thck
+     real(dp),dimension(:,:),  pointer :: calving_flux_tavg =>null()    !> calving flux (kg m^-2 s^-1, time average)
+     real(dp),dimension(:,:),  pointer :: latmelt_flux =>null()         !> lateral melt flux (kg m^-2 s^-1), diagnosed from lateral_melt%melt_thck
+     real(dp),dimension(:,:),  pointer :: latmelt_flux_tavg =>null()    !> lateral melt flux (kg m^-2 s^-1, time average)
+     real(dp),dimension(:,:),  pointer :: removal_flux =>null()         !> removal flux (kg m^-2 s^-1), diagnosed from calving%%removal_thck
+     real(dp),dimension(:,:),  pointer :: removal_flux_tavg =>null()    !> removal flux (kg m^-2 s^-1, time average)
+     real(dp),dimension(:,:),  pointer :: gl_flux_east =>null()         !> mass flux eastward at grounding line, edge-based (kg m^-1 s^-1)
+     real(dp),dimension(:,:),  pointer :: gl_flux_north =>null()        !> mass flux northward at grounding line, edge_based (kg m^-1 s^-1)
+     real(dp),dimension(:,:),  pointer :: gl_flux =>null()              !> mass flux at grounding line, cell-based (kg m^-1 s^-1)
+     real(dp),dimension(:,:),  pointer :: gl_flux_tavg =>null()         !> mass flux at grounding line, cell-based (kg m^-1 s^-1, time average)
 
-    ! global scalars
-    real(dp) :: total_smb_flux         ! total surface mass balance flux (kg/s)
-    real(dp) :: total_smb_flux_tavg    ! total surface mass balance flux (kg/s), time average
-    ! SMB budget diagnostics for coupled runs: total_smb_cpl_flux = total_smb_flux
-    !  + total_smb_unapplied_glad_flux + total_smb_unapplied_flux
-    real(dp) :: total_smb_cpl_flux = 0.d0          ! total SMB flux received from the coupler (kg/s)
-    real(dp) :: total_smb_cpl_flux_tavg = 0.d0     ! total SMB flux received from the coupler (kg/s), time average
-    real(dp) :: total_smb_unapplied_glad_flux = 0.d0 ! total SMB flux zeroed by GLAD (kg/s)
-    real(dp) :: total_smb_unapplied_glad_flux_tavg = 0.d0 ! total SMB flux zeroed by GLAD (kg/s), time average
-    real(dp) :: total_smb_unapplied_flux = 0.d0    ! total SMB flux passed to the dycore but not applied (kg/s)
-    real(dp) :: total_smb_unapplied_flux_tavg = 0.d0 ! total SMB flux passed to the dycore but not applied (kg/s), time average
-    real(dp) :: total_bmb_flux         ! total basal mass balance flux (kg/s)
-    real(dp) :: total_bmb_flux_tavg    ! total basal mass balance flux (kg/s), time average
-    real(dp) :: total_calving_flux     ! total calving mass flux (kg/s)
-    real(dp) :: total_calving_flux_tavg! total calving mass flux (kg/s), time average
-    real(dp) :: total_latmelt_flux     ! total latmelt mass flux (kg/s)
-    real(dp) :: total_latmelt_flux_tavg! total latmelt mass flux (kg/s), time average
-    real(dp) :: total_removal_flux     ! total removal mass flux (kg/s)
-    real(dp) :: total_removal_flux_tavg! total removal mass flux (kg/s), time average
-    real(dp) :: total_gl_flux          ! total grounding line mass flux (kg/s)
-    real(dp) :: total_gl_flux_tavg     ! total grounding line mass flux (kg/s), time average
+     ! global scalars
+     real(dp) :: total_smb_flux         ! total surface mass balance flux (kg/s)
+     real(dp) :: total_smb_flux_tavg    ! total surface mass balance flux (kg/s), time average
+     ! SMB budget diagnostics for coupled runs: total_smb_cpl_flux = total_smb_flux
+     !  + total_smb_unapplied_glad_flux + total_smb_unapplied_flux
+     real(dp) :: total_smb_cpl_flux = 0.d0          ! total SMB flux received from the coupler (kg/s)
+     real(dp) :: total_smb_cpl_flux_tavg = 0.d0     ! total SMB flux received from the coupler (kg/s), time average
+     real(dp) :: total_smb_unapplied_glad_flux = 0.d0 ! total SMB flux zeroed by GLAD (kg/s)
+     real(dp) :: total_smb_unapplied_glad_flux_tavg = 0.d0 ! total SMB flux zeroed by GLAD (kg/s), time average
+     real(dp) :: total_smb_unapplied_flux = 0.d0    ! total SMB flux passed to the dycore but not applied (kg/s)
+     real(dp) :: total_smb_unapplied_flux_tavg = 0.d0 ! total SMB flux passed to the dycore but not applied (kg/s), time average
+     real(dp) :: total_bmb_flux         ! total basal mass balance flux (kg/s)
+     real(dp) :: total_bmb_flux_tavg    ! total basal mass balance flux (kg/s), time average
+     real(dp) :: total_calving_flux     ! total calving mass flux (kg/s)
+     real(dp) :: total_calving_flux_tavg! total calving mass flux (kg/s), time average
+     real(dp) :: total_latmelt_flux     ! total latmelt mass flux (kg/s)
+     real(dp) :: total_latmelt_flux_tavg! total latmelt mass flux (kg/s), time average
+     real(dp) :: total_removal_flux     ! total removal mass flux (kg/s)
+     real(dp) :: total_removal_flux_tavg! total removal mass flux (kg/s), time average
+     real(dp) :: total_gl_flux          ! total grounding line mass flux (kg/s)
+     real(dp) :: total_gl_flux_tavg     ! total grounding line mass flux (kg/s), time average
 
  end type glissade_mass_flux_type
 
@@ -959,89 +959,89 @@ module glissade_types
 
   type glissade_options_type
 
-    !> Holds user options controlling the methods used in the ice-model integration.
+     !> Holds user options controlling the methods used in the ice-model integration.
 
-    !-----------------------------------------------------------------------
-    ! standard options
-    !-----------------------------------------------------------------------
+     !-----------------------------------------------------------------------
+     ! standard options
+     !-----------------------------------------------------------------------
 
-    integer :: dycore = DYCORE_GLISSADE
+     integer :: dycore = DYCORE_GLISSADE
 
-    !> Dycore (must be glissade):
-    !> \begin{description} 
-    !> \item[glissade] Glissade dycore (1st-order, FEM, serial (SLAP) or parallel (F90 native PCG solver) )
-    !> \end{description}
+     !> Dycore (must be glissade):
+     !> \begin{description} 
+     !> \item[glissade] Glissade dycore (1st-order, FEM, serial (SLAP) or parallel (F90 native PCG solver) )
+     !> \end{description}
 
-    !WHL TODO - During the config reorg, Change name to smb_input_units
-    logical :: forcewrite_final = .false.
-    !> if true, then force a write to output and restart files when the model finishes
+     !WHL TODO - During the config reorg, Change name to smb_input_units
+     logical :: forcewrite_final = .false.
+     !> if true, then force a write to output and restart files when the model finishes
 
-    integer :: restart = NO_RESTART
-    !> if the run is a restart of a previous run
-    !> \begin{description}
-    !> \item[none] normal start-up (take init fields from .nc input file OR if absent, use default options)
-    !> \item[standard] restart model from previous run (do not calc. temp, rate factor, or vel)
-    !> \item[hybrid] hybrid restart; use restart from previous run as the input file, and reset the time
-    !> \end{description}
+     integer :: restart = NO_RESTART
+     !> if the run is a restart of a previous run
+     !> \begin{description}
+     !> \item[none] normal start-up (take init fields from .nc input file OR if absent, use default options)
+     !> \item[standard] restart model from previous run (do not calc. temp, rate factor, or vel)
+     !> \item[hybrid] hybrid restart; use restart from previous run as the input file, and reset the time
+     !> \end{description}
 
-    logical :: restart_extend_velo = .false.
-    !> if true, write uvel_extend and vvel_extend to the restart file on the extended staggered mesh
-    !> (required if restart velocities are nonzero on global boundaries);
-    !> if false, write uvel and vvel on the standard staggered mesh
+     logical :: restart_extend_velo = .false.
+     !> if true, write uvel_extend and vvel_extend to the restart file on the extended staggered mesh
+     !> (required if restart velocities are nonzero on global boundaries);
+     !> if false, write uvel and vvel on the standard staggered mesh
 
-    !-----------------------------------------------------------------------
-    ! Higher-order options associated with the glissade dycore
-    !-----------------------------------------------------------------------
+     !-----------------------------------------------------------------------
+     ! Higher-order options associated with the glissade dycore
+     !-----------------------------------------------------------------------
 
 
-    !WHL TODO - Option 3 to be removed during the config reorg
-    !> Flag that describes basal boundary condition for HO dyn core: 
-    !> \begin{description}
-    !> \item[beta_constant] spatially uniform value of beta_const
-    !> \item[beta_bpmp] large value for frozen bed, lower value for bed at pressure melting point
-    !> \item[pseudo_plastic] pseudo-plastic basal sliding law; new version with coulomb_c options
-    !> \item[pseudo_plastic_old] pseudo-plastic basal sliding law; old version with tan(phi)
-    !> \item[no_slip] very large value for beta to enforce no slip everywhere 
-    !> \item[beta_file] beta field passed in from .nc input file as part of standard i/o
-    !> \item[no_slip_dirichlet] no slip everywhere (using Dirichlet BC rather than large beta)
-    !> \item[zoet_iverson] Zoet-Iverson law combining Coulomb and powerlaw behavior
-    !> \item[ismip_hom_c] beta field as prescribed for ISMIP-HOM test C (serial only)
-    !> \item[powerlaw] power law
-    !> \item[coulomb] Coulomb friction law using effective pressure, with a constant basal flow factor (flwa_basal_const)
-    !> \item[schoof] Schoof law that blends powerlaw and Coulomb behavior
-    !> \item[tsai] basal stress is the minimum of Coulomb and power-law values, as in Tsai et al. (2015)
-    !> \item[powerlaw_effecpress] power law using effective pressure
-    !> \item[yield_picard] treat beta value as a till yield stress (in Pa) using Picard iteration
-    !> \end{description}
+     !WHL TODO - Option 3 to be removed during the config reorg
+     !> Flag that describes basal boundary condition for HO dyn core: 
+     !> \begin{description}
+     !> \item[beta_constant] spatially uniform value of beta_const
+     !> \item[beta_bpmp] large value for frozen bed, lower value for bed at pressure melting point
+     !> \item[pseudo_plastic] pseudo-plastic basal sliding law; new version with coulomb_c options
+     !> \item[pseudo_plastic_old] pseudo-plastic basal sliding law; old version with tan(phi)
+     !> \item[no_slip] very large value for beta to enforce no slip everywhere 
+     !> \item[beta_file] beta field passed in from .nc input file as part of standard i/o
+     !> \item[no_slip_dirichlet] no slip everywhere (using Dirichlet BC rather than large beta)
+     !> \item[zoet_iverson] Zoet-Iverson law combining Coulomb and powerlaw behavior
+     !> \item[ismip_hom_c] beta field as prescribed for ISMIP-HOM test C (serial only)
+     !> \item[powerlaw] power law
+     !> \item[coulomb] Coulomb friction law using effective pressure, with a constant basal flow factor (flwa_basal_const)
+     !> \item[schoof] Schoof law that blends powerlaw and Coulomb behavior
+     !> \item[tsai] basal stress is the minimum of Coulomb and power-law values, as in Tsai et al. (2015)
+     !> \item[powerlaw_effecpress] power law using effective pressure
+     !> \item[yield_picard] treat beta value as a till yield stress (in Pa) using Picard iteration
+     !> \end{description}
 
-    !WHL TODO - Remove this option during the config reorg?
-    !           (Check whether it's needed for tests such as MISMIP)
-    !TODO: Change the default to 2nd order vertical remapping
-    ! WHL: Keeping 1st order vertical remapping for now, pending more testing
-    !WHL TODO - Put the next few variables in a solver derived type during the config reorg
+     !WHL TODO - Remove this option during the config reorg?
+     !           (Check whether it's needed for tests such as MISMIP)
+     !TODO: Change the default to 2nd order vertical remapping
+     ! WHL: Keeping 1st order vertical remapping for now, pending more testing
+     !WHL TODO - Put the next few variables in a solver derived type during the config reorg
   end type glissade_options_type
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   type glissade_numerics_type
 
-    !> [numerics] keys
-    real(dp) :: thcklim =   100.d0 !> min thickness for computing ice dynamics (m) 
-    real(dp) :: thcklim_temp = 1.d0    !> min thickness for computing vertical temperature (m) (higher-order only)
-    real(dp) :: thck_gradient_ramp = 0.d0 !> thickness scale over which gradients increase from zero to full value (HO only)
-    real(dp) :: periodic_offset_ew = 0.d0 !> optional periodic_offsets for ismip-hom and similar tests;
-    real(dp) :: periodic_offset_ns = 0.d0 !> may be needed to ensure continuous ice geometry at edges of the global domain
+     !> [numerics] keys
+     real(dp) :: thcklim =   100.d0 !> min thickness for computing ice dynamics (m) 
+     real(dp) :: thcklim_temp = 1.d0    !> min thickness for computing vertical temperature (m) (higher-order only)
+     real(dp) :: thck_gradient_ramp = 0.d0 !> thickness scale over which gradients increase from zero to full value (HO only)
+     real(dp) :: periodic_offset_ew = 0.d0 !> optional periodic_offsets for ismip-hom and similar tests;
+     real(dp) :: periodic_offset_ns = 0.d0 !> may be needed to ensure continuous ice geometry at edges of the global domain
 
-    integer :: compute_blocks = COMPUTE_BLOCKS_ALL
-    !> \begin{description}
-    !> \item[all] Compute on all blocks in the global domain; one task per block
-    !> \item[active_only] Compute on active blocks only; one task per active block, no task for some or all inactive blocks
-    !> \item[inquire] Inquire how many active blocks there are, in prep for resubmitting with active_only
-    !> \end{description}
+     integer :: compute_blocks = COMPUTE_BLOCKS_ALL
+     !> \begin{description}
+     !> \item[all] Compute on all blocks in the global domain; one task per block
+     !> \item[active_only] Compute on active blocks only; one task per active block, no task for some or all inactive blocks
+     !> \item[inquire] Inquire how many active blocks there are, in prep for resubmitting with active_only
+     !> \end{description}
 
-    logical :: reproducible_sums = .false.
-    !> if true, then compute reproducible global sums
-    !> (independent of the number of tasks)
+     logical :: reproducible_sums = .false.
+     !> if true, then compute reproducible global sums
+     !> (independent of the number of tasks)
 
   end type glissade_numerics_type
 
@@ -1049,145 +1049,145 @@ module glissade_types
 
   type glissade_initialization_type
 
-    !> [initialization] keys
-    logical :: adjust_input_thickness = .false.
-    !> if true, then adjust thck to maintain usrf, instead of deriving usrf from topg and thck
+     !> [initialization] keys
+     logical :: adjust_input_thickness = .false.
+     !> if true, then adjust thck to maintain usrf, instead of deriving usrf from topg and thck
 
-    logical :: smooth_input_usrf = .false.
-    !> if true, then apply Laplacian smoothing to usrf at initialization
+     logical :: smooth_input_usrf = .false.
+     !> if true, then apply Laplacian smoothing to usrf at initialization
 
   end type glissade_initialization_type
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   type glissade_tensor_type
-    real(dp), dimension(:,:,:), pointer :: scalar => null()
-    real(dp), dimension(:,:,:), pointer :: xz => null()
-    real(dp), dimension(:,:,:), pointer :: yz => null()
-    real(dp), dimension(:,:,:), pointer :: xx => null()
-    real(dp), dimension(:,:,:), pointer :: yy => null()
-    real(dp), dimension(:,:,:), pointer :: xy => null()
+     real(dp), dimension(:,:,:), pointer :: scalar => null()
+     real(dp), dimension(:,:,:), pointer :: xz => null()
+     real(dp), dimension(:,:,:), pointer :: yz => null()
+     real(dp), dimension(:,:,:), pointer :: xx => null()
+     real(dp), dimension(:,:,:), pointer :: yy => null()
+     real(dp), dimension(:,:,:), pointer :: xy => null()
   end type glissade_tensor_type
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   type glissade_velocity_type
 
-    !> Holds the velocity fields in 2D and 3D.
-    real(dp),dimension(:,:,:),pointer :: uvel  => null()   !> 3D $x$-velocity.
-    real(dp),dimension(:,:,:),pointer :: vvel  => null()   !> 3D $y$-velocity.
-    real(dp),dimension(:,:,:),pointer :: velnorm => null() ! horizontal ice speed
-    real(dp),dimension(:,:,:),pointer :: wvel  => null()   !> 3D $z$-velocity.
+     !> Holds the velocity fields in 2D and 3D.
+     real(dp),dimension(:,:,:),pointer :: uvel  => null()   !> 3D $x$-velocity.
+     real(dp),dimension(:,:,:),pointer :: vvel  => null()   !> 3D $y$-velocity.
+     real(dp),dimension(:,:,:),pointer :: velnorm => null() ! horizontal ice speed
+     real(dp),dimension(:,:,:),pointer :: wvel  => null()   !> 3D $z$-velocity.
 
-    ! Note: DIVA solves for uvel_2d and vvel_2d; these are typically (but not necessarily) the vertical average
-    !       Velocities have units of m/s within the code.
-    ! For I/O, velocities have units of m/yr, with a scale factor of 1/scyr
-    real(dp),dimension(:,:)  ,pointer :: uvel_2d  => null()   !> 2D $x$-velocity (m/s); typically the vertical average
-    real(dp),dimension(:,:)  ,pointer :: vvel_2d  => null()   !> 2D $y$-velocity (m/s); typically the vertical average
-    real(dp),dimension(:,:)  ,pointer :: uvel_mean  => null() !> vertical mean $x$-velocity
-    real(dp),dimension(:,:)  ,pointer :: vvel_mean  => null() !> vertical mean $y$-velocity 
-    real(dp),dimension(:,:)  ,pointer :: velnorm_mean  => null() !> vertical mean ice speed
+     ! Note: DIVA solves for uvel_2d and vvel_2d; these are typically (but not necessarily) the vertical average
+     !       Velocities have units of m/s within the code.
+     ! For I/O, velocities have units of m/yr, with a scale factor of 1/scyr
+     real(dp),dimension(:,:)  ,pointer :: uvel_2d  => null()   !> 2D $x$-velocity (m/s); typically the vertical average
+     real(dp),dimension(:,:)  ,pointer :: vvel_2d  => null()   !> 2D $y$-velocity (m/s); typically the vertical average
+     real(dp),dimension(:,:)  ,pointer :: uvel_mean  => null() !> vertical mean $x$-velocity
+     real(dp),dimension(:,:)  ,pointer :: vvel_mean  => null() !> vertical mean $y$-velocity 
+     real(dp),dimension(:,:)  ,pointer :: velnorm_mean  => null() !> vertical mean ice speed
 
-    real(dp),dimension(:,:)  ,pointer :: usfc_obs => null()     !> observed surface $x$-velocity
-    real(dp),dimension(:,:)  ,pointer :: vsfc_obs => null()     !> observed surface $y$-velocity
-    real(dp),dimension(:,:)  ,pointer :: velo_sfc_obs => null() !> observed surface speed = sqrt(usfc_obc^2 + vsfc_obs^2)
-    real(dp),dimension(:,:)  ,pointer :: velo_sfc => null()     !> surface speed
+     real(dp),dimension(:,:)  ,pointer :: usfc_obs => null()     !> observed surface $x$-velocity
+     real(dp),dimension(:,:)  ,pointer :: vsfc_obs => null()     !> observed surface $y$-velocity
+     real(dp),dimension(:,:)  ,pointer :: velo_sfc_obs => null() !> observed surface speed = sqrt(usfc_obc^2 + vsfc_obs^2)
+     real(dp),dimension(:,:)  ,pointer :: velo_sfc => null()     !> surface speed
 
-    ! Note: uvel_extend and vvel_extend can be used for input and output of uvel, vvel on a staggered grid 
-    !       that is the same size as the unstaggered grid. This is required for exact restart if velocities
-    !       are nonzero along the north and east boundaries of the global domain.
-    real(dp),dimension(:,:,:),pointer :: uvel_extend => null()  !> 3D $x$-velocity on extended staggered grid
-    real(dp),dimension(:,:,:),pointer :: vvel_extend => null()  !> 3D $y$-velocity on extended staggered grid
-    real(dp),dimension(:,:)  ,pointer :: uvel_2d_extend => null()  !> 2D $x$-velocity on extended staggered grid
-    real(dp),dimension(:,:)  ,pointer :: vvel_2d_extend => null()  !> 2D $y$-velocity on extended staggered grid
+     ! Note: uvel_extend and vvel_extend can be used for input and output of uvel, vvel on a staggered grid 
+     !       that is the same size as the unstaggered grid. This is required for exact restart if velocities
+     !       are nonzero along the north and east boundaries of the global domain.
+     real(dp),dimension(:,:,:),pointer :: uvel_extend => null()  !> 3D $x$-velocity on extended staggered grid
+     real(dp),dimension(:,:,:),pointer :: vvel_extend => null()  !> 3D $y$-velocity on extended staggered grid
+     real(dp),dimension(:,:)  ,pointer :: uvel_2d_extend => null()  !> 2D $x$-velocity on extended staggered grid
+     real(dp),dimension(:,:)  ,pointer :: vvel_2d_extend => null()  !> 2D $y$-velocity on extended staggered grid
 
-    real(dp),dimension(:,:)  ,pointer :: btrc  => null()        !> basal traction (scalar field)
-    real(dp),dimension(:,:)  ,pointer :: beta  => null()        !> basal shear coefficient on velo grid (Pa yr/m)
-    real(dp),dimension(:,:)  ,pointer :: beta_internal => null()!> beta weighted by f_ground or otherwise adjusted (glissade only)
-    real(dp),dimension(:,:)  ,pointer :: unstagbeta  => null()  !> basal shear coefficient on ice grid (Pa yr/m)
+     real(dp),dimension(:,:)  ,pointer :: btrc  => null()        !> basal traction (scalar field)
+     real(dp),dimension(:,:)  ,pointer :: beta  => null()        !> basal shear coefficient on velo grid (Pa yr/m)
+     real(dp),dimension(:,:)  ,pointer :: beta_internal => null()!> beta weighted by f_ground or otherwise adjusted (glissade only)
+     real(dp),dimension(:,:)  ,pointer :: unstagbeta  => null()  !> basal shear coefficient on ice grid (Pa yr/m)
 
-    !> mask that specifies where the velocity being read in should be held constant as a dirichlet condition
-    integer, dimension(:,:), pointer  :: kinbcmask => null()    
+     !> mask that specifies where the velocity being read in should be held constant as a dirichlet condition
+     integer, dimension(:,:), pointer  :: kinbcmask => null()    
 
-    !> masks that specify where the outflow velocities on the global boundary should be set to zero
-    integer, dimension(:,:), pointer  :: umask_no_penetration => null()
-    integer, dimension(:,:), pointer  :: vmask_no_penetration => null()
+     !> masks that specify where the outflow velocities on the global boundary should be set to zero
+     integer, dimension(:,:), pointer  :: umask_no_penetration => null()
+     integer, dimension(:,:), pointer  :: vmask_no_penetration => null()
 
-    ! for viewing the spatial pattern of residuals
-    real(dp),dimension(:,:,:),pointer :: resid_u => null()     ! u component of residual Ax - b where x is the velocity
-    real(dp),dimension(:,:,:),pointer :: resid_v => null()     ! v component of residual Ax - b where x is the velocity
+     ! for viewing the spatial pattern of residuals
+     real(dp),dimension(:,:,:),pointer :: resid_u => null()     ! u component of residual Ax - b where x is the velocity
+     real(dp),dimension(:,:,:),pointer :: resid_v => null()     ! v component of residual Ax - b where x is the velocity
 
-    ! for viewing the driving stress on the RHS
-    real(dp),dimension(:,:,:),pointer :: rhs_u => null()       ! u component of b in Ax = b
-    real(dp),dimension(:,:,:),pointer :: rhs_v => null()       ! v component of b in Ax = b
+     ! for viewing the driving stress on the RHS
+     real(dp),dimension(:,:,:),pointer :: rhs_u => null()       ! u component of b in Ax = b
+     real(dp),dimension(:,:,:),pointer :: rhs_v => null()       ! v component of b in Ax = b
 
-    ! strain rate tensor (HO only) 
-    type(glissade_tensor_type) :: strain_rate                          ! strain rate tensor, diagnosed from stress tensor and efvs (s^-1)
+     ! strain rate tensor (HO only) 
+     type(glissade_tensor_type) :: strain_rate                          ! strain rate tensor, diagnosed from stress tensor and efvs (s^-1)
 
-    real(dp), dimension(:,:), pointer :: divu => null()        ! horizontal divergence rate, eps_xx + eps_yy (s^-1)
-    real(dp), dimension(:,:), pointer :: shear => null()       ! invariant related to shear (s^-1): sqrt{[(eps_xx - eps_yy)/2]^2 + eps_xy^2}
+     real(dp), dimension(:,:), pointer :: divu => null()        ! horizontal divergence rate, eps_xx + eps_yy (s^-1)
+     real(dp), dimension(:,:), pointer :: shear => null()       ! invariant related to shear (s^-1): sqrt{[(eps_xx - eps_yy)/2]^2 + eps_xy^2}
 
-    !> [velocity] keys
+     !> [velocity] keys
 
-    integer :: stokes_approx = STOKES_APPROX_DIVA
-    !> Flag that indicates which Stokes approximation to use with the glissade dycore.
-    !> Not valid for other dycores 
-    !> The default is diva; it was blatter_pattyn until the config reorganization.
-    !> Note: There are two SIA options:
-    !>       local_sia uses module glissade_velo_sia to compute local SIA velocities, similar to Glide
-    !>       sia uses module glissade_velo_higher to compute SIA velocities via an iterative solve
-    !> \begin{description}
-    !> \item[local_sia] Shallow-ice approximation, Glide-type calculation; uses glissade_velo_sia
-    !> \item[sia]  Shallow-ice approximation, vertical-shear stresses only; uses glissade_velo_higher
-    !> \item[ssa]  Shallow-shelf approximation, horizontal-plane stresses only; uses glissade_velo_higher
-    !> \item[blatter_pattyn]  Blatter-Pattyn approximation with both vertical-shear and horizontal-plane stresses; uses glissade_velo_higher
-    !> \item[l1l2]  Vertically integrated 'L1L2' approximation with vertical-shear and horizontal-plane stresses; uses glissade_velo_higher
-    !> \item[diva]  Depth-integrated viscosity approximation (DIVA) based on Goldberg (2011); uses glissade_velo_higher
-    !> \item[hybrid]  Hybrid solver combining an SSA basal solve with a local vertical SIA solve
-    !> \end{description}
+     integer :: stokes_approx = STOKES_APPROX_DIVA
+     !> Flag that indicates which Stokes approximation to use with the glissade dycore.
+     !> Not valid for other dycores 
+     !> The default is diva; it was blatter_pattyn until the config reorganization.
+     !> Note: There are two SIA options:
+     !>       local_sia uses module glissade_velo_sia to compute local SIA velocities, similar to Glide
+     !>       sia uses module glissade_velo_higher to compute SIA velocities via an iterative solve
+     !> \begin{description}
+     !> \item[local_sia] Shallow-ice approximation, Glide-type calculation; uses glissade_velo_sia
+     !> \item[sia]  Shallow-ice approximation, vertical-shear stresses only; uses glissade_velo_higher
+     !> \item[ssa]  Shallow-shelf approximation, horizontal-plane stresses only; uses glissade_velo_higher
+     !> \item[blatter_pattyn]  Blatter-Pattyn approximation with both vertical-shear and horizontal-plane stresses; uses glissade_velo_higher
+     !> \item[l1l2]  Vertically integrated 'L1L2' approximation with vertical-shear and horizontal-plane stresses; uses glissade_velo_higher
+     !> \item[diva]  Depth-integrated viscosity approximation (DIVA) based on Goldberg (2011); uses glissade_velo_higher
+     !> \item[hybrid]  Hybrid solver combining an SSA basal solve with a local vertical SIA solve
+     !> \end{description}
 
-    logical :: diva_slope_correction = .true.
-    !> Flag that indicates whether the DIVA solver includes a correction for steep slopes
+     logical :: diva_slope_correction = .true.
+     !> Flag that indicates whether the DIVA solver includes a correction for steep slopes
 
-    integer :: efvs_method = EFVS_METHOD_NONLINEAR
-    !> Flag that indicates how effective viscosity is computed
-    !> \begin{description}
-    !> \item[constant] constant value
-    !> \item[flow_factor] multiple of flow factor
-    !> \item[nonlinear] compute from effective strain rate
-    !> \end{description}
+     integer :: efvs_method = EFVS_METHOD_NONLINEAR
+     !> Flag that indicates how effective viscosity is computed
+     !> \begin{description}
+     !> \item[constant] constant value
+     !> \item[flow_factor] multiple of flow factor
+     !> \item[nonlinear] compute from effective strain rate
+     !> \end{description}
 
-    integer :: surface_gradient_method = SURFACE_GRADIENT_METHOD_CENTERED    
-    !> Flag that indicates which gradient operator to use in the glissade dycore.
-    !> Not valid for other dycores
-    !> NOTE: Upstream may be better for ice evolution because it damps checkerboard noise.
-    !> \begin{description}
-    !> \item[centered] Centered gradient
-    !> \item[upstream1] First-order accurate upstream gradient
-    !> \item[upstream2] Second-order accurate upstream gradient
-    !> \end{description}
+     integer :: surface_gradient_method = SURFACE_GRADIENT_METHOD_CENTERED    
+     !> Flag that indicates which gradient operator to use in the glissade dycore.
+     !> Not valid for other dycores
+     !> NOTE: Upstream may be better for ice evolution because it damps checkerboard noise.
+     !> \begin{description}
+     !> \item[centered] Centered gradient
+     !> \item[upstream1] First-order accurate upstream gradient
+     !> \item[upstream2] Second-order accurate upstream gradient
+     !> \end{description}
 
-    integer :: surface_gradient_margin_method = SURFACE_GRADIENT_MARGIN_METHOD_HYBRID
-    !> Flag that indicates how to compute the gradient at the ice margin in the glissade dycore.
-    !> Note: Gradients are always computed at edges with ice on both sides.
-    !>       The methods differ in whether gradients are computed when an ice-covered cell
-    !>        lies above an ice-free cell (land or ocean).
-    !        Option 1 is appropriate for ice sheets with both land and marine boundaries,
-    !         when a lateral spreading force is computed for marine ice cliffs.
-    !         This lateral force ensures spreading where the gradient is zero.
-    !> \begin{description}
-    !> \item[land] Compute edge gradient when either cell is ice-covered
-    !> \item[hybrid] Compute edge gradient for ice-covered cell above ice-free land (not ocean)
-    !> \item[marine] Compute edge gradient only when both cells have ice
-    !> \end{description}
+     integer :: surface_gradient_margin_method = SURFACE_GRADIENT_MARGIN_METHOD_HYBRID
+     !> Flag that indicates how to compute the gradient at the ice margin in the glissade dycore.
+     !> Note: Gradients are always computed at edges with ice on both sides.
+     !>       The methods differ in whether gradients are computed when an ice-covered cell
+     !>        lies above an ice-free cell (land or ocean).
+     !        Option 1 is appropriate for ice sheets with both land and marine boundaries,
+     !         when a lateral spreading force is computed for marine ice cliffs.
+     !         This lateral force ensures spreading where the gradient is zero.
+     !> \begin{description}
+     !> \item[land] Compute edge gradient when either cell is ice-covered
+     !> \item[hybrid] Compute edge gradient for ice-covered cell above ice-free land (not ocean)
+     !> \item[marine] Compute edge gradient only when both cells have ice
+     !> \end{description}
 
-    real(dp) :: efvs_const = 2336041.d0    ! value of efvs to use in constant efvs case, in units Pa yr
-                                       ! = 0.5*A^(-1), where A = 2.140373 Pa^(-1) yr^(1) is the value used in ISMIP-HOM Test F
-    real(dp) :: effstrain_min = 1.0d-8 ! min value of effective strain (yr^-1) for computation of effective viscosity
-                                       ! 1.d-8 generally works well for SSA and DIVA, but a larger value (~1.e-6) may be needed for BP
-    real(dp) :: max_slope = 1.0d0      ! maximum surface slope allowed in Glissade dycore (unitless)
-                                       ! Note: It may be necessary to reduce max_slope to ~0.1 to prevent huge velocities
-                                       !       in regions of rough coastal topography
+     real(dp) :: efvs_const = 2336041.d0    ! value of efvs to use in constant efvs case, in units Pa yr
+                                        ! = 0.5*A^(-1), where A = 2.140373 Pa^(-1) yr^(1) is the value used in ISMIP-HOM Test F
+     real(dp) :: effstrain_min = 1.0d-8 ! min value of effective strain (yr^-1) for computation of effective viscosity
+                                        ! 1.d-8 generally works well for SSA and DIVA, but a larger value (~1.e-6) may be needed for BP
+     real(dp) :: max_slope = 1.0d0      ! maximum surface slope allowed in Glissade dycore (unitless)
+                                        ! Note: It may be necessary to reduce max_slope to ~0.1 to prevent huge velocities
+                                        !       in regions of rough coastal topography
 
   end type glissade_velocity_type
 
@@ -1195,87 +1195,87 @@ module glissade_types
 
   type glissade_velocity_solver_type
 
-    !> [velocity_solver] keys
+     !> [velocity_solver] keys
 
-    integer :: nonlinear_method = NONLINEAR_METHOD_PICARD
-    !> Flag that indicates method for solving the nonlinear iteration when solving 
-    !> the first-order momentum balance
-    !> \begin{description}
-    !> \item[picard] do standard Picard iteration
-    !> \item[accelerated_picard] do Picard iteration with acceleration
-    !> \end{description}
+     integer :: nonlinear_method = NONLINEAR_METHOD_PICARD
+     !> Flag that indicates method for solving the nonlinear iteration when solving 
+     !> the first-order momentum balance
+     !> \begin{description}
+     !> \item[picard] do standard Picard iteration
+     !> \item[accelerated_picard] do Picard iteration with acceleration
+     !> \end{description}
 
-    integer :: nonlinear_residual = NONLINEAR_RESIDUAL_L2NORM
-    !> Flag that indicates method for computing residual in PP dyn core: 
-    !> \begin{description}
-    !> \item[max] maxval 
-    !> \item[max_no_ubas] maxval ignoring basal velocity 
-    !> \item[mean] mean value
-    !> \item[l2norm] L2 norm of system residual, Ax-b=resid
-    !> \item[relative_l2norm] L2 norm of system residual relative to rhs, |Ax-b|/|b|
-    !> \end{description}
+     integer :: nonlinear_residual = NONLINEAR_RESIDUAL_L2NORM
+     !> Flag that indicates method for computing residual in PP dyn core: 
+     !> \begin{description}
+     !> \item[max] maxval 
+     !> \item[max_no_ubas] maxval ignoring basal velocity 
+     !> \item[mean] mean value
+     !> \item[l2norm] L2 norm of system residual, Ax-b=resid
+     !> \item[relative_l2norm] L2 norm of system residual relative to rhs, |Ax-b|/|b|
+     !> \end{description}
 
-    integer :: nonlinear_maxiters = 100    
-    !> maximum number of nonlinear iterations to be used by the Glissade velocity solver
+     integer :: nonlinear_maxiters = 100    
+     !> maximum number of nonlinear iterations to be used by the Glissade velocity solver
 
-    integer :: linear_solver = LINEAR_SOLVER_PCG_CHRONGEAR
-    !> Flag that indicates method for solving the sparse linear system
-    !> that arises from the higher-order solver
-    !> \begin{description}
-    !> \item[slap_pcg] SLAP (serial): Preconditioned conjugate gradient, incomplete Cholesky preconditioner
-    !> \item[slap_bicg]  SLAP (serial): Biconjugate gradient, incomplete LU preconditioner
-    !> \item[slap_gmres]  SLAP (serial): GMRES, incomplete LU preconditioner
-    !> \item[pcg] Native PCG, parallel-enabled, standard solver
-    !> \item[pcg_chrongear] Native PCG, parallel-enabled, Chronopoulos-Gear solver (default)
-    !> \end{description}
+     integer :: linear_solver = LINEAR_SOLVER_PCG_CHRONGEAR
+     !> Flag that indicates method for solving the sparse linear system
+     !> that arises from the higher-order solver
+     !> \begin{description}
+     !> \item[slap_pcg] SLAP (serial): Preconditioned conjugate gradient, incomplete Cholesky preconditioner
+     !> \item[slap_bicg]  SLAP (serial): Biconjugate gradient, incomplete LU preconditioner
+     !> \item[slap_gmres]  SLAP (serial): GMRES, incomplete LU preconditioner
+     !> \item[pcg] Native PCG, parallel-enabled, standard solver
+     !> \item[pcg_chrongear] Native PCG, parallel-enabled, Chronopoulos-Gear solver (default)
+     !> \end{description}
 
-    integer :: preconditioner = PRECONDITIONER_DIAGONAL   ! default was PRECONDITIONER_SIA until the config reorganization
-    !> Flag that indicates which Stokes preconditioner to use in the glissade dycore.
-    !> Not valid for other dycores 
-    !> \begin{description}
-    !> \item[none] No preconditioner
-    !> \item[diagonal] Diagonal preconditioner
-    !> \item[sia] Physics-based shallow-ice preconditioner
-    !> \item[tridiag_local] Local tridiagonal preconditioner (one solve per task)
-    !> \item[tridiag_global] Global tridiagonal preconditioner (global solve)
-    !> \end{description}
+     integer :: preconditioner = PRECONDITIONER_DIAGONAL   ! default was PRECONDITIONER_SIA until the config reorganization
+     !> Flag that indicates which Stokes preconditioner to use in the glissade dycore.
+     !> Not valid for other dycores 
+     !> \begin{description}
+     !> \item[none] No preconditioner
+     !> \item[diagonal] Diagonal preconditioner
+     !> \item[sia] Physics-based shallow-ice preconditioner
+     !> \item[tridiag_local] Local tridiagonal preconditioner (one solve per task)
+     !> \item[tridiag_global] Global tridiagonal preconditioner (global solve)
+     !> \end{description}
 
-    integer :: linear_solve_ncheck = 5
-    !> check the linear solver for convergence every linear_solve_ncheck iterations
+     integer :: linear_solve_ncheck = 5
+     !> check the linear solver for convergence every linear_solve_ncheck iterations
 
-    integer :: linear_maxiters = 200
-    !> max number of linear iterations before quitting
+     integer :: linear_maxiters = 200
+     !> max number of linear iterations before quitting
 
-    real(dp) :: linear_tolerance = 1.0d-08
-    !> error tolerance for linear solver
+     real(dp) :: linear_tolerance = 1.0d-08
+     !> error tolerance for linear solver
 
-    integer :: assemble_beta = ASSEMBLE_BETA_LOCAL
-    !> Flag that describes how beta terms are assembled in the glissade finite-element calculation
-    !> \begin{description}
-    !> \item[standard] standard finite-element calculation (which effectively smooths beta at discontinuities)
-    !> \item[local] apply local value of beta at each vertex
-    !> \end{description}
+     integer :: assemble_beta = ASSEMBLE_BETA_LOCAL
+     !> Flag that describes how beta terms are assembled in the glissade finite-element calculation
+     !> \begin{description}
+     !> \item[standard] standard finite-element calculation (which effectively smooths beta at discontinuities)
+     !> \item[local] apply local value of beta at each vertex
+     !> \end{description}
 
-    integer :: assemble_taud = ASSEMBLE_TAUD_LOCAL
-    !> Flag that describes how driving-stress terms are assembled in the glissade finite-element calculation
-    !> \begin{description}
-    !> \item[standard] standard finite-element calculation (which effectively smooths the driving stress)
-    !> \item[local] apply local value of driving stress at each vertex
-    !> \end{description}
+     integer :: assemble_taud = ASSEMBLE_TAUD_LOCAL
+     !> Flag that describes how driving-stress terms are assembled in the glissade finite-element calculation
+     !> \begin{description}
+     !> \item[standard] standard finite-element calculation (which effectively smooths the driving stress)
+     !> \item[local] apply local value of driving stress at each vertex
+     !> \end{description}
 
-    integer :: assemble_bfric = ASSEMBLE_BFRIC_LOCAL
-    !> Flag that describes how the basal friction heat flux is assembled in the glissade finite-element calculation
-    !> \begin{description}
-    !> \item[standard] standard finite-element calculation summing over quadrature points
-    !> \item[local] apply local value of beta*(u^2 + v^2) at each vertex
-    !> \end{description}
+     integer :: assemble_bfric = ASSEMBLE_BFRIC_LOCAL
+     !> Flag that describes how the basal friction heat flux is assembled in the glissade finite-element calculation
+     !> \begin{description}
+     !> \item[standard] standard finite-element calculation summing over quadrature points
+     !> \item[local] apply local value of beta*(u^2 + v^2) at each vertex
+     !> \end{description}
 
-    integer :: assemble_lateral = ASSEMBLE_LATERAL_LOCAL   ! default was STANDARD until the config reorganization
-    !> Flag that describes how lateral stress terms are assembled in the glissade finite-element calculation
-    !> \begin{description}
-    !> \item[standard] standard finite-element calculation of thck and usrf at quadrature points
-    !> \item[local] apply local cell-center value of thck and usrf on each face
-    !> \end{description}
+     integer :: assemble_lateral = ASSEMBLE_LATERAL_LOCAL   ! default was STANDARD until the config reorganization
+     !> Flag that describes how lateral stress terms are assembled in the glissade finite-element calculation
+     !> \begin{description}
+     !> \item[standard] standard finite-element calculation of thck and usrf at quadrature points
+     !> \item[local] apply local cell-center value of thck and usrf on each face
+     !> \end{description}
 
   end type glissade_velocity_solver_type
 
@@ -1283,17 +1283,17 @@ module glissade_types
 
   type glissade_stress_type      
 
-    type(glissade_tensor_type) :: tau         ! HO only
-    real(dp),dimension(:,:,:),pointer :: efvs => null()    !> effective viscosity
-    real(dp),dimension(:,:),  pointer :: efvs_vertavg => null()  !> vertical mean effective viscosity
-    real(dp),dimension(:,:),  pointer :: btractx => null() !> basal traction (Pa), x comp
-    real(dp),dimension(:,:),  pointer :: btracty => null() !> basal traction (Pa), y comp
-    real(dp),dimension(:,:),  pointer :: btract => null()  !> basal traction (Pa), magnitude = sqrt(btractx^2 + btracty^2)
-    !WHL - The extended versions are needed for exact restart if using DIVA solver for a problem with nonzero traction at global boundaries
-    real(dp),dimension(:,:),  pointer :: btractx_extend => null() !> basal traction (Pa), x comp, on extended staggered grid
-    real(dp),dimension(:,:),  pointer :: btracty_extend => null() !> basal traction (Pa), y comp, on extended staggered grid
-    real(dp),dimension(:,:),  pointer :: taudx => null()   !> driving stress (Pa), x comp
-    real(dp),dimension(:,:),  pointer :: taudy => null()   !> driving stress (Pa), y comp
+     type(glissade_tensor_type) :: tau         ! HO only
+     real(dp),dimension(:,:,:),pointer :: efvs => null()    !> effective viscosity
+     real(dp),dimension(:,:),  pointer :: efvs_vertavg => null()  !> vertical mean effective viscosity
+     real(dp),dimension(:,:),  pointer :: btractx => null() !> basal traction (Pa), x comp
+     real(dp),dimension(:,:),  pointer :: btracty => null() !> basal traction (Pa), y comp
+     real(dp),dimension(:,:),  pointer :: btract => null()  !> basal traction (Pa), magnitude = sqrt(btractx^2 + btracty^2)
+     !WHL - The extended versions are needed for exact restart if using DIVA solver for a problem with nonzero traction at global boundaries
+     real(dp),dimension(:,:),  pointer :: btractx_extend => null() !> basal traction (Pa), x comp, on extended staggered grid
+     real(dp),dimension(:,:),  pointer :: btracty_extend => null() !> basal traction (Pa), y comp, on extended staggered grid
+     real(dp),dimension(:,:),  pointer :: taudx => null()   !> driving stress (Pa), x comp
+     real(dp),dimension(:,:),  pointer :: taudy => null()   !> driving stress (Pa), y comp
 
   end type glissade_stress_type      
 
@@ -1301,38 +1301,38 @@ module glissade_types
 
   type glissade_advection_type
 
-    !> [advection] keys
+     !> [advection] keys
 
-    integer :: advection_method = ADVECTION_METHOD_REMAP
-    !> Thickness evolution method:
-    !> \begin{description}
-    !> \item[remap] Incremental remapping
-    !> \item[upwind] 1st-order upwind scheme
-    !> \item[fixed_thickness] Temperature evolves but thickness does not
-    !> \end{description}
+     integer :: advection_method = ADVECTION_METHOD_REMAP
+     !> Thickness evolution method:
+     !> \begin{description}
+     !> \item[remap] Incremental remapping
+     !> \item[upwind] 1st-order upwind scheme
+     !> \item[fixed_thickness] Temperature evolves but thickness does not
+     !> \end{description}
 
-    integer :: vertical_remap_order = VERTICAL_REMAP_ORDER_FIRST
-    !> Flag that indicates the order of accuracy for vertical remapping
-    !> \begin{description}
-    !> \item[first] first-order accurate in the vertical direction
-    !> \item[second] second-order accurate in the vertical direction
-    !> \end{description}
+     integer :: vertical_remap_order = VERTICAL_REMAP_ORDER_FIRST
+     !> Flag that indicates the order of accuracy for vertical remapping
+     !> \begin{description}
+     !> \item[first] first-order accurate in the vertical direction
+     !> \item[second] second-order accurate in the vertical direction
+     !> \end{description}
 
-    logical :: compute_ice_age = .true.
-    !> if true, then compute the ice age as a tracer
+     logical :: compute_ice_age = .true.
+     !> if true, then compute the ice age as a tracer
 
-    ! tracers transported with the ice (packed into arrays for transport)
-    integer :: ntracers
-    !> number of tracers to be transported
+     ! tracers transported with the ice (packed into arrays for transport)
+     integer :: ntracers
+     !> number of tracers to be transported
 
-    real(dp),dimension(:,:,:,:), pointer :: tracers => null()
-    !> all 3D tracers packed into one array
+     real(dp),dimension(:,:,:,:), pointer :: tracers => null()
+     !> all 3D tracers packed into one array
 
-    real(dp),dimension(:,:,:), pointer :: tracers_usrf => null()
-    !> value at upper surface for all tracers
+     real(dp),dimension(:,:,:), pointer :: tracers_usrf => null()
+     !> value at upper surface for all tracers
 
-    real(dp),dimension(:,:,:), pointer :: tracers_lsrf => null()
-    !> value at lower surface for all tracers
+     real(dp),dimension(:,:,:), pointer :: tracers_lsrf => null()
+     !> value at lower surface for all tracers
 
   end type glissade_advection_type
 
@@ -1340,70 +1340,70 @@ module glissade_types
 
   type glissade_temperature_type
 
-    !> Holds fields relating to temperature.
+     !> Holds fields relating to temperature.
 
-    !Note: With remapping advection of temperature, temp, flwa and dissip live on the
-    !       staggered vertical grid at layer midpoints.
-    !       The vertical dimensions are (0:upn) for temp and (1:upn-1) for flwa and dissip.
-    !
-    !      bheatflx and ucondflx are defined as positive down,
-    !       so they will often be < 0.  
-    !      However, bfricflx and bhydroflx are defined to be >= 0.
-    !
-    !      If bheatflx is read from a data file, be careful about the sign!
-    !      In input data, the geothermal heat flux may be defined as positive upward,
-    !       whereas bheatflx is defined as positive downward.
+     !Note: With remapping advection of temperature, temp, flwa and dissip live on the
+     !       staggered vertical grid at layer midpoints.
+     !       The vertical dimensions are (0:upn) for temp and (1:upn-1) for flwa and dissip.
+     !
+     !      bheatflx and ucondflx are defined as positive down,
+     !       so they will often be < 0.  
+     !      However, bfricflx and bhydroflx are defined to be >= 0.
+     !
+     !      If bheatflx is read from a data file, be careful about the sign!
+     !      In input data, the geothermal heat flux may be defined as positive upward,
+     !       whereas bheatflx is defined as positive downward.
 
-    real(dp),dimension(:,:,:),pointer :: temp => null()      !> 3D temperature field.
-    real(dp),dimension(:,:,:),pointer :: tempunstag => null()!> 3D temperature field unstaggered in the vertical.
-    real(dp),dimension(:,:),  pointer :: bheatflx => null()  !> basal heat flux (W/m^2) (geothermal, positive down)
-    real(dp),dimension(:,:,:),pointer :: flwa => null()      !> Glen's flow factor $A$.
-    real(dp),dimension(:,:,:),pointer :: dissip => null()    !> interior heat dissipation rate, divided by rhoi*Ci (deg/s)
-    real(dp),dimension(:,:),  pointer :: btemp => null()     !> Basal temperature on ice grid; diagnosed from temp(upn)
-    ! Note: With a basal temperature GLP, a grid cell can have different basal temps for grounded and floating ice
-    real(dp),dimension(:,:),  pointer :: btemp_ground => null() !> Basal temperature for grounded ice
-    real(dp),dimension(:,:),  pointer :: btemp_float => null()  !> Basal temperature for floating ice
-    real(dp),dimension(:,:),  pointer :: bpmp => null()      !> Basal pressure melting point temperature
-    real(dp),dimension(:,:),  pointer :: bfricflx => null()  !> basal heat flux (W/m^2) from friction (>= 0)
-    real(dp),dimension(:,:),  pointer :: bhydroflx => null() !> basal heat flux (W/m^2) from refreezing meltwater (>= 0)
-    real(dp),dimension(:,:,:),pointer :: waterfrac => null() !> fractional water content in layer (0 <= waterfrac <= 1)
-    real(dp),dimension(:,:,:),pointer :: enthalpy => null()  !> specific enthalpy in layer (J m-3)
-                                                             !> = rhoi * Ci * T for cold ice
-    real(dp),dimension(:,:),  pointer :: ucondflx => null()  !> conductive heat flux (W/m^2) at upper sfc (positive down)
+     real(dp),dimension(:,:,:),pointer :: temp => null()      !> 3D temperature field.
+     real(dp),dimension(:,:,:),pointer :: tempunstag => null()!> 3D temperature field unstaggered in the vertical.
+     real(dp),dimension(:,:),  pointer :: bheatflx => null()  !> basal heat flux (W/m^2) (geothermal, positive down)
+     real(dp),dimension(:,:,:),pointer :: flwa => null()      !> Glen's flow factor $A$.
+     real(dp),dimension(:,:,:),pointer :: dissip => null()    !> interior heat dissipation rate, divided by rhoi*Ci (deg/s)
+     real(dp),dimension(:,:),  pointer :: btemp => null()     !> Basal temperature on ice grid; diagnosed from temp(upn)
+     ! Note: With a basal temperature GLP, a grid cell can have different basal temps for grounded and floating ice
+     real(dp),dimension(:,:),  pointer :: btemp_ground => null() !> Basal temperature for grounded ice
+     real(dp),dimension(:,:),  pointer :: btemp_float => null()  !> Basal temperature for floating ice
+     real(dp),dimension(:,:),  pointer :: bpmp => null()      !> Basal pressure melting point temperature
+     real(dp),dimension(:,:),  pointer :: bfricflx => null()  !> basal heat flux (W/m^2) from friction (>= 0)
+     real(dp),dimension(:,:),  pointer :: bhydroflx => null() !> basal heat flux (W/m^2) from refreezing meltwater (>= 0)
+     real(dp),dimension(:,:,:),pointer :: waterfrac => null() !> fractional water content in layer (0 <= waterfrac <= 1)
+     real(dp),dimension(:,:,:),pointer :: enthalpy => null()  !> specific enthalpy in layer (J m-3)
+                                                              !> = rhoi * Ci * T for cold ice
+     real(dp),dimension(:,:),  pointer :: ucondflx => null()  !> conductive heat flux (W/m^2) at upper sfc (positive down)
 
-    real(dp),dimension(:,:),  pointer :: flow_enhancement_factor => null()  !> flow enhancement factor E (unitless)
+     real(dp),dimension(:,:),  pointer :: flow_enhancement_factor => null()  !> flow enhancement factor E (unitless)
 
-    real(dp) :: pmp_offset = 5.0d0        ! offset of initial Tbed from pressure melting point temperature (deg C)
-    real(dp) :: pmp_threshold = 1.0d-3    ! bed is assumed thawed where Tbed >= pmptemp - pmp_threshold (deg C)
+     real(dp) :: pmp_offset = 5.0d0        ! offset of initial Tbed from pressure melting point temperature (deg C)
+     real(dp) :: pmp_threshold = 1.0d-3    ! bed is assumed thawed where Tbed >= pmptemp - pmp_threshold (deg C)
 
-    !> [temperature] keys
+     !> [temperature] keys
 
-    integer :: temperature_method = TEMPERATURE_METHOD_PROGNOSTIC
-    !> Method of ice temperature calculation:
-    !> \begin{description} 
-    !> \item[isothermal_artm] Set column to surface air temperature
-    !> \item[prognostic] Prognostic temperature solution 
-    !> \item[fixed] Do NOTHING - hold temperatures steady at initial value  
-    !> \item[enthalpy] Prognostic enthalpy solution
-    !> \end{description}
+     integer :: temperature_method = TEMPERATURE_METHOD_PROGNOSTIC
+     !> Method of ice temperature calculation:
+     !> \begin{description} 
+     !> \item[isothermal_artm] Set column to surface air temperature
+     !> \item[prognostic] Prognostic temperature solution 
+     !> \item[fixed] Do NOTHING - hold temperatures steady at initial value  
+     !> \item[enthalpy] Prognostic enthalpy solution
+     !> \end{description}
 
-    integer :: temperature_init = TEMPERATURE_INIT_ARTM
-    !> Temperature initialization:
-    !> \begin{description} 
-    !> \item[zero_celsius] Initialize temperature to 0 C
-    !> \item[artm] Initialize temperature to surface air temperature
-    !> \item[linear] Initialize temperature with a linear profile in each column
-    !> \item[advective_diffusive] Initialize temperature with an advective-diffusive balance in each column
-    !> \item[file] Initialize temperature from external file
-    !> \end{description}
+     integer :: temperature_init = TEMPERATURE_INIT_ARTM
+     !> Temperature initialization:
+     !> \begin{description} 
+     !> \item[zero_celsius] Initialize temperature to 0 C
+     !> \item[artm] Initialize temperature to surface air temperature
+     !> \item[linear] Initialize temperature with a linear profile in each column
+     !> \item[advective_diffusive] Initialize temperature with an advective-diffusive balance in each column
+     !> \item[file] Initialize temperature from external file
+     !> \end{description}
 
-    integer :: dissipation_method = DISSIPATION_METHOD_FIRST_ORDER
-    !> Flag that indicates method for computing the dissipation during the temperature calc.
-    !> \begin{description}
-    !> \item[none] for no dissipation
-    !> \item[sia] for 0-order SIA approx
-    !> \item[first_order] for first-order dissipation (Blatter-Pattyn)
-    !> \end{description}
+     integer :: dissipation_method = DISSIPATION_METHOD_FIRST_ORDER
+     !> Flag that indicates method for computing the dissipation during the temperature calc.
+     !> \begin{description}
+     !> \item[none] for no dissipation
+     !> \item[sia] for 0-order SIA approx
+     !> \item[first_order] for first-order dissipation (Blatter-Pattyn)
+     !> \end{description}
 
   end type glissade_temperature_type
 
@@ -1411,28 +1411,28 @@ module glissade_types
 
   type glissade_flow_law_type
 
-    !> [flow_law] keys (n_glen is a module variable in glimmer_physcon)
+     !> [flow_law] keys (n_glen is a module variable in glimmer_physcon)
 
-    integer :: flow_law = FLOW_LAW_PATERSON_BUDD
-    !> Method for calculating flow factor $A$:
-    !> \begin{description} 
-    !> \item[constant] Set equal to $1\times 10^{-16} \mathrm{Pa}^{-n} \mathrm{yr}^{-1}$
-    !> \item[paterson_budd_minus5c] \emph{Paterson and Budd} relationship, 
-    !> with temperature set to $-5^{\circ}\mathrm{C}$ 
-    !> \item[paterson_budd] \emph{Paterson and Budd} relationship
-    !> \end{description}
+     integer :: flow_law = FLOW_LAW_PATERSON_BUDD
+     !> Method for calculating flow factor $A$:
+     !> \begin{description} 
+     !> \item[constant] Set equal to $1\times 10^{-16} \mathrm{Pa}^{-n} \mathrm{yr}^{-1}$
+     !> \item[paterson_budd_minus5c] \emph{Paterson and Budd} relationship, 
+     !> with temperature set to $-5^{\circ}\mathrm{C}$ 
+     !> \item[paterson_budd] \emph{Paterson and Budd} relationship
+     !> \end{description}
 
-    logical :: damage_flwa_feedback = .false.
-    !> if true, then flwa increases as damage increases
-    !> This can be a strong positive feedback on damage
+     logical :: damage_flwa_feedback = .false.
+     !> if true, then flwa increases as damage increases
+     !> This can be a strong positive feedback on damage
 
-    real(dp) :: flow_factor_ground = 1.0d0 ! flow enhancement parameter for the Arrhenius relationship;
-                                           ! grounded ice only; typically > 1 for SIA models to speed up the ice
-    real(dp) :: flow_factor_float = 1.0d0  ! flow enhancement parameter for floating ice
-                                           ! Default is 1.0, but for marine simulations a smaller value
-                                           !  is often needed to match observed shelf speeds
-    real(dp) :: flwa_const = 1.0d-16       ! Glen's A to use in isothermal case, in units Pa^{-n} yr^{-1} 
-                                           ! (would change to e.g. 4.6e-18 in EISMINT-ROSS case)
+     real(dp) :: flow_factor_ground = 1.0d0 ! flow enhancement parameter for the Arrhenius relationship;
+                                            ! grounded ice only; typically > 1 for SIA models to speed up the ice
+     real(dp) :: flow_factor_float = 1.0d0  ! flow enhancement parameter for floating ice
+                                            ! Default is 1.0, but for marine simulations a smaller value
+                                            !  is often needed to match observed shelf speeds
+     real(dp) :: flwa_const = 1.0d-16       ! Glen's A to use in isothermal case, in units Pa^{-n} yr^{-1} 
+                                            ! (would change to e.g. 4.6e-18 in EISMINT-ROSS case)
 
   end type glissade_flow_law_type
 
@@ -1556,65 +1556,65 @@ module glissade_types
      real(dp) :: p_ocean_penetration = 0.0d0           !> p-exponent for ocean penetration; N weighted by (1-Hf/H)^p (0 <= p <= 1)
 
 
-    !> [basal_physics] keys (others are above)
+     !> [basal_physics] keys (others are above)
 
-    integer :: sliding_law = SLIDING_LAW_NO_SLIP
+     integer :: sliding_law = SLIDING_LAW_NO_SLIP
 
-    logical :: use_c_space_factor = .false.
-    !> Flag that indicates whether to multiply beta by a 2D scalar field
+     logical :: use_c_space_factor = .false.
+     !> Flag that indicates whether to multiply beta by a 2D scalar field
 
-    integer :: beta_limit_method = BETA_LIMIT_METHOD_ABSOLUTE
-    !> Flag for setting minimum beta beneath grounded ice
-    !> \begin{description}
-    !> \item[absolute] absolute limit given by beta_grounded_min
-    !> \item[fground_scaled] limited using beta_grounded_min, then multiplied by f_ground
-    !> \end{description}
+     integer :: beta_limit_method = BETA_LIMIT_METHOD_ABSOLUTE
+     !> Flag for setting minimum beta beneath grounded ice
+     !> \begin{description}
+     !> \item[absolute] absolute limit given by beta_grounded_min
+     !> \item[fground_scaled] limited using beta_grounded_min, then multiplied by f_ground
+     !> \end{description}
 
-    integer :: powerlaw_c_method = POWERLAW_C_METHOD_CONSTANT
-    !> Flag for basal powerlaw_c options
-    !> \begin{description}
-    !> \item[constant] powerlaw_c = spatially uniform constant
-    !> \item[inversion] invert for 2D powerlaw_c
-    !> \item[file] read 2D powerlaw_c from external file
-    !> \item[inversion_basin] invert for basin-scale powerlaw_c
-    !> \item[from_coulomb_c] relate to coulomb_c: Cp = gamma*Cc^p
-    !> \end{description}
+     integer :: powerlaw_c_method = POWERLAW_C_METHOD_CONSTANT
+     !> Flag for basal powerlaw_c options
+     !> \begin{description}
+     !> \item[constant] powerlaw_c = spatially uniform constant
+     !> \item[inversion] invert for 2D powerlaw_c
+     !> \item[file] read 2D powerlaw_c from external file
+     !> \item[inversion_basin] invert for basin-scale powerlaw_c
+     !> \item[from_coulomb_c] relate to coulomb_c: Cp = gamma*Cc^p
+     !> \end{description}
 
-    integer :: coulomb_c_method = COULOMB_C_METHOD_CONSTANT
-    !> Flag for basal coulomb_c options
-    !> \begin{description}
-    !> \item[constant] coulomb_c = spatially uniform constant
-    !> \item[inversion] invert for 2D coulomb_c
-    !> \item[file] read 2D coulomb_c from external file
-    !> \item[inversion_basin] invert for basin-scale coulomb_c
-    !> \end{description}
+     integer :: coulomb_c_method = COULOMB_C_METHOD_CONSTANT
+     !> Flag for basal coulomb_c options
+     !> \begin{description}
+     !> \item[constant] coulomb_c = spatially uniform constant
+     !> \item[inversion] invert for 2D coulomb_c
+     !> \item[file] read 2D coulomb_c from external file
+     !> \item[inversion_basin] invert for basin-scale coulomb_c
+     !> \end{description}
 
-    logical :: elevation_based_coulomb_c = .false.
-    !> Flag that indicates whether coulomb_c depends on elevation
+     logical :: elevation_based_coulomb_c = .false.
+     !> Flag that indicates whether coulomb_c depends on elevation
 
-    integer :: effecpress_method = EFFECPRESS_METHOD_OVERBURDEN
-    !> Flag that describes effective pressure calculation for HO dyn core: 
-    !> \begin{description}
-    !> \item[overburden] N = overburden pressure, rhoi*grav*thck
-    !> \item[bpmp] N is proportional to height above flotation
-    !> \item[bwat] N is reduced based on basal water thickness from active hydrology
-    !> \item[cavity_sheet] N depends on cavity opening and closing
-    !> \item[bwat_bvp] N is reduced based on basal water thickness, following Bueler/van Pelt
-    !> \item[5] N is reduced where the bed is at or near the pressure melting point
-    !> \end{description}
+     integer :: effecpress_method = EFFECPRESS_METHOD_OVERBURDEN
+     !> Flag that describes effective pressure calculation for HO dyn core: 
+     !> \begin{description}
+     !> \item[overburden] N = overburden pressure, rhoi*grav*thck
+     !> \item[bpmp] N is proportional to height above flotation
+     !> \item[bwat] N is reduced based on basal water thickness from active hydrology
+     !> \item[cavity_sheet] N depends on cavity opening and closing
+     !> \item[bwat_bvp] N is reduced based on basal water thickness, following Bueler/van Pelt
+     !> \item[5] N is reduced where the bed is at or near the pressure melting point
+     !> \end{description}
 
-    integer :: btrc_method = BTRC_METHOD_NONE
-    !> Basal slip coefficient (used for glide and for glissade local SIA; not glissade HO):
-    !> \begin{description}
-    !> \item[none] Set equal to zero everywhere
-    !> \item[constant] Set to (non--zero) constant
-    !> \item[constant_bwat] Set to (non--zero) constant where basal water is present, otherwise to zero
-    !> \item[constant_bpmp] Set to (non--zero) constant where bed temperature is at pressure melting point, otherwise to zero
-    !> \item[4] linear function of basal melt rate
-    !> \item[5] \texttt{tanh} function of basal water depth 
-    !> \end{description}
+     integer :: btrc_method = BTRC_METHOD_NONE
+     !> Basal slip coefficient (used for glide and for glissade local SIA; not glissade HO):
+     !> \begin{description}
+     !> \item[none] Set equal to zero everywhere
+     !> \item[constant] Set to (non--zero) constant
+     !> \item[constant_bwat] Set to (non--zero) constant where basal water is present, otherwise to zero
+     !> \item[constant_bpmp] Set to (non--zero) constant where bed temperature is at pressure melting point, otherwise to zero
+     !> \item[4] linear function of basal melt rate
+     !> \item[5] \texttt{tanh} function of basal water depth 
+     !> \end{description}
 
-    real(dp) :: btrc_const = 0.d0      ! m yr^{-1} Pa^{-1} (gets scaled during init)
+     real(dp) :: btrc_const = 0.d0      ! m yr^{-1} Pa^{-1} (gets scaled during init)
 
   end type glissade_basal_physics_type
 
@@ -1710,16 +1710,16 @@ module glissade_types
      real(dp) :: bpmp_threshold = 0.1d0          !> temperature range over which N ramps up from a small value to overburden (deg C)
      real(dp) :: haf_threshold = 500.d0          !> thickness at which height above flotation is capped (m)
 
-    !> [basal_hydro] switch
+     !> [basal_hydro] switch
 
-    integer :: bwat_method = BWAT_METHOD_NONE
-    !> Basal water depth:
-    !> \begin{description}
-    !> \item[none] Set to zero everywhere
-    !> \item[constant] Set to constant everywhere, to force T = Tpmp
-    !> \item[local_till] Local basal till model with constant drainage
-    !> \item[flux_routing] Steady-state water routing with flux calculation
-    !> \end{description}
+     integer :: bwat_method = BWAT_METHOD_NONE
+     !> Basal water depth:
+     !> \begin{description}
+     !> \item[none] Set to zero everywhere
+     !> \item[constant] Set to constant everywhere, to force T = Tpmp
+     !> \item[local_till] Local basal till model with constant drainage
+     !> \item[flux_routing] Steady-state water routing with flux calculation
+     !> \end{description}
 
   end type glissade_basal_hydro_type
 
@@ -1727,53 +1727,53 @@ module glissade_types
 
   type glissade_grounding_line_type
 
-    !> [grounding_line] keys
+     !> [grounding_line] keys
 
-    integer :: grounding_line_param = GROUNDING_LINE_PARAM_NONE
-    !> Flag that indicates how to compute the grounded fraction of each gridcell in the glissade dycore.
-    !> Not valid for other dycores
-    !> \begin{description}
-    !> \item[none] f_ground = 0 in floating cells (based on flotation condition), else f_ground = 1
-    !> \item[vertices] basal friction GLP with 0 <= f_ground <= 1 at vertices
-    !> \item[deluxe] "deluxe" GLP with f_ground at both cells and vertices; includes basal fraction and basal melting
-    !> \end{description}
+     integer :: grounding_line_param = GROUNDING_LINE_PARAM_NONE
+     !> Flag that indicates how to compute the grounded fraction of each gridcell in the glissade dycore.
+     !> Not valid for other dycores
+     !> \begin{description}
+     !> \item[none] f_ground = 0 in floating cells (based on flotation condition), else f_ground = 1
+     !> \item[vertices] basal friction GLP with 0 <= f_ground <= 1 at vertices
+     !> \item[deluxe] "deluxe" GLP with f_ground at both cells and vertices; includes basal fraction and basal melting
+     !> \end{description}
 
-    integer :: fground_no_glp = FGROUND_NO_GLP_GROUNDED_NEIGHBOR
-    !> Flag that indicates how to identify grounded and floating vertices when running without a GLP
-    !> \begin{description}
-    !> \item[grounded_neighbor] f_ground = 1 if any neighbor cell is grounded or land, else f_ground = 0
-    !> \item[flotation_function] f_ground = 0 or 1 based on staggered flotation function
-    !> \end{description}
+     integer :: fground_no_glp = FGROUND_NO_GLP_GROUNDED_NEIGHBOR
+     !> Flag that indicates how to identify grounded and floating vertices when running without a GLP
+     !> \begin{description}
+     !> \item[grounded_neighbor] f_ground = 1 if any neighbor cell is grounded or land, else f_ground = 0
+     !> \item[flotation_function] f_ground = 0 or 1 based on staggered flotation function
+     !> \end{description}
 
-    integer :: grounding_line_bmlt = GROUNDING_LINE_BMLT_NONE
-    !> Flag that indicates how to compute bmlt_float in partly grounded cells
-    !> \begin{description}
-    !> \item[none] Apply bmlt_float in all floating cells, based on floating_mask
-    !> \item[floating_fraction] Weigh bmlt by floating fraction of cell if 0 < f_ground < 1
-    !> \item[zero_grounded] Set bmlt_float = 0 in partly grounded cells (f_ground > 0)
-    !> \end{description}
+     integer :: grounding_line_bmlt = GROUNDING_LINE_BMLT_NONE
+     !> Flag that indicates how to compute bmlt_float in partly grounded cells
+     !> \begin{description}
+     !> \item[none] Apply bmlt_float in all floating cells, based on floating_mask
+     !> \item[floating_fraction] Weigh bmlt by floating fraction of cell if 0 < f_ground < 1
+     !> \item[zero_grounded] Set bmlt_float = 0 in partly grounded cells (f_ground > 0)
+     !> \end{description}
 
-    integer :: flotation_function = FLOTATION_FUNCTION_LINEAR
-    !WHL TODO - Remove option 3 during the config reorg
-    !> Flag that indicates how to compute the flotation function at and near vertices in the glissade dycore
-    !> Not valid for other dycores
-    !> \begin{description}
-    !> \item[pattyn] f_flotation = (-rhow*b/rhoi*H) = f_pattyn; <=1 for grounded, > 1 for floating
-    !> \item[inverse_pattyn] f_flotation = (rhoi*H)/(-rhow*b) = 1/f_pattyn; >=1 for grounded, < 1 for floating
-    !> \item[linear] f_flotation = -rhow*b - rhoi*H = ocean cavity thickness; <=0 for grounded, > 0 for floating 
-    !>          (without extrapolation to ice-free ocean, as in an older version)
-    !> \item[3] Like (2), but with a correction for topg
-    !> \end{description}
+     integer :: flotation_function = FLOTATION_FUNCTION_LINEAR
+     !WHL TODO - Remove option 3 during the config reorg
+     !> Flag that indicates how to compute the flotation function at and near vertices in the glissade dycore
+     !> Not valid for other dycores
+     !> \begin{description}
+     !> \item[pattyn] f_flotation = (-rhow*b/rhoi*H) = f_pattyn; <=1 for grounded, > 1 for floating
+     !> \item[inverse_pattyn] f_flotation = (rhoi*H)/(-rhow*b) = 1/f_pattyn; >=1 for grounded, < 1 for floating
+     !> \item[linear] f_flotation = -rhow*b - rhoi*H = ocean cavity thickness; <=0 for grounded, > 0 for floating 
+     !>          (without extrapolation to ice-free ocean, as in an older version)
+     !> \item[3] Like (2), but with a correction for topg
+     !> \end{description}
 
-    ! fields related to the grounding line
-    real(dp),dimension(:,:),pointer :: f_flotation => null() 
-    !> flotation function, > 0 for floating ice and <= 0 for grounded ice
+     ! fields related to the grounding line
+     real(dp),dimension(:,:),pointer :: f_flotation => null() 
+     !> flotation function, > 0 for floating ice and <= 0 for grounded ice
 
-    real(dp),dimension(:,:),pointer :: f_ground => null() 
-    !> The fractional area at each vertex which is grounded
+     real(dp),dimension(:,:),pointer :: f_ground => null() 
+     !> The fractional area at each vertex which is grounded
 
-    real(dp),dimension(:,:),pointer :: f_ground_cell => null() 
-    !> The fractional area in each cell which is grounded
+     real(dp),dimension(:,:),pointer :: f_ground_cell => null() 
+     !> The fractional area in each cell which is grounded
 
   end type glissade_grounding_line_type
 
@@ -1844,46 +1844,46 @@ module glissade_types
      real(dp) :: bmlt_anomaly_timescale = 0.0d0     !> number of years over which the bmlt_float anomaly is phased in linearly
                                                     !> If set to zero, then the anomaly is applied immediately.
 
-    !> [basal_melt] options (parameters are above)
+     !> [basal_melt] options (parameters are above)
 
-    integer :: bmlt_float_method = BMLT_FLOAT_METHOD_NONE
-    !> basal melt rate for floating ice:
-    !> \begin{description}
-    !> \item[none] Basal melt rate = 0 for floating ice
-    !> \item[mismip] Depth-dependent basal melt rate for floating ice as specified for MISMIP+
-    !> \item[constant] Basal melt rate = constant for floating ice (with option to selectively mask out melting)
-    !> \item[depth] Depth-dependent basal melt rate for floating ice
-    !> \item[file] External basal melt rate field (from input file or coupler)
-    !> \item[thermal_forcing] Basal melt rate for floating ice derived from ocean thermal forcing
-    !> \end{description}
+     integer :: bmlt_float_method = BMLT_FLOAT_METHOD_NONE
+     !> basal melt rate for floating ice:
+     !> \begin{description}
+     !> \item[none] Basal melt rate = 0 for floating ice
+     !> \item[mismip] Depth-dependent basal melt rate for floating ice as specified for MISMIP+
+     !> \item[constant] Basal melt rate = constant for floating ice (with option to selectively mask out melting)
+     !> \item[depth] Depth-dependent basal melt rate for floating ice
+     !> \item[file] External basal melt rate field (from input file or coupler)
+     !> \item[thermal_forcing] Basal melt rate for floating ice derived from ocean thermal forcing
+     !> \end{description}
 
-    integer :: bmlt_float_thermal_forcing_param = BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL
-    !> \begin{description}
-    !> \item[quadratic] Quadratic parameterization to compute basal melting from thermal forcing
-    !> \item[ismip6_local] ISMIP6 local quadratic parameterization to compute basal melting from thermal forcing
-    !> \item[ismip6_nonlocal] ISMIP6 nonlocal quadratic parameterization to compute basal melting from thermal forcing
-    !> \item[ismip6_nonlocal_slope] ISMIP6 nonlocal quadratic parameterization with slope dependence
-    !> \end{description}
+     integer :: bmlt_float_thermal_forcing_param = BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL
+     !> \begin{description}
+     !> \item[quadratic] Quadratic parameterization to compute basal melting from thermal forcing
+     !> \item[ismip6_local] ISMIP6 local quadratic parameterization to compute basal melting from thermal forcing
+     !> \item[ismip6_nonlocal] ISMIP6 nonlocal quadratic parameterization to compute basal melting from thermal forcing
+     !> \item[ismip6_nonlocal_slope] ISMIP6 nonlocal quadratic parameterization with slope dependence
+     !> \end{description}
 
-    logical :: bmlt_float_init = .false.
-    !> if true, then compute bmlt_float at initialization (so it can be written to initial output files)
+     logical :: bmlt_float_init = .false.
+     !> if true, then compute bmlt_float at initialization (so it can be written to initial output files)
 
-    integer :: deltaT_ocn_method = DELTAT_OCN_METHOD_NONE
-    !> Flag for ocean temperature corrections
-    !> \begin{description}
-    !> \item[none] deltaT_ocn = 0
-    !> \item[inversion] invert for 2D deltaT_ocn to match thickness target
-    !> \item[file] read deltaT_ocn from external file
-    !> \item[inversion_basin] invert for basin-scale deltaT_ocn
-    !> \item[calibrate_basin] calibrate deltaT_ocean to match a basin-scale melt target
-    !> \item[dthck_dt] set deltaT_ocn to match a local dH/dt target
-    !> \end{description}
+     integer :: deltaT_ocn_method = DELTAT_OCN_METHOD_NONE
+     !> Flag for ocean temperature corrections
+     !> \begin{description}
+     !> \item[none] deltaT_ocn = 0
+     !> \item[inversion] invert for 2D deltaT_ocn to match thickness target
+     !> \item[file] read deltaT_ocn from external file
+     !> \item[inversion_basin] invert for basin-scale deltaT_ocn
+     !> \item[calibrate_basin] calibrate deltaT_ocean to match a basin-scale melt target
+     !> \item[dthck_dt] set deltaT_ocn to match a local dH/dt target
+     !> \end{description}
 
-    logical :: enable_bmlt_anomaly = .false.
-    !> if true, then apply a prescribed anomaly to bmlt_float
+     logical :: enable_bmlt_anomaly = .false.
+     !> if true, then apply a prescribed anomaly to bmlt_float
 
-    logical :: basal_mbal_in_continuity = .true.
-    !> if true, then the basal mass balance is included in the continuity equation
+     logical :: basal_mbal_in_continuity = .true.
+     !> if true, then the basal mass balance is included in the continuity equation
 
      real(dp) :: bmlt_float_gamma0 = 0.d0                      !> coefficient relating sub-shelf melt rates to thermal forcing (m/yr)
 
@@ -1962,63 +1962,63 @@ module glissade_types
      real(dp), dimension(:), pointer :: cf_uvel => null()    !> ice speed at CF (m/s), u component along each axis
      real(dp), dimension(:), pointer :: cf_vvel => null()    !> ice speed at CF (m/s), v component along each axis
 
-    !> [calving] options (parameters are above)
+     !> [calving] options (parameters are above)
 
-    integer :: calving_law = CALVING_LAW_FLOAT_ZERO
-    !> Calving: 
-    !> \begin{description} 
-    !> \item[none] No calving 
-    !> \item[float_zero] Set thickness to zero if floating
-    !> \item[relx_threshold] Set thickness to zero if relaxed bedrock is more than a
-    !>          certain water depth (variable "marine_limit" in glissade_types)  
-    !> \item[topg_threshold] Set thickness to zero if present bedrock topography lies below
-    !>          a certain water depth (variable "marine_limit" in glissade_types)  
-    !> \item[grid_mask] Calve based on grid location using a prescribed mask
-    !>          (field 'calving_mask' or 'subgrid_calving_mask')
-    !> \item[advance_retreat_rate] Prescribe the rate of calving front advance or retreat
-    !> \item[thck_threshold] Calve ice whose thickness is below a given threshold
-    !> \item[stress] Deterministic calving based on eigenvalues of the horizontal stress tensor
-    !> \item[stress_stochastic] Stochastic calving based on eigenvalues of the horizontal stress tensor
-    !> \item[damage] Calving based on stochastic internal damage
-    !> \item[eigencalving] Eigencalving following Levermann et al. (2012)
-    !> \end{description}
+     integer :: calving_law = CALVING_LAW_FLOAT_ZERO
+     !> Calving: 
+     !> \begin{description} 
+     !> \item[none] No calving 
+     !> \item[float_zero] Set thickness to zero if floating
+     !> \item[relx_threshold] Set thickness to zero if relaxed bedrock is more than a
+     !>          certain water depth (variable "marine_limit" in glissade_types)  
+     !> \item[topg_threshold] Set thickness to zero if present bedrock topography lies below
+     !>          a certain water depth (variable "marine_limit" in glissade_types)  
+     !> \item[grid_mask] Calve based on grid location using a prescribed mask
+     !>          (field 'calving_mask' or 'subgrid_calving_mask')
+     !> \item[advance_retreat_rate] Prescribe the rate of calving front advance or retreat
+     !> \item[thck_threshold] Calve ice whose thickness is below a given threshold
+     !> \item[stress] Deterministic calving based on eigenvalues of the horizontal stress tensor
+     !> \item[stress_stochastic] Stochastic calving based on eigenvalues of the horizontal stress tensor
+     !> \item[damage] Calving based on stochastic internal damage
+     !> \item[eigencalving] Eigencalving following Levermann et al. (2012)
+     !> \end{description}
 
-    logical :: calve_at_startup = .false.
-    !> if true, then calve at initialization
+     logical :: calve_at_startup = .false.
+     !> if true, then calve at initialization
 
-    integer :: calving_domain = CALVING_DOMAIN_EVERYWHERE
-    !> \begin{description}
-    !> \item[ocean_edge] Calve only at ocean edge
-    !> \item[everywhere] Calve wherever the calving criterion is met
-    !> \end{description}
+     integer :: calving_domain = CALVING_DOMAIN_EVERYWHERE
+     !> \begin{description}
+     !> \item[ocean_edge] Calve only at ocean edge
+     !> \item[everywhere] Calve wherever the calving criterion is met
+     !> \end{description}
 
-    logical :: apply_calving_mask = .false.
-    !> if true, then apply a calving mask to prevent calving-front advance
+     logical :: apply_calving_mask = .false.
+     !> if true, then apply a calving mask to prevent calving-front advance
 
-    logical :: remove_icebergs = .true.
-    !> if true, then identify and remove icebergs after calving
-    !> These are connected regions with zero basal traction and no connection to grounded ice.
-    !>       Safer to make it true, but not necessary for all applications
+     logical :: remove_icebergs = .true.
+     !> if true, then identify and remove icebergs after calving
+     !> These are connected regions with zero basal traction and no connection to grounded ice.
+     !>       Safer to make it true, but not necessary for all applications
 
-    logical :: remove_isthmuses = .false.
-    !> if true, then identify and remove ice isthmuses after calving
-    !> These are narrow bridges connecting two regions of floating ice.
-    !> False by default, but may need to be true for the FORCE_RETREAT_FLOATING_ICE option.
-    !> Requires remove_icebergs = .true. (for stability).
+     logical :: remove_isthmuses = .false.
+     !> if true, then identify and remove ice isthmuses after calving
+     !> These are narrow bridges connecting two regions of floating ice.
+     !> False by default, but may need to be true for the FORCE_RETREAT_FLOATING_ICE option.
+     !> Requires remove_icebergs = .true. (for stability).
 
-    logical :: limit_marine_cliffs = .false.
-    !> if true, then thin marine-based cliffs based on a thickness threshold
+     logical :: limit_marine_cliffs = .false.
+     !> if true, then thin marine-based cliffs based on a thickness threshold
 
-    logical :: subgrid_calving_front = .false.
-    !> if true, then use a subgrid calving front parameterization with partial cells (floating only) at the calving front
+     logical :: subgrid_calving_front = .false.
+     !> if true, then use a subgrid calving front parameterization with partial cells (floating only) at the calving front
 
-    integer :: calvingmip_domain = CALVINGMIP_DOMAIN_NONE
-    !> Flag that indicates the desired domain for CalvingMIP experiments
-    !> \begin{description}
-    !> \item[none] none
-    !> \item[circular] circular (radially symmetric)
-    !> \item[circular] Thule (complex topography)
-    !> \end{description}
+     integer :: calvingmip_domain = CALVINGMIP_DOMAIN_NONE
+     !> Flag that indicates the desired domain for CalvingMIP experiments
+     !> \begin{description}
+     !> \item[none] none
+     !> \item[circular] circular (radially symmetric)
+     !> \item[circular] Thule (complex topography)
+     !> \end{description}
 
   end type glissade_calving_type
 
@@ -2050,14 +2050,14 @@ module glissade_types
      real(dp) :: ztop_tfavg = -200.d0                  !> top end of depth range (m) for thermal_forcing_applied
      real(dp) :: zbot_tfavg = -500.d0                  !> bottom end of depth range (m) for thermal_forcing_applied
 
-    !> [lateral_melt] switch
+     !> [lateral_melt] switch
 
-    integer :: lateral_melt_method = LATERAL_MELT_METHOD_NONE
-    !> Lateral melt:
-    !> \begin{description}
-    !> \item[none] No lateral melt
-    !> \item[constant] Constant lateral melt rate
-    !> \item[ismip] ISMIP lateral melt rate based on thermal forcing and subglacial discharge
+     integer :: lateral_melt_method = LATERAL_MELT_METHOD_NONE
+     !> Lateral melt:
+     !> \begin{description}
+     !> \item[none] No lateral melt
+     !> \item[constant] Constant lateral melt rate
+     !> \item[ismip] ISMIP lateral melt rate based on thermal forcing and subglacial discharge
 
   end type glissade_lateral_melt_type
 
@@ -2065,21 +2065,21 @@ module glissade_types
 
   type glissade_removal_type
 
-    !> [removal] keys
+     !> [removal] keys
 
-    logical :: remove_ice_caps = .false.
-    !> Flag that indicates whether ice caps are removed and added to the calving flux
+     logical :: remove_ice_caps = .false.
+     !> Flag that indicates whether ice caps are removed and added to the calving flux
 
-    integer :: force_retreat = FORCE_RETREAT_NONE
-    !> Flag that indicates whether retreat is forced using ice_fraction_retreat_mask
-    !> item[0] do not force retreat
-    !> item[1] force retreat of all ice identified by a retreat mask
-    !> item[2] force retreat of floating or weakly grounded ice identified by a retreat mask
+     integer :: force_retreat = FORCE_RETREAT_NONE
+     !> Flag that indicates whether retreat is forced using ice_fraction_retreat_mask
+     !> item[0] do not force retreat
+     !> item[1] force retreat of all ice identified by a retreat mask
+     !> item[2] force retreat of floating or weakly grounded ice identified by a retreat mask
 
-    ! fields for ice removal, e.g., removal of ice caps
-    real(dp),dimension(:,:),pointer :: removal_thck => null()        !> thickness loss of ice removed in grid cell
-    real(dp),dimension(:,:),pointer :: removal_rate => null()        !> rate of ice removal (m/yr ice)
-    real(dp),dimension(:,:),pointer :: removal_rate_tavg => null()   !> rate of ice removal (m/yr ice, time average)
+     ! fields for ice removal, e.g., removal of ice caps
+     real(dp),dimension(:,:),pointer :: removal_thck => null()        !> thickness loss of ice removed in grid cell
+     real(dp),dimension(:,:),pointer :: removal_rate => null()        !> rate of ice removal (m/yr ice)
+     real(dp),dimension(:,:),pointer :: removal_rate_tavg => null()   !> rate of ice removal (m/yr ice, time average)
 
   end type glissade_removal_type
 
@@ -2209,59 +2209,59 @@ module glissade_types
 
      !TODO - Remove the equivalent glacier variables
 
-    !> [climate] options (parameters are above)
+     !> [climate] options (parameters are above)
 
-    integer :: smb_input_units = SMB_INPUT_UNITS_M_ICE_PER_YR
-    !> units for SMB input:
-    !> \begin{description}
-    !> \item[m_ice_per_yr] SMB input in units of m/yr ice (same as acab)
-    !> \item[mm_we_per_yr] SMB input in units of mm/yr water equivalent
-    !> \end{description}
+     integer :: smb_input_units = SMB_INPUT_UNITS_M_ICE_PER_YR
+     !> units for SMB input:
+     !> \begin{description}
+     !> \item[m_ice_per_yr] SMB input in units of m/yr ice (same as acab)
+     !> \item[mm_we_per_yr] SMB input in units of mm/yr water equivalent
+     !> \end{description}
 
-    integer :: smb_input_function = SMB_INPUT_FUNCTION_XY
-    !> functional form of SMB input:
-    !> \begin{description}
-    !> \item[xy] SMB(x,y); input as a function of horizontal location only
-    !> \item[xy_gradz] SMB(x,y) + dSMB/dz(x,y) * dz; input SMB and its vertical gradient
-    !> \item[xyz] SMB(x,y,z); input SMB at multiple elevations
-    !> \item[pdd] SMB computed with a positive-degree scheme
-    !> \end{description}
+     integer :: smb_input_function = SMB_INPUT_FUNCTION_XY
+     !> functional form of SMB input:
+     !> \begin{description}
+     !> \item[xy] SMB(x,y); input as a function of horizontal location only
+     !> \item[xy_gradz] SMB(x,y) + dSMB/dz(x,y) * dz; input SMB and its vertical gradient
+     !> \item[xyz] SMB(x,y,z); input SMB at multiple elevations
+     !> \item[pdd] SMB computed with a positive-degree scheme
+     !> \end{description}
 
-    integer :: artm_input_function = ARTM_INPUT_FUNCTION_XY
-    !> functional form of surface temperature (artm) input:
-    !> \begin{description}
-    !> \item[xy] artm(x,y); input as a function of horizontal location only
-    !> \item[xy_gradz] artm(x,y) + dartm/dz(x,y) * dz; input artm and its vertical gradient
-    !> \item[xyz] artm(x,y,z); input artm at multiple elevations
-    !> \item[xy_lapse] artm(x,y) + tlapse * dz; input artm and uniform lapse rate
-    !> \end{description}
+     integer :: artm_input_function = ARTM_INPUT_FUNCTION_XY
+     !> functional form of surface temperature (artm) input:
+     !> \begin{description}
+     !> \item[xy] artm(x,y); input as a function of horizontal location only
+     !> \item[xy_gradz] artm(x,y) + dartm/dz(x,y) * dz; input artm and its vertical gradient
+     !> \item[xyz] artm(x,y,z); input artm at multiple elevations
+     !> \item[xy_lapse] artm(x,y) + tlapse * dz; input artm and uniform lapse rate
+     !> \end{description}
 
-    logical :: enable_smb_anomaly = .false.
-    !> if true, then apply a prescribed anomaly to smb
+     logical :: enable_smb_anomaly = .false.
+     !> if true, then apply a prescribed anomaly to smb
 
-    logical :: enable_artm_anomaly = .false.
-    !> if true, then apply a prescribed anomaly to artm
+     logical :: enable_artm_anomaly = .false.
+     !> if true, then apply a prescribed anomaly to artm
 
-    logical :: enable_snow_anomaly = .false.
-    !> if true, then apply a prescribed anomaly to snow
+     logical :: enable_snow_anomaly = .false.
+     !> if true, then apply a prescribed anomaly to snow
 
-    logical :: enable_precip_anomaly = .false.
-    !> if true, then apply a prescribed anomaly to precip
+     logical :: enable_precip_anomaly = .false.
+     !> if true, then apply a prescribed anomaly to precip
 
-    integer :: overwrite_acab = OVERWRITE_ACAB_NONE
-    !> overwrite acab (m/yr ice) in selected regions:
-    !> \begin{description}
-    !> \item[none] Do not overwrite acab anywhere
-    !> \item[acab_zero] Overwrite acab where input acab = 0
-    !> \item[thck_min] Overwrite acab where input thickness <= threshold value
-    !> \item[mask] Overwrite acab where input mask = 1
-    !> \end{description}
+     integer :: overwrite_acab = OVERWRITE_ACAB_NONE
+     !> overwrite acab (m/yr ice) in selected regions:
+     !> \begin{description}
+     !> \item[none] Do not overwrite acab anywhere
+     !> \item[acab_zero] Overwrite acab where input acab = 0
+     !> \item[thck_min] Overwrite acab where input thickness <= threshold value
+     !> \item[mask] Overwrite acab where input mask = 1
+     !> \end{description}
 
-    logical :: enable_acab_dthck_dt_correction = .false.
-    !> if true, then add (-dthck_dt_obs) to acab for floating ice
+     logical :: enable_acab_dthck_dt_correction = .false.
+     !> if true, then add (-dthck_dt_obs) to acab for floating ice
 
-    logical :: block_inception = .false.
-    !> Flag that indicates whether ice inception away from the main ice sheet is blocked
+     logical :: block_inception = .false.
+     !> Flag that indicates whether ice inception away from the main ice sheet is blocked
 
   end type glissade_climate_type
 
@@ -2320,17 +2320,17 @@ module glissade_types
           thermal_forcing_anomaly_basin = 0         !> basin where anomaly is applied;
                                                     !> for default value of 0, apply to all basins
 
-    !> [ocean_data] options (parameters are above)
+     !> [ocean_data] options (parameters are above)
 
-    integer :: ocean_data_domain = OCEAN_DATA_DOMAIN_FILE
-    !> \begin{description}
-    !> \item[internal] ocean data computed internally by CISM
-    !> \item[file] ocean data read from external file
-    !> \item[coupler] ocean data received from coupler via Glad
-    !> \end{description}
+     integer :: ocean_data_domain = OCEAN_DATA_DOMAIN_FILE
+     !> \begin{description}
+     !> \item[internal] ocean data computed internally by CISM
+     !> \item[file] ocean data read from external file
+     !> \item[coupler] ocean data received from coupler via Glad
+     !> \end{description}
 
-    logical :: extrapolate_ocean_data = .false.
-    !> if true, then CISM extrapolates off-shelf ocean data into shelf cavities
+     logical :: extrapolate_ocean_data = .false.
+     !> if true, then CISM extrapolates off-shelf ocean data into shelf cavities
 
   end type glissade_ocean_data_type
 
@@ -2338,16 +2338,16 @@ module glissade_types
 
   type glissade_geothermal_type
 
-    !> [geothermal] keys
+     !> [geothermal] keys
 
-    integer :: geothermal_method = GEOTHERMAL_METHOD_UNIFORM
-    !> geothermal heat flux:
-    !> \begin{description}
-    !> \item[uniform] prescribed uniform geothermal heat flux
-    !> \item[file] read 2D geothermal flux field from input file (if present)
-    !> \end{description}
+     integer :: geothermal_method = GEOTHERMAL_METHOD_UNIFORM
+     !> geothermal heat flux:
+     !> \begin{description}
+     !> \item[uniform] prescribed uniform geothermal heat flux
+     !> \item[file] read 2D geothermal flux field from input file (if present)
+     !> \end{description}
 
-    real(dp) :: geothermal_flux = -5.0d-2  ! uniform geothermal flux (W m^{-2}), positive down  !TODO - Change default to 0.0?
+     real(dp) :: geothermal_flux = -5.0d-2  ! uniform geothermal flux (W m^{-2}), positive down  !TODO - Change default to 0.0?
 
   end type glissade_geothermal_type
 
@@ -2384,14 +2384,14 @@ module glissade_types
      !> \item[relaxing_latvar] relaxing mantle, exp adjust toward (relx - load), laterally varying timescale
      !> \end{description}
 
-    integer :: input_topg_method = INPUT_TOPG_METHOD_SEPARATE_RELX
+     integer :: input_topg_method = INPUT_TOPG_METHOD_SEPARATE_RELX
 
-    !> relaxed topography:
-    !> \begin{description}
-    !> \item[separate_relx] get current topo (topg) and relaxed topo (relx) from separate input fields
-    !> \item[relx_from_topg] first time slice of input topo is relaxed
-    !> \item[relx_from_load] first time slice of input topo is in isostatic equilibrium
-    !> \end{description}
+     !> relaxed topography:
+     !> \begin{description}
+     !> \item[separate_relx] get current topo (topg) and relaxed topo (relx) from separate input fields
+     !> \item[relx_from_topg] first time slice of input topo is relaxed
+     !> \item[relx_from_load] first time slice of input topo is in isostatic equilibrium
+     !> \end{description}
 
      real(dp) :: tau_relax_const = 3000.d0    ! characteristic time constant of relaxing mantle (yr)
      real(dp) :: load_update_interval = 10.d0 ! update interval for elastic load (yr)
@@ -2406,12 +2406,12 @@ module glissade_types
      real(dp),dimension(:,:),pointer :: tau_relax => null()    ! 2D mantle relaxation timescale (yr)
 
 
-    !> [isostasy] switch and lithosphere parameter
+     !> [isostasy] switch and lithosphere parameter
 
-    logical :: compute_isostasy = .false.
-    !> if true, then compute isostatic adjustment of the bed
+     logical :: compute_isostasy = .false.
+     !> if true, then compute isostatic adjustment of the bed
 
-    real(dp) :: flexural_rigidity = 0.24d25  !> flexural rigidity (N m) of the elastic lithosphere; copied to rbel%d
+     real(dp) :: flexural_rigidity = 0.24d25  !> flexural rigidity (N m) of the elastic lithosphere; copied to rbel%d
 
   end type glissade_isostasy_type
 
@@ -2646,11 +2646,11 @@ module glissade_types
           imask => null()                     !> 2D mask; indicates whether glaciers are present in the input file
                                               !> TODO - Remove this field?  Easily derived from initial thickness > 0.
 
-    !> [glaciers] switch
+     !> [glaciers] switch
 
-    logical :: enable_glaciers = .false.
-    !> if true, then read glacier info at initialization and (optionally)
-    !>  tune glacier parameters during the run
+     logical :: enable_glaciers = .false.
+     !> if true, then read glacier info at initialization and (optionally)
+     !>  tune glacier parameters during the run
 
   end type glissade_glaciers_type
 
@@ -2658,40 +2658,40 @@ module glissade_types
 
   type glissade_global_type    ! type containing all of the above for an ice sheet model instance
 
-    integer                             :: model_id = 0 !> identifier of this model instance
-                                                        !> (1,...N, where N is the number of ice sheets in this run)
-    type(glissade_grid_type)            :: grid
-    type(glissade_geometry_type)        :: geometry
-    type(glissade_time_type)            :: time
-    type(glissade_diagnostics_type)     :: diagnostics
-    type(glissade_scalars_type)         :: scalars
-    type(glissade_mass_flux_type)       :: mass_flux
-    type(glissade_options_type)         :: options
-    type(glissade_numerics_type)        :: numerics
-    type(glissade_initialization_type)  :: initialization
-    type(glissade_velocity_type)        :: velocity
-    type(glissade_velocity_solver_type) :: velocity_solver
-    type(glissade_stress_type)          :: stress
-    type(glissade_advection_type)       :: advection
-    type(glissade_temperature_type)     :: temperature
-    type(glissade_flow_law_type)        :: flow_law
-    type(glissade_basal_physics_type)   :: basal_physics
-    type(glissade_basal_hydro_type)     :: basal_hydro
-    type(glissade_grounding_line_type)  :: grounding_line
-    type(glissade_basal_melt_type)      :: basal_melt
-    type(glissade_calving_type)         :: calving
-    type(glissade_lateral_melt_type)    :: lateral_melt
-    type(glissade_removal_type)         :: removal
-    type(glissade_climate_type)         :: climate
-    type(glissade_ocean_data_type)      :: ocean_data
-    type(glissade_geothermal_type)      :: geothermal
-    type(glissade_isostasy_type)        :: isostasy
-    type(glissade_inversion_type)       :: inversion
-    type(glissade_glaciers_type)        :: glaciers
-    type(glimmer_funits)                :: funits
-    type(glimmap_proj)                  :: projection
-    type(profile_type)                  :: profile
-    type(parallel_type)                 :: parallel
+     integer                             :: model_id = 0 !> identifier of this model instance
+                                                         !> (1,...N, where N is the number of ice sheets in this run)
+     type(glissade_grid_type)            :: grid
+     type(glissade_geometry_type)        :: geometry
+     type(glissade_time_type)            :: time
+     type(glissade_diagnostics_type)     :: diagnostics
+     type(glissade_scalars_type)         :: scalars
+     type(glissade_mass_flux_type)       :: mass_flux
+     type(glissade_options_type)         :: options
+     type(glissade_numerics_type)        :: numerics
+     type(glissade_initialization_type)  :: initialization
+     type(glissade_velocity_type)        :: velocity
+     type(glissade_velocity_solver_type) :: velocity_solver
+     type(glissade_stress_type)          :: stress
+     type(glissade_advection_type)       :: advection
+     type(glissade_temperature_type)     :: temperature
+     type(glissade_flow_law_type)        :: flow_law
+     type(glissade_basal_physics_type)   :: basal_physics
+     type(glissade_basal_hydro_type)     :: basal_hydro
+     type(glissade_grounding_line_type)  :: grounding_line
+     type(glissade_basal_melt_type)      :: basal_melt
+     type(glissade_calving_type)         :: calving
+     type(glissade_lateral_melt_type)    :: lateral_melt
+     type(glissade_removal_type)         :: removal
+     type(glissade_climate_type)         :: climate
+     type(glissade_ocean_data_type)      :: ocean_data
+     type(glissade_geothermal_type)      :: geothermal
+     type(glissade_isostasy_type)        :: isostasy
+     type(glissade_inversion_type)       :: inversion
+     type(glissade_glaciers_type)        :: glaciers
+     type(glimmer_funits)                :: funits
+     type(glimmap_proj)                  :: projection
+     type(profile_type)                  :: profile
+     type(parallel_type)                 :: parallel
 
   end type glissade_global_type
 
@@ -3352,8 +3352,6 @@ contains
     if (associated(model%velocity%velo_sfc)) &
         deallocate(model%velocity%velo_sfc)
 
-!!    if (associated(model%velocity%velmask)) &   ! no longer used
-!!       deallocate(model%velocity%velmask) 
     if (associated(model%velocity%beta)) &
         deallocate(model%velocity%beta)
     if (associated(model%velocity%unstagbeta)) &
