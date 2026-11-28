@@ -553,6 +553,10 @@ standard_name: land_ice_mass_flux_at_grounding_line_northward
 coordinate:    lon lat
 
 # constants
+# These physical constants are written to output files. They use 'factor: noscale', which writes
+#  scale_factor = 1 and generates an empty set routine; without it, the generated set routine would
+#  assign to the constant (e.g. rhoi = inarray), which does not compile in CESM, where rhoi, rhoo,
+#  grav and shci are parameters from shr_const_mod.
 
 [rho_ice]
 dimensions:    time
@@ -628,8 +632,6 @@ long_name:     weighted higher-order bed stress coefficient
 data:          data%velocity%beta_internal
 factor:        1.0/scyr
 
-#WHL - added unstagbeta, which lives on the unstaggered ice grid
-#      (unlike beta, which lives on the staggered velocity grid)
 [unstagbeta]
 dimensions:    time, y1, x1
 units:         Pa yr/m  
@@ -1265,7 +1267,6 @@ long_name:     basal melt rate
 data:          data%basal_melt%bmlt
 factor:        scyr
 standard_name: land_ice_basal_melt_rate
-#average:       1
 
 [bmlt_ground]
 dimensions:    time, y1, x1
@@ -1349,6 +1350,36 @@ long_name:     ice damage
 data:          data%calving%damage(up,:,:)
 load:          1
 
+[eps_eigen1]
+dimensions: time, y1, x1
+units:      1/year
+long_name:  first eigenvalue of horizontal strain rate tensor
+data:       data%calving%eps_eigen1
+factor:     scyr
+load:       1
+
+[eps_eigen2]
+dimensions: time, y1, x1
+units:      1/year
+long_name:  second eigenvalue of horizontal strain rate tensor
+data:       data%calving%eps_eigen2
+factor:     scyr
+load:       1
+
+[tau_eigen1]
+dimensions: time, y1, x1
+units:      Pa
+long_name:  first eigenvalue of horizontal stress tensor
+data:       data%calving%tau_eigen1
+load:       1
+
+[tau_eigen2]
+dimensions: time, y1, x1
+units:      Pa
+long_name:  second eigenvalue of horizontal stress tensor
+data:       data%calving%tau_eigen2
+load:       1
+
 #calvingMIP output
 
 [cf_locx]
@@ -1391,36 +1422,6 @@ long_name:     calving-front velocity, v component
 units:         m/year
 data:          data%calving%cf_vvel
 factor:        scyr
-
-[eps_eigen1]
-dimensions: time, y1, x1
-units:      1/year
-long_name:  first eigenvalue of horizontal strain rate tensor
-data:       data%calving%eps_eigen1
-factor:     scyr
-load:       1
-
-[eps_eigen2]
-dimensions: time, y1, x1
-units:      1/year
-long_name:  second eigenvalue of horizontal strain rate tensor
-data:       data%calving%eps_eigen2
-factor:     scyr
-load:       1
-
-[tau_eigen1]
-dimensions: time, y1, x1
-units:      Pa
-long_name:  first eigenvalue of horizontal stress tensor
-data:       data%calving%tau_eigen1
-load:       1
-
-[tau_eigen2]
-dimensions: time, y1, x1
-units:      Pa
-long_name:  second eigenvalue of horizontal stress tensor
-data:       data%calving%tau_eigen2
-load:       1
 
 # lateral_melt
 
@@ -1670,8 +1671,6 @@ long_name:     ablation rate
 data:          data%climate%ablation
 
 # ocean_data
-
-#WHL - Fields related to ISMIP6 ocean data
 
 [basin_number]
 dimensions:    time, y1, x1
