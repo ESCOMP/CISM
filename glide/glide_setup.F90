@@ -89,7 +89,6 @@ contains
     end if
 
     ! read parameters
-    !TODO - Put some sets of related parameters in their own section
     call GetSection(config,section,'parameters')
     if (associated(section)) then
        call handle_parameters(section, model)
@@ -485,12 +484,6 @@ contains
        write(message,*) 'diagnostic interval (steps):',model%numerics%ndiag
        call write_log(message)
     endif
-
-     !WHL - Written to log in glide_init_diag
-!    write(message,*) 'idiag               : ',model%numerics%idiag
-!    call write_log(message)
-!    write(message,*) 'jdiag               : ',model%numerics%jdiag
-!    call write_log(message)
 
     call write_log('')
 

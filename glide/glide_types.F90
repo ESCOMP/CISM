@@ -260,7 +260,6 @@ module glide_types
     !> \item[1] Basal mass balance included in continuity equation
     !> \end{description}
 
-    !TODO - Change name to smb_input_units?
     integer :: smb_input = 0
 
     !> units for SMB input:
@@ -345,7 +344,6 @@ module glide_types
     logical :: forcewrite_final = .false.
     !> if true, then force a write to output and restart files when the model finishes
 
-    !TODO - Change 'is_restart' to 'restart'
     integer :: is_restart = 0
     !> if the run is a restart of a previous run
     !> \begin{description}
@@ -458,7 +456,6 @@ module glide_types
 
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-  !TODO - Make eus a config file parameter if we want to run Glide with time-varying sea level
   ! Note: smb and acab are both SMB variables, but they have different units.
   !       smb has units of kg/m^2/yr w.e. = mm/yr w.e.
   !       acab has units of m/yr ice for I/O, and SI units in most of the code.
@@ -481,6 +478,7 @@ module glide_types
 
   type glide_climate
      !> Holds fields used to drive the model
+     !TODO - Remove acab_applied and acab_applied_tavg, add acab_tavg?
      real(dp),dimension(:,:),pointer :: acab            => null() !> Surface mass balance (m/yr ice for I/O, m/s ice in code)
      real(dp),dimension(:,:),pointer :: acab_applied    => null() !> Surface mass balance applied to ice (m/yr ice)
      real(dp),dimension(:,:),pointer :: acab_applied_tavg => null() !> Surface mass balance applied to ice (m/yr ice, time average)
@@ -548,6 +546,7 @@ module glide_types
      ! basal melt fields
 
      real(dp), dimension(:,:), pointer :: &
+          !TODO - remove bmlt_applied and bmlt_applied_tavg, add bmlt_tavg?
           bmlt => null(),                         & !> basal melt rate (m/s); (> 0 for melt, < 0 for freeze-on)
                                                     !> bmlt = bmlt_ground in Glide
           bmlt_applied => null(),                 & !> basal melt rate applied to ice (m/s)
@@ -699,6 +698,7 @@ module glide_types
                                    ! ndiag = 0 => never write diagnostic output
     integer  :: idiag = 1          ! global grid indices for diagnostic point
     integer  :: jdiag = 1          ! 
+    !TODO - Glide does not need the local variables?
     integer  :: idiag_local = 1    ! local grid indices for diagnostic point
     integer  :: jdiag_local = 1
     integer  :: rdiag_local = 0    ! task number for diagnostic point

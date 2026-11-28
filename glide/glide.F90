@@ -4,10 +4,6 @@
 @PROCESS OPT(0)
 #endif
 
-!CLEANUP - glide.F90
-! Moved higher-order computations to a new module, glissade.F90.
-! Simplified glide.F90 to include only SIA computations.
-!
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   glide.F90 - part of the Community Ice Sheet Model (CISM)  
@@ -96,10 +92,6 @@ contains
     ! read sigma levels from config file, if present
     call glide_read_sigma(model,config)
 
-    !WHL - Moved isostasy configuration to glide_setup
-!    call isos_readconfig(model%isos,config)
-!    call isos_printconfig(model%isos)
-
     ! read the map projection, if any; dew and dns are used only for the deprecated [GLINT projection] section
     call glimmap_readconfig(model%projection,   config,   &
                             model%numerics%dew, model%numerics%dns)
@@ -139,8 +131,7 @@ contains
 
     type(glide_global_type), intent(inout) :: model     ! model instance
 
-!TODO - Is glimmer_version_char still used?
-!       Old Glide does not include this variable.
+!TODO - Is glimmer_version_char still used? Old Glide does not include this variable.
     character(len=100), external :: glimmer_version_char
     character(len=100) :: message
     real(dp) :: smb_maxval
@@ -261,7 +252,6 @@ contains
 
     !WHL - Should have been read from glide_io_readall
     ! read lithot if required
-!!    if (model%options%gthf > 0) then
 !    if (model%options%gthf == GTHF_COMPUTE) then
 !       call glide_lithot_io_readall(model,model)
 !    end if
@@ -351,14 +341,6 @@ contains
 !!       call glide_lithot_io_createall(model)  !WHL - Variables should have been created by glide_io_createall
        call init_lithot(model)
     end if
-
-!WHL - This option is disabled for now.
-    ! *mb* added; initialization of basal proc. module
-!!    if (model%options%which_bproc == BAS_PROC_FULLCALC .or. &
-!!        model%options%which_bproc == BAS_PROC_FASTCALC) then
-!!        call Basal_Proc_init (model%general%ewn, model%general%nsn,model%basalproc,     &
-!!                              model%numerics%dttem)
-!!    end if      
 
     call glide_set_mask(model%numerics,                                   &
                         model%geometry%thck,  model%geometry%topg,     &
@@ -524,10 +506,10 @@ contains
 !      a small positive mass balance.
 
        call glide_thck_index(model%geometry% thck,      &
-                          model%climate%  acab,      &
-                          model%geometry% thck_index,  &
-                          model%geometry% totpts,    &
-                          .true.,                    &
+                          model%climate%  acab,         &
+                          model%geometry% thck_index,   &
+                          model%geometry% totpts,       &
+                          .true.,                       &
                           model%geometry% empty)
 
        call glide_prof_stop(model,model%glide_prof%ice_mask1)
@@ -868,9 +850,6 @@ contains
     ! depth, depending on value of whichcalving
     ! ------------------------------------------------------------------------ 
 
-    !TODO - Some arguments for glide_calve_ice may not be needed.
-    !       Old glide includes only arguments through model%climate%calving.
-
     call glide_calve_ice(model%options%whichcalving,     &
                          model%geometry%thck,            &
                          model%isostasy%relx,            &
@@ -920,13 +899,9 @@ contains
     ! basal shear stress calculation
     ! ------------------------------------------------------------------------
 
-! Old glide just passes 'model'
-
     call calc_basal_shear(model%geometry%stagthck,                          &
                           model%geomderv%dusrfdew, model%geomderv%dusrfdns, &
                           model%velocity%tau_x,    model%velocity%tau_y)
-
-! not in old glide, but this is a useful diagnostic
 
     ! velocity norm
     model%velocity%velnorm = sqrt(model%velocity%uvel**2 + model%velocity%vvel**2)
@@ -1003,8 +978,6 @@ contains
 
     !Note: The time step counter used to be updated here; now it is updated at the start
     !of glide_tstep_p1.
-
-    !TODO - Combine these timeders and vert velo calls into a subroutine?
 
     ! For exact restart, compute wgrd here and write it to the restart file.
     ! (This is easier than writing thckwk quantities to the restart file.)

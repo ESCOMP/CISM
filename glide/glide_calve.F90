@@ -85,12 +85,9 @@ contains
 
     case(CALVING_FLOAT_FRACTION) ! remove fraction of ice when floating
 
-       !WHL - Changed definition of calving_fraction; now it is the fraction lost
       do ns = 2,size(thck,2)-1
          do ew = 2,size(thck,1)-1
             if (GLIDE_IS_CALVING(mask(ew,ns))) then
-!!!               calving_thck(ew,ns) = (1.d0-calving_fraction)*thck(ew,ns)
-!!!               thck(ew,ns) =  calving_fraction*thck(ew,ns)
                calving_thck(ew,ns) = calving_fraction * thck(ew,ns)
                thck(ew,ns) =  thck(ew,ns) - calving_thck(ew,ns)
                !mask(ew,ns) = ior(mask(ew,ns), GLIDE_MASK_OCEAN)
@@ -133,12 +130,7 @@ contains
     end select
     
   end subroutine glide_calve_ice
-  
-!-------------------------------------------------------------------------
-!WHL - Removed subroutine calc_gline_flux
-!WHL - Removed functions get_ground_thck, get_ground_line
-!WHL - Removed subroutines update_ground_line, set_ground_line, lin_reg_xg
-!      (Associated with unsupporting calving cases)
+
 !-------------------------------------------------------------------------
 
 end module glide_calve

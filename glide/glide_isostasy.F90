@@ -31,10 +31,9 @@
 module glide_isostasy
 
   !-------------------------------------------------------------------------
-  ! Some notes on the isostasy calculation (WHL, May 2017; updated July 2026):
+  ! Some notes on the isostasy calculation (WHL, May 2017)
   !
   ! The isostasy calculation is similar to the one in the original Glimmer release.
-  ! Glide runs on a single task; Glissade has its own parallel isostasy modules.
   ! The most common configuration is ELRA = elastic lithosphere, relaxing asthenosphere.
   !
   ! The following config settings are relevant to the isostasy.
@@ -66,7 +65,6 @@ module glide_isostasy
   !       given the input load. The relaxed topography is computed at initialization as relx = topg + load.
   !       This setting is appropriate if the topography has had time to adjust fully since the last major change
   !       in load, or if ongoing isostatic adjustment is small compared to the adjustment to be simulated.
-  ! Note: Some of these options may not work correctly with the older Glide dycore.
   !-------------------------------------------------------------------------
 
   !> calculate isostatic adjustment due to changing surface loads
@@ -81,7 +79,7 @@ module glide_isostasy
 
   private :: relaxing_mantle
 
-  logical, parameter :: verbose_isostasy = .true.
+  logical, parameter :: verbose_isostasy = .false.
 
 !-------------------------------------------------------------------------
 

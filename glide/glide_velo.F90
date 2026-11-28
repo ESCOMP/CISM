@@ -49,10 +49,8 @@ module glide_velo
 
 contains
 
-!TODO - Pretty sure that none of the arrays in init_velo are needed for Glissade,
-!        so we may not need to call this subroutine from glissade_initialise.
-!       Move allocation/deallocation to subroutines in glide_types?
-!       Some velowk arrays are used in wvelintg, but could rewrite wvelintg without these arrays.
+  ! TODO: Move allocation/deallocation to subroutines in glide_types?
+  !       Some velowk arrays are used in wvelintg, but could rewrite wvelintg without these arrays.
 
   subroutine init_velo(model)
     !> initialise velocity module
@@ -116,7 +114,6 @@ contains
 
   end subroutine init_velo
 
-  
   !*****************************************************************************
   ! new velo functions come here
   !*****************************************************************************
@@ -769,9 +766,6 @@ contains
       end do
     end do
 
-    !WHL - Removed halo call. wgrd is needed only for the old temperature code, which is not supported in parallel.
-!!    call parallel_halo(wgrd)
-
   end subroutine gridwvel
 
 !------------------------------------------------------------------------------------------
@@ -884,9 +878,6 @@ contains
         end if
       end do
     end do
-
-    !WHL - Removed halo call, since wvel is needed only for the old temperature code, which is not supported in parallel.
-!!    call parallel_halo(wvel)
 
   end subroutine wvelintg
 

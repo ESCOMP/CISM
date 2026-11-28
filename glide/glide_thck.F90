@@ -45,9 +45,6 @@ module glide_thck
   use glimmer_sparse
   use glimmer_sparse_type
 
-  !DEBUG only
-!!  use xls
-
   implicit none
 
   private
@@ -69,14 +66,6 @@ contains
     use glimmer_paramets, only: GLC_DEBUG
     implicit none
     type(glide_global_type) :: model
-
-      ! Removed this messy array
-!!    model%solver_data%fc2 = (/ model%numerics%alpha * model%numerics%dt / (2.0d0 * model%numerics%dew * model%numerics%dew), &
-!!                               model%numerics%dt,                                   &
-!!                               (1.0d0 - model%numerics%alpha) / model%numerics%alpha, &
-!!                               1.0d0 / model%numerics%alpha,                        &
-!!                               model%numerics%alpha * model%numerics%dt / (2.0d0 * model%numerics%dns * model%numerics%dns), &
-!!                               0.0d0 /) 
 
     ! WJS: The following code has syntax errors; simply commenting it out for now
     ! if (GLC_DEBUG) then

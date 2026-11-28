@@ -47,7 +47,7 @@ module glide_isostasy_elastic
 
   private :: init_rbel, rbel_ow, rbel_iw
 
-  logical, parameter :: verbose_elastic = .true.
+  logical, parameter :: verbose_elastic = .false.
 
 !-------------------------------------------------------------------------
 

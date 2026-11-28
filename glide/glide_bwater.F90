@@ -57,9 +57,9 @@ contains
           model%tempwk%c = (/ model%tempwk%dt_wat, 1.0d0 - 0.5d0 * model%tempwk%dt_wat * model%paramets%hydtim, &
                1.0d0 + 0.5d0 * model%tempwk%dt_wat * model%paramets%hydtim, 0.0d0, 0.0d0, 0.0d0, 0.0d0, 0.0d0 /) 
 
-       !TODO - Test option BWATER_FLUX.  Note: It has not been parallelized.
-
        case(BWATER_FLUX)    ! steady-state routing using flux calculation
+
+          !TODO - Test option BWATER_FLUX
 
           allocate(model%tempwk%wphi(model%general%ewn,model%general%nsn))
 
@@ -80,7 +80,6 @@ contains
 
   subroutine calcbwat(model, which, bmlt, bwat, bwatflx, thck, topg, btem, floater, wphi)
     ! Driver for updating basal hydrology
-    !TODO - Upgrade calcbwat for Glissade?  Currently this subroutine is a mix of old Glide and newer Glissade code.
 
     use glide_grid_operators, only: stagvarb
 
@@ -108,12 +107,6 @@ contains
     c_flux_to_depth = 1./(1.8d-3*12.0d0)  ! 
     p_flux_to_depth = 2.0d0            ! exponent on the depth
     q_flux_to_depth = 1.0d0            ! exponent on the potential gradient
-
-    ! Note: Commented out these halo updates to avoid passing 'parallel' to this subroutine,
-    !       which was written for one processor only.
-
-!!    call parallel_halo(thck)
-!!    call parallel_halo(topg)
 
     select case (which)
 

@@ -232,9 +232,8 @@ contains
 !----------------------------------------------------------------------------
 
 !> NOTE: The rest of this module contains various functions for computing derivatives.
-!> These functions previously were used by the Glam dycore.
-!> They are not used by Glissade, but are retained in case they are useful.
-!> Also, subroutine df_field_2d is called from Glide's basal water routing scheme.
+!> These functions previously were used by the Glam dycore; most are no longer called.
+!> However, subroutine df_field_2d is called from Glide's basal water routing scheme.
 
     !------------------------------------------------------------------
     !First Derivative Estimates, Second Order, 2D

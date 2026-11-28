@@ -120,6 +120,7 @@ contains
     ! indices are the same as the global indices.
     ! Note: The global indices are checked in glide_setup (print_parameters).
     !-----------------------------------------------------------------
+    !TODO - Just print out idiag and jdiag
 
     model%numerics%idiag_local = model%numerics%idiag
     model%numerics%jdiag_local = model%numerics%jdiag
@@ -195,6 +196,7 @@ contains
          bheatflx_diag,                 &
          level
 
+    !TODO - Remove floating_mask and grounded_mask
     integer, dimension(model%general%ewn,model%general%nsn) ::  &
          ice_mask,                 & ! = 1 where ice is present with thck > minthck, else = 0
          floating_mask,            & ! = 1 where ice is present and floating, else = 0
