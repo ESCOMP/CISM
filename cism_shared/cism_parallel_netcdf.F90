@@ -410,7 +410,8 @@ contains
        endif
     endif
     call broadcast(parallel_get_var_integer_2d)
-!!    call broadcast(values)  ! no broadcast subroutine for 2D arrays
+    ! Note: values is not broadcast. The only caller, glimmer_nc_get_var (reading ice_domain_mask),
+    !       allocates the global array on the main task only, with size (1,1) on other tasks.
 
   end function parallel_get_var_integer_2d
 
@@ -431,7 +432,7 @@ contains
        endif
     endif
     call broadcast(parallel_get_var_real8_2d)
-!!    call broadcast(values)  ! no broadcast subroutine for 2D arrays
+    ! Note: values is not broadcast, as in parallel_get_var_integer_2d.
 
   end function parallel_get_var_real8_2d
 
