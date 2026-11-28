@@ -687,8 +687,6 @@ module glide_types
     ! Vertical coordinate ---------------------------------------------------
                                                                
     real(dp),dimension(:),pointer :: sigma => null()         !> Sigma values for vertical spacing of model levels
-    real(dp),dimension(:),pointer :: stagsigma => null()     !> Staggered values of sigma (layer midpts)
-    real(dp),dimension(:),pointer :: stagwbndsigma => null() !> Staggered values of sigma (layer midpts) with boundaries
     real(dp), dimension(:,:), pointer :: dups => null()      !> vertical grid quantities related to sigma and stagsigma
 
     integer :: profile_period = 100            ! profile frequency
@@ -895,8 +893,6 @@ contains
        allocate(model%numerics%sigma(upn))
     endif
 
-    allocate(model%numerics%stagsigma(upn-1))
-    allocate(model%numerics%stagwbndsigma(0:upn))  !MJH added (0:upn) as separate variable
     allocate(model%numerics%dups(upn+1,2))    !TODO - upn-1 instead?
 
     ! latitude and longitude
@@ -1046,10 +1042,6 @@ contains
 
     if (associated(model%numerics%sigma)) &
         deallocate(model%numerics%sigma)
-    if (associated(model%numerics%stagsigma)) &
-        deallocate(model%numerics%stagsigma)
-    if (associated(model%numerics%stagwbndsigma)) &
-        deallocate(model%numerics%stagwbndsigma)
     if (associated(model%numerics%dups)) &
         deallocate(model%numerics%dups)
 

@@ -288,17 +288,6 @@ contains
 
     end select
 
-    ! Compute stagsigma (= sigma values at layers midpoints)
-
-    model%numerics%stagsigma(1:upn-1) =   &
-            (model%numerics%sigma(1:upn-1) + model%numerics%sigma(2:upn)) / 2.0_dp
-
-    ! Compute stagwbndsigma, adding the boundaries to stagsigma
-
-    model%numerics%stagwbndsigma(1:upn-1) = model%numerics%stagsigma(1:upn-1)
-    model%numerics%stagwbndsigma(0) = 0.d0
-    model%numerics%stagwbndsigma(upn) = 1.d0        
-
     call print_sigma(model)
 
     return
@@ -1168,7 +1157,6 @@ contains
     ! topg - needed to reconstruct all other geometry fields
     ! thk - prognostic variable
     ! temp - prognostic variable
-    ! Note: the conversion from temp/flwa to tempstag/flwastag (if necessary) happens in glide_io.F90
     ! bheatflx, artm, acab - boundary conditions.  Of course if these fields are 0 they don't need 
     !        to be in the restart file, but without adding a check for that we cannot assume any of them are.
     !        There are some options where artm would not be needed.  Logic could be added to make that distinction.
