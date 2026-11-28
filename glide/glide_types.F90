@@ -491,7 +491,8 @@ module glide_types
 
   type glide_calving
      !> holds fields and parameters related to calving
-     real(dp),dimension(:,:),  pointer :: calving_thck => null()   !> thickness loss in grid cell due to calving during one time step (m)
+     real(dp),dimension(:,:),  pointer :: calving_thck => null()   !> thickness loss in grid cell due to calving during one time
+                                                                   !> step (m)
   
      real(dp) :: marine_limit =  -200.d0         !> value of topg/relx at which floating ice calves (m)
                                                  !> (whichcalving = CALVING_RELX_THRESHOLD, CALVING_TOPG_THRESHOLD)
@@ -805,7 +806,8 @@ module glide_types
   !++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
        
   type glide_global_type    ! type containing all of the above for an ice sheet model instance
-    integer              :: model_id = 0 !> identifier of this model instance (1..N, where N is the number of ice sheets in this run)
+    integer              :: model_id = 0 !> identifier of this model instance (1..N, where N is the number of ice sheets in this
+                                         !> run)
     type(glide_general)  :: general
     type(glide_options)  :: options
     type(glide_geometry) :: geometry

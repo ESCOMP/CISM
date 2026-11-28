@@ -1135,7 +1135,8 @@ contains
     !------------------------------------------------------------------------------------
     type(glide_global_type), intent (in) :: model  !> Derived type holding all model info
 
-    integer, intent(in) :: model_id  !> identifier of this ice sheet instance (1 - N, where N is the total number of ice sheet models in this run)
+    integer, intent(in) :: model_id  !> identifier of this ice sheet instance (1 - N, where N is the total number of ice sheet
+                                     !> models in this run)
 
     !------------------------------------------------------------------------------------
     ! Internal variables
@@ -1151,7 +1152,8 @@ contains
     !------------------------------------------------------------------------------------
 
     !This was the restart list as of 1/11/13 using the old hot=1 system in glide_vars.def:
-    !restart_variable_list=' lat  relx  tauf  thk  thkmask  topg  bheatflx  bmlt_ground  bwat  uvel  vvel  wgrd  flwa  temp  litho_temp  age '
+    !restart_variable_list=' lat  relx  tauf  thk  thkmask  topg  bheatflx  bmlt_ground  bwat  uvel  vvel  wgrd  flwa  temp &
+    !                        litho_temp  age '
 
     ! Start with a few variables that we always want - prognostic variables and b.c.
     ! topg - needed to reconstruct all other geometry fields

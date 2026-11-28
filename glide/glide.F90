@@ -308,7 +308,7 @@ contains
 
     endif
  
-    ! Make sure the basal heat flux follows the positive-down sign convention                                                                                
+    ! Make sure the basal heat flux follows the positive-down sign convention
     if (maxval(model%temper%bheatflx) > 0.0d0) then
        write(message,*) 'Error, Input basal heat flux has positive values: '
        call write_log(trim(message))
