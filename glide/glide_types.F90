@@ -449,7 +449,6 @@ module glide_types
     real(dp),dimension(:,:)  ,pointer :: diffu => null()        !> 
     real(dp),dimension(:,:)  ,pointer :: total_diffu => null()  !> total diffusivity
     real(dp),dimension(:,:)  ,pointer :: btrc  => null()        !> basal traction (scalar field)
-    real(dp),dimension(:,:)  ,pointer :: beta  => null()        !> basal shear coefficient on velo grid (Pa yr/m)
     real(dp),dimension(:,:)  ,pointer :: tau_x => null()        !> SIA basal shear stress, x-dir
     real(dp),dimension(:,:)  ,pointer :: tau_y => null()        !> SIA basal shear stress, y-dir
 
@@ -483,7 +482,6 @@ module glide_types
      real(dp),dimension(:,:),pointer :: acab_tavg       => null() !> Surface mass balance (time average)
      real(dp),dimension(:,:),pointer :: smb             => null() !> Surface mass balance (mm/yr water equivalent)
      real(dp),dimension(:,:),pointer :: artm            => null() !> Annual mean air temperature (degC)
-     real(dp),dimension(:,:),pointer :: precip          => null() !> precipitation rate (mm/yr w.e.)
 
      real(dp) :: eus = 0.d0                                       !> eustatic sea level (m)
 
@@ -681,7 +679,6 @@ module glide_types
     ! Vertical coordinate ---------------------------------------------------
                                                                
     real(dp),dimension(:),pointer :: sigma => null()         !> Sigma values for vertical spacing of model levels
-    real(dp), dimension(:,:), pointer :: dups => null()      !> vertical grid quantities related to sigma and stagsigma
 
     integer :: profile_period = 100            ! profile frequency
 
@@ -887,7 +884,6 @@ contains
        allocate(model%numerics%sigma(upn))
     endif
 
-    allocate(model%numerics%dups(upn+1,2))    !TODO - upn-1 instead?
 
     ! latitude and longitude
     call coordsystem_allocate(model%general%ice_grid, model%general%lat)
@@ -971,7 +967,6 @@ contains
     call coordsystem_allocate(model%general%ice_grid, model%climate%acab_tavg)
     call coordsystem_allocate(model%general%ice_grid, model%climate%smb)
     call coordsystem_allocate(model%general%ice_grid, model%climate%artm)
-    call coordsystem_allocate(model%general%ice_grid, model%climate%precip)
 
     ! calving arrays
     call coordsystem_allocate(model%general%ice_grid, model%calving%calving_thck)
@@ -1034,8 +1029,6 @@ contains
 
     if (associated(model%numerics%sigma)) &
         deallocate(model%numerics%sigma)
-    if (associated(model%numerics%dups)) &
-        deallocate(model%numerics%dups)
 
     ! temperature arrays
 
@@ -1088,8 +1081,6 @@ contains
         deallocate(model%velocity%tau_x)
     if (associated(model%velocity%tau_y)) &
         deallocate(model%velocity%tau_y)
-    if (associated(model%velocity%beta)) &
-        deallocate(model%velocity%beta)
 
     ! basal hydrology arrays
     if (associated(model%basal_hydro%bwat)) &
@@ -1155,8 +1146,6 @@ contains
         deallocate(model%climate%smb)
     if (associated(model%climate%artm)) &
         deallocate(model%climate%artm)
-    if (associated(model%climate%precip)) &
-        deallocate(model%climate%precip)
 
     ! calving arrays
     if (associated(model%calving%calving_thck)) &
