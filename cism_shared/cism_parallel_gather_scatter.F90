@@ -26,10 +26,10 @@
 
 module cism_parallel_gather_scatter
 
-  ! Part of the cism_parallel module:
-  !  gathers to and scatters from the main task, distributed reads and writes
-  !  of netCDF variables, and printing of distributed arrays
-  ! Other modules use these through cism_parallel.
+  ! Gathers to and scatters from the main task, distributed reads and writes
+  !  of netCDF variables, and printing of distributed arrays.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use netcdf
   use glimmer_global, only : dp, sp

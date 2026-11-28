@@ -26,10 +26,10 @@
 
 module cism_parallel_decomp
 
-  ! Part of the cism_parallel module:
-  !  the domain decomposition (dividing the global grid among tasks) and the
-  !  row and column communicators
-  ! Other modules use these through cism_parallel.
+  ! The domain decomposition (dividing the global grid among tasks) and the
+  !  row and column communicators.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use glimmer_global, only : dp
   use glimmer_paramets, only: iulog

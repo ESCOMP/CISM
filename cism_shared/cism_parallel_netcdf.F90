@@ -26,9 +26,9 @@
 
 module cism_parallel_netcdf
 
-  ! Part of the cism_parallel module:
-  !  netCDF wrappers: the main task does the I/O and broadcasts the result
-  ! Other modules use these through cism_parallel.
+  ! NetCDF wrappers: the main task does the I/O and broadcasts the result.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use netcdf
   use glimmer_global, only : dp, sp

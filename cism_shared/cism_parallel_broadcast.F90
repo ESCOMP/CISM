@@ -26,9 +26,9 @@
 
 module cism_parallel_broadcast
 
-  ! Part of the cism_parallel module:
-  !  broadcasts from the main task to all tasks (interface broadcast)
-  ! Other modules use these through cism_parallel.
+  ! Broadcasts from the main task to all tasks (interface broadcast).
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use glimmer_global, only : dp, sp
   use cism_parallel_core

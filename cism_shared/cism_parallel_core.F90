@@ -26,10 +26,10 @@
 
 module cism_parallel_core
 
-  ! Part of the cism_parallel module:
-  !  the parallel_type and the shared variables (communicator, ranks, halo widths);
-  !  MPI setup and shutdown; global and local index utilities
-  ! Other modules use these through cism_parallel.
+  ! The parallel_type and the shared variables (communicator, ranks, halo widths);
+  !  MPI setup and shutdown; global and local index utilities.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use glimmer_global, only : dp, sp
   use glimmer_paramets, only: iulog

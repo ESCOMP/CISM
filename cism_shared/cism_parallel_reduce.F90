@@ -26,9 +26,9 @@
 
 module cism_parallel_reduce
 
-  ! Part of the cism_parallel module:
-  !  global sums, reductions (sum, max, min, maxloc, minloc) and tests for zero
-  ! Other modules use these through cism_parallel.
+  ! Global sums, reductions (sum, max, min, maxloc, minloc) and tests for zero.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use glimmer_global, only : dp, sp, i8
   use glimmer_paramets, only: iulog

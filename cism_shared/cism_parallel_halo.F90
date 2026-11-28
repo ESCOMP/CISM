@@ -26,9 +26,9 @@
 
 module cism_parallel_halo
 
-  ! Part of the cism_parallel module:
-  !  halo updates on the scalar and staggered grids, and utilities that use them
-  ! Other modules use these through cism_parallel.
+  ! Halo updates on the scalar and staggered grids, and utilities that use them.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use glimmer_global, only : dp, sp, i8
   use glimmer_paramets, only: iulog
