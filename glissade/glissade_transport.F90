@@ -762,10 +762,14 @@
       real(dp) :: flux_downslope  ! The component of the flux in the downslope direction
       integer :: ierr ! flag for CFL violation
       integer :: procnum  ! processor on which minimum allowable time step occurs
-      integer, dimension(3) :: indices_adv  ! z,x,y indices (stag. grid) of where the min. allow. time step occurs for the advective CFL
-      integer, dimension(2) :: indices_diff  ! x and y indices (stag. grid) of where the min. allow. time step occurs for  the  diffusive CFL
-      integer, dimension(3) :: indices_adv_global  ! z,x,y indices (stag. grid) corresponding to indices_adv, but in global rather than local index space
-      integer, dimension(2) :: indices_diff_global ! x,y indices (stag. grid) corresponding to indices_diff, but in global rather than local index space
+      integer, dimension(3) :: indices_adv  ! z,x,y indices (stag. grid) of where the min. allow. time step occurs for the advective
+                                            ! CFL
+      integer, dimension(2) :: indices_diff  ! x and y indices (stag. grid) of where the min. allow. time step occurs for  the
+                                             ! diffusive CFL
+      integer, dimension(3) :: indices_adv_global  ! z,x,y indices (stag. grid) corresponding to indices_adv, but in global rather
+                                                   ! than local index space
+      integer, dimension(2) :: indices_diff_global ! x,y indices (stag. grid) corresponding to indices_diff, but in global rather
+                                                   ! than local index space
       character(len=12)  :: dt_string, xpos_string, ypos_string
       character(len=300) :: message
       ierr = 0
@@ -835,13 +839,16 @@
                 slopedirx = dusrfdew(i,j) / slopemag
                 slopediry = dusrfdns(i,j) / slopemag
                 ! Estimate flux in the downslope direction (Flux /dot -slopedir)
-                flux_downslope = flux_ew(i,j) * (-1.0d0) * slopedirx + flux_ns(i,j) * (-1.0d0) * slopediry  ! TODO check signs here - they seem ok
+                flux_downslope = flux_ew(i,j) * (-1.0d0) * slopedirx + flux_ns(i,j) * (-1.0d0) * slopediry  ! TODO check signs here
+                                                                                                            ! - they seem ok
                 !!! Estimate diffusivity in the downslope direction only
                 !!diffu = flux_downslope / slopemag
                 !!my_allowable_dt_diff = 0.5d0 * dew**2 / (diffu + 1.0e-20)  ! Note: assuming diffu is isotropic here.
                 ! DCFL: dt = 0.5 * dx**2 / D = 0.5 * dx**2 * slopemag / flux_downslope
-                allowable_dt_diff_here = 0.5d0 * dew**2 * slopemag / (flux_downslope + 1.0e-20)  ! Note: assuming diffu is isotropic here.  assuming dx=dy
-                if (allowable_dt_diff_here < 0.0d0) allowable_dt_diff_here = 1.0d20 ! ignore negative dt's (upgradient flow due to membrane stresses)
+                allowable_dt_diff_here = 0.5d0 * dew**2 * slopemag / (flux_downslope + 1.0e-20)  ! Note: assuming diffu is isotropic
+                                                                                                 ! here.  assuming dx=dy
+                if (allowable_dt_diff_here < 0.0d0) allowable_dt_diff_here = 1.0d20 ! ignore negative dt's (upgradient flow due to
+                                                                                    ! membrane stresses)
                 if (allowable_dt_diff_here < my_allowable_dt_diff) then
                    my_allowable_dt_diff = allowable_dt_diff_here
                    indices_diff(1) = i

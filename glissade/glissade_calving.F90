@@ -84,8 +84,10 @@ contains
     real(dp), intent(in) :: thcklim                 !> minimum thickness for dynamically active grounded ice (m)
     real(dp), dimension(:,:), intent(in) :: &
          usfc_obs, vsfc_obs                        !> observed surface velocity components (m/yr)
-    real(dp), intent(in) :: calving_front_x        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(x) > calving_front_x (m)
-    real(dp), intent(in) :: calving_front_y        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(y) > calving_front_y (m)
+    real(dp), intent(in) :: calving_front_x        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(x) > calving_front_x
+                                                   !> (m)
+    real(dp), intent(in) :: calving_front_y        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(y) > calving_front_y
+                                                   !> (m)
 
     integer, dimension(:,:), intent(inout) :: calving_mask   !> output mask: calve floating ice wherever the mask = 1
 
@@ -1007,8 +1009,10 @@ contains
     type(glissade_calving_type), intent(inout) :: calving  !> calving object
 
 !    Note: The calving object includes the following fields and parameters used in this subroutine:
-!    real(dp), intent(in)                     :: marine_limit        !> lower limit on topography elevation at marine edge before ice calves
-!    real(dp), intent(in)                     :: timescale           !> timescale (s) for calving; calving_thck = thck * max(dt/timescale, 1)
+!    real(dp), intent(in)                     :: marine_limit        !> lower limit on topography elevation at marine edge before
+! ice calves
+!    real(dp), intent(in)                     :: timescale           !> timescale (s) for calving; calving_thck = thck *
+! max(dt/timescale, 1)
                                                                      !> if timescale = 0, then calving_thck = thck
 !    real(dp), dimension(:,:), intent(out)    :: calving_thck        !> thickness lost due to calving in each grid cell (m)
 
@@ -1017,7 +1021,8 @@ contains
     real(dp), dimension(nx,ny), intent(inout) :: thck              !> ice thickness (m)
     real(dp), dimension(nx,ny), intent(in)    :: relx              !> relaxed bedrock topography (m)
     real(dp), dimension(nx,ny), intent(in)    :: topg              !> present bedrock topography (m)
-    real(dp), intent(in)                      :: thck_threshold            !> minimum thickness for dynamically active grounded ice (m)
+    real(dp), intent(in)                      :: thck_threshold            !> minimum thickness for dynamically active grounded ice
+                                                                           !> (m)
     real(dp), intent(in)                      :: eus               !> eustatic sea level (m)
 
     ! local variables

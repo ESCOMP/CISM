@@ -122,7 +122,8 @@ contains
   real(dp), intent(inout), dimension(:,:) :: beta               ! basal traction coefficient (Pa yr/m)
 
   integer, intent(in) :: beta_limit_method                    ! option to limit beta for grounded ice
-                                                                ! absolute (based on beta_grounded_min) or fground_scaled (weighted by f_ground)
+                                                                ! absolute (based on beta_grounded_min) or fground_scaled (weighted
+                                                                ! by f_ground)
   integer, intent(in), optional :: itest, jtest, rtest          ! coordinates of diagnostic point
 
   ! Local variables

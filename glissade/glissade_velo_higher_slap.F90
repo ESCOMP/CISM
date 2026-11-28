@@ -90,7 +90,8 @@
        iNodeIndex, jNodeIndex, kNodeIndex   ! i, j and k indices of active nodes
 
     integer, dimension(-1:1,-1:1,-1:1), intent(in) :: &
-       indxA                 ! maps relative (x,y,z) coordinates to an index between 1 and 27                                                 
+       indxA                 ! maps relative (x,y,z) coordinates to an index between 1 and 27
+                             !
                              ! index order is (i,j,k)
 
     real(dp), dimension(27,nz,nx-1,ny-1), intent(in) ::  &

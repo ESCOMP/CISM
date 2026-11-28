@@ -123,7 +123,8 @@ module glissade_types
   ! [numerics] compute_blocks
   integer, parameter :: COMPUTE_BLOCKS_ALL = 0          ! compute on all blocks in the global domain
   integer, parameter :: COMPUTE_BLOCKS_ACTIVE_ONLY = 1  ! compute on active blocks only (where ice is potentially present)
-  integer, parameter :: COMPUTE_BLOCKS_INQUIRE = 2      ! inquire how many active blocks there are for a given ice domain mask and block size
+  integer, parameter :: COMPUTE_BLOCKS_INQUIRE = 2      ! inquire how many active blocks there are for a given ice domain mask and
+                                                        ! block size
   type(option_choice), dimension(3), parameter :: compute_blocks_choices = [ &
        option_choice(COMPUTE_BLOCKS_ALL,         'all',         'compute on all blocks'), &
        option_choice(COMPUTE_BLOCKS_ACTIVE_ONLY, 'active_only', 'compute on active blocks only'), &
@@ -800,7 +801,8 @@ module glissade_types
      integer, dimension(:,:),pointer :: grounded_mask => null()   !> = 1 where ice is present and grounded, else = 0
 
      ! marine connection mask
-     integer, dimension(:,:),pointer :: marine_connection_mask => null()   !> = 1 for cells with a marine connection to the ocean, else = 0
+     integer, dimension(:,:),pointer :: marine_connection_mask => null()   !> = 1 for cells with a marine connection to the ocean,
+                                                                           !> else = 0
 
      ! masks for ice cap removal
      integer, dimension(:,:),pointer :: ice_sheet_mask => null()  !> = 1 for ice sheet cells, = 0 for ice cap cells
@@ -916,20 +918,28 @@ module glissade_types
      ! Icebergs and isthmuses are included in the calving flux.
      ! The removal flux accounts for cells removed as ice caps without explicitly calving.
 
-     real(dp),dimension(:,:),  pointer :: sfc_mbal_flux =>null()        !> surface mass balance (kg m^-2 s^-1), diagnosed from climate%acab_applied
+     real(dp),dimension(:,:),  pointer :: sfc_mbal_flux =>null()        !> surface mass balance (kg m^-2 s^-1), diagnosed from
+                                                                        !> climate%acab_applied
      real(dp),dimension(:,:),  pointer :: sfc_mbal_flux_tavg =>null()   !> surface mass balance (kg m^-2 s^-1, time average)
-     real(dp),dimension(:,:),  pointer :: basal_mbal_flux =>null()      !> basal mass balance (kg m^-2 s^-1), diagnosed from climate%bmlt_applied
+     real(dp),dimension(:,:),  pointer :: basal_mbal_flux =>null()      !> basal mass balance (kg m^-2 s^-1), diagnosed from
+                                                                        !> climate%bmlt_applied
      real(dp),dimension(:,:),  pointer :: basal_mbal_flux_tavg =>null() !> basal mass balance (kg m^-2 s^-1, time average)
-     real(dp),dimension(:,:),  pointer :: calving_flux =>null()         !> calving flux (kg m^-2 s^-1), diagnosed from calving%calving_thck
+     real(dp),dimension(:,:),  pointer :: calving_flux =>null()         !> calving flux (kg m^-2 s^-1), diagnosed from
+                                                                        !> calving%calving_thck
      real(dp),dimension(:,:),  pointer :: calving_flux_tavg =>null()    !> calving flux (kg m^-2 s^-1, time average)
-     real(dp),dimension(:,:),  pointer :: latmelt_flux =>null()         !> lateral melt flux (kg m^-2 s^-1), diagnosed from lateral_melt%melt_thck
+     real(dp),dimension(:,:),  pointer :: latmelt_flux =>null()         !> lateral melt flux (kg m^-2 s^-1), diagnosed from
+                                                                        !> lateral_melt%melt_thck
      real(dp),dimension(:,:),  pointer :: latmelt_flux_tavg =>null()    !> lateral melt flux (kg m^-2 s^-1, time average)
-     real(dp),dimension(:,:),  pointer :: removal_flux =>null()         !> removal flux (kg m^-2 s^-1), diagnosed from calving%%removal_thck
+     real(dp),dimension(:,:),  pointer :: removal_flux =>null()         !> removal flux (kg m^-2 s^-1), diagnosed from
+                                                                        !> calving%%removal_thck
      real(dp),dimension(:,:),  pointer :: removal_flux_tavg =>null()    !> removal flux (kg m^-2 s^-1, time average)
-     real(dp),dimension(:,:),  pointer :: gl_flux_east =>null()         !> mass flux eastward at grounding line, edge-based (kg m^-1 s^-1)
-     real(dp),dimension(:,:),  pointer :: gl_flux_north =>null()        !> mass flux northward at grounding line, edge_based (kg m^-1 s^-1)
+     real(dp),dimension(:,:),  pointer :: gl_flux_east =>null()         !> mass flux eastward at grounding line, edge-based (kg m^-1
+                                                                        !> s^-1)
+     real(dp),dimension(:,:),  pointer :: gl_flux_north =>null()        !> mass flux northward at grounding line, edge_based (kg
+                                                                        !> m^-1 s^-1)
      real(dp),dimension(:,:),  pointer :: gl_flux =>null()              !> mass flux at grounding line, cell-based (kg m^-1 s^-1)
-     real(dp),dimension(:,:),  pointer :: gl_flux_tavg =>null()         !> mass flux at grounding line, cell-based (kg m^-1 s^-1, time average)
+     real(dp),dimension(:,:),  pointer :: gl_flux_tavg =>null()         !> mass flux at grounding line, cell-based (kg m^-1 s^-1,
+                                                                        !> time average)
 
      ! global scalars
      real(dp) :: total_smb_flux         ! total surface mass balance flux (kg/s)
@@ -1122,10 +1132,12 @@ module glissade_types
      real(dp),dimension(:,:,:),pointer :: rhs_v => null()       ! v component of b in Ax = b
 
      ! strain rate tensor (HO only) 
-     type(glissade_tensor_type) :: strain_rate                          ! strain rate tensor, diagnosed from stress tensor and efvs (s^-1)
+     type(glissade_tensor_type) :: strain_rate                          ! strain rate tensor, diagnosed from stress tensor and efvs
+                                                                        ! (s^-1)
 
      real(dp), dimension(:,:), pointer :: divu => null()        ! horizontal divergence rate, eps_xx + eps_yy (s^-1)
-     real(dp), dimension(:,:), pointer :: shear => null()       ! invariant related to shear (s^-1): sqrt{[(eps_xx - eps_yy)/2]^2 + eps_xy^2}
+     real(dp), dimension(:,:), pointer :: shear => null()       ! invariant related to shear (s^-1): sqrt{[(eps_xx - eps_yy)/2]^2 +
+                                                                ! eps_xy^2}
 
      !> [velocity] keys
 
@@ -1140,8 +1152,10 @@ module glissade_types
      !> \item[local_sia] Shallow-ice approximation, Glide-type calculation; uses glissade_velo_sia
      !> \item[sia]  Shallow-ice approximation, vertical-shear stresses only; uses glissade_velo_higher
      !> \item[ssa]  Shallow-shelf approximation, horizontal-plane stresses only; uses glissade_velo_higher
-     !> \item[blatter_pattyn]  Blatter-Pattyn approximation with both vertical-shear and horizontal-plane stresses; uses glissade_velo_higher
-     !> \item[l1l2]  Vertically integrated 'L1L2' approximation with vertical-shear and horizontal-plane stresses; uses glissade_velo_higher
+     !> \item[blatter_pattyn]  Blatter-Pattyn approximation with both vertical-shear and horizontal-plane stresses; uses
+     !> glissade_velo_higher
+     !> \item[l1l2]  Vertically integrated 'L1L2' approximation with vertical-shear and horizontal-plane stresses; uses
+     !> glissade_velo_higher
      !> \item[diva]  Depth-integrated viscosity approximation (DIVA) based on Goldberg (2011); uses glissade_velo_higher
      !> \item[hybrid]  Hybrid solver combining an SSA basal solve with a local vertical SIA solve
      !> \end{description}
@@ -1184,7 +1198,8 @@ module glissade_types
      real(dp) :: efvs_const = 2336041.d0    ! value of efvs to use in constant efvs case, in units Pa yr
                                         ! = 0.5*A^(-1), where A = 2.140373 Pa^(-1) yr^(1) is the value used in ISMIP-HOM Test F
      real(dp) :: effstrain_min = 1.0d-8 ! min value of effective strain (yr^-1) for computation of effective viscosity
-                                        ! 1.d-8 generally works well for SSA and DIVA, but a larger value (~1.e-6) may be needed for BP
+                                        ! 1.d-8 generally works well for SSA and DIVA, but a larger value (~1.e-6) may be needed for
+                                        ! BP
      real(dp) :: max_slope = 1.0d0      ! maximum surface slope allowed in Glissade dycore (unitless)
                                         ! Note: It may be necessary to reduce max_slope to ~0.1 to prevent huge velocities
                                         !       in regions of rough coastal topography
@@ -1289,7 +1304,8 @@ module glissade_types
      real(dp),dimension(:,:),  pointer :: btractx => null() !> basal traction (Pa), x comp
      real(dp),dimension(:,:),  pointer :: btracty => null() !> basal traction (Pa), y comp
      real(dp),dimension(:,:),  pointer :: btract => null()  !> basal traction (Pa), magnitude = sqrt(btractx^2 + btracty^2)
-     !WHL - The extended versions are needed for exact restart if using DIVA solver for a problem with nonzero traction at global boundaries
+     !WHL - The extended versions are needed for exact restart if using DIVA solver for a problem with nonzero traction at global
+     ! boundaries
      real(dp),dimension(:,:),  pointer :: btractx_extend => null() !> basal traction (Pa), x comp, on extended staggered grid
      real(dp),dimension(:,:),  pointer :: btracty_extend => null() !> basal traction (Pa), y comp, on extended staggered grid
      real(dp),dimension(:,:),  pointer :: taudx => null()   !> driving stress (Pa), x comp
@@ -1451,8 +1467,10 @@ module glissade_types
      real(dp) :: beta_small = 1000.d0    !> small beta for sliding over a thawed bed, Pa yr/m (scaled during init)
      real(dp) :: beta_large = 1.0d10     !> large beta to enforce (virtually) no slip, Pa yr/m (scaled during init)
 
-     integer,  dimension(:,:), pointer :: bpmp_mask => null()   !> basal pressure melting point mask; = 1 where Tbed = bpmp, elsewhere = 0
-                                                                !> Note: Defined on velocity grid, whereas temp and bpmp are on ice grid
+     integer,  dimension(:,:), pointer :: bpmp_mask => null()   !> basal pressure melting point mask; = 1 where Tbed = bpmp,
+                                                                !> elsewhere = 0
+                                                                !> Note: Defined on velocity grid, whereas temp and bpmp are on ice
+                                                                !> grid
 
      !WHL TODO - Remove c_space_factor during the config reorg?
      !           Currently used for sliding_law = SLIDING_LAW_COULOMB, *SCHOOF AND *TSAI
@@ -1484,7 +1502,8 @@ module glissade_types
      real(dp) :: pseudo_plastic_bedmax =  700.d0 !> bed elevation (m) above which phi = phimax
 
      ! parameters for friction powerlaw
-     real(dp) :: friction_powerlaw_k = 8.4d-9    !> coefficient (m y^-1 Pa^-2) for the friction power law based on effective pressure
+     real(dp) :: friction_powerlaw_k = 8.4d-9    !> coefficient (m y^-1 Pa^-2) for the friction power law based on effective
+                                                 !> pressure
                                                  !> default value from Bindschadler (1983) based on fits to observations,
                                                  !>  converted to CISM units
 
@@ -1701,8 +1720,10 @@ module glissade_types
      real(dp) :: sliding_speed_fixed = 31.5d0    !> fixed sliding speed (m/yr) for cavity opening by sliding;
                                                  !> de Fleurian et al. (2018): 1.e-6 m/s = 31.5 m/yr (Table 3)
      real(dp) :: flwa_basal = 1.064e-16          !> flow factor A at the bed for cavity closing by creep (Pa^-3 yr-1);
-                                                 !> de Fleurian et al. (2018): 3.375e-24 Pa^-3 s^-1 = 1.064e-16 Pa^-3 yr^-1 (Table 3)
-     real(dp) :: cavity_closing_const = 0.074    !> constant in the closing equation, v_close = cavity_closing_const * A * bwat * N^n
+                                                 !> de Fleurian et al. (2018): 3.375e-24 Pa^-3 s^-1 = 1.064e-16 Pa^-3 yr^-1 (Table
+                                                 !> 3)
+     real(dp) :: cavity_closing_const = 0.074    !> constant in the closing equation, v_close = cavity_closing_const * A * bwat *
+                                                 !> N^n
                                                  !> de Fleurian et al. (2018): 2/(n^n) = 0.074 with n = 3
 
      ! other parameters for effective pressure
@@ -1885,7 +1906,8 @@ module glissade_types
      logical :: basal_mbal_in_continuity = .true.
      !> if true, then the basal mass balance is included in the continuity equation
 
-     real(dp) :: bmlt_float_gamma0 = 0.d0                      !> coefficient relating sub-shelf melt rates to thermal forcing (m/yr)
+     real(dp) :: bmlt_float_gamma0 = 0.d0                      !> coefficient relating sub-shelf melt rates to thermal forcing
+                                                               !> (m/yr)
 
   end type glissade_basal_melt_type
 
@@ -1893,33 +1915,43 @@ module glissade_types
 
   type glissade_calving_type
      !> holds fields and parameters related to calving
-     real(dp),dimension(:,:),  pointer :: calving_thck => null()   !> thickness loss in grid cell due to calving during one time step (m)
+     real(dp),dimension(:,:),  pointer :: calving_thck => null()   !> thickness loss in grid cell due to calving during one time
+                                                                   !> step (m)
      real(dp),dimension(:,:),  pointer :: calving_rate => null()   !> rate of ice loss due to calving (m/yr ice)
      real(dp),dimension(:,:),  pointer :: calving_rate_tavg => null()  !> rate of ice loss due to calving (m/yr ice, time average)
-     integer, dimension(:,:),  pointer :: calving_mask => null()         !> calve floating ice where the mask = 1 (calving_law = CALVING_LAW_GRID_MASK)
-     real(dp),dimension(:,:),  pointer :: subgrid_calving_mask => null() !> calve floating ice where the mask < 1.0 (calving_law = CALVING_LAW_GRID_MASK);
-                                                                         !> real instead of integer for use with subgrid calving parameterization
+     integer, dimension(:,:),  pointer :: calving_mask => null()         !> calve floating ice where the mask = 1 (calving_law =
+                                                                         !> CALVING_LAW_GRID_MASK)
+     real(dp),dimension(:,:),  pointer :: subgrid_calving_mask => null() !> calve floating ice where the mask < 1.0 (calving_law =
+                                                                         !> CALVING_LAW_GRID_MASK);
+                                                                         !> real instead of integer for use with subgrid calving
+                                                                         !> parameterization
      integer, dimension(:,:),  pointer :: calving_front_mask => null()   !> = 1 for cells on the calving front, else = 0
      integer, dimension(:,:),  pointer :: beyond_cf_mask => null() !> = 1 for cells beyond the CF when using the subgrid CF scheme;
-                                                                   !> these cells not allowed to fill until upstream neighbors are full
+                                                                   !> these cells not allowed to fill until upstream neighbors are
+                                                                   !> full
      real(dp),dimension(:,:),  pointer :: thck_effective => null() !> effective thickness for calving (m)
      real(dp),dimension(:,:),  pointer :: effective_areafrac => null() !> effective fractional area, < 1 for partial CF cells (m)
      real(dp),dimension(:,:),  pointer :: tau_eigen1 => null()     !> first eigenvalue of 2D horizontal stress tensor (Pa)
      real(dp),dimension(:,:),  pointer :: tau_eigen2 => null()     !> second eigenvalue of 2D horizontal stress tensor (Pa)
      real(dp),dimension(:,:),  pointer :: eps_eigen1 => null()     !> first eigenvalue of 2D horizontal strain rate tensor (s^-1)
      real(dp),dimension(:,:),  pointer :: eps_eigen2 => null()     !> second eigenvalue of 2D horizontal strain rate tensor (s^-1)
-     real(dp),dimension(:,:,:),pointer :: damage => null()         !> 3D damage tracer, 0 > damage < 1 (calving_law = CALVING_LAW_DAMAGE)
+     real(dp),dimension(:,:,:),pointer :: damage => null()         !> 3D damage tracer, 0 > damage < 1 (calving_law =
+                                                                   !> CALVING_LAW_DAMAGE)
   
      real(dp) :: marine_limit =  -200.d0         !> value of topg/relx at which floating ice calves (m)
                                                  !> (calving_law = CALVING_LAW_RELX_THRESHOLD, CALVING_LAW_TOPG_THRESHOLD)
-     real(dp) :: calving_timescale = 0.0d0               !> timescale (yr) for calving (Glissade only); calving_thck = thck*min(dt/calving_timescale,1)
+     real(dp) :: calving_timescale = 0.0d0               !> timescale (yr) for calving (Glissade only); calving_thck =
+                                                         !> thck*min(dt/calving_timescale,1)
                                                  !> if calving_timescale = 0, then the full column calves at once
-     real(dp) :: calving_thck_threshold = 0.d0                  !> minimum thickness (m) of floating ice at marine edge before it calves;
+     real(dp) :: calving_thck_threshold = 0.d0                  !> minimum thickness (m) of floating ice at marine edge before it
+                                                                !> calves;
                                                  !> if used, must be set to a nonzero value in the config file
                                                  !> (calving_law = CALVING_LAW_THCK_THRESHOLD, EIGENCALVING, CALVING_LAW_DAMAGE)
-     real(dp) :: dthck_dx_cf = 0.0d0             !> assumed max value of |dH/dx| at the calving front for full (not partial) cells (m/m)
+     real(dp) :: dthck_dx_cf = 0.0d0             !> assumed max value of |dH/dx| at the calving front for full (not partial) cells
+                                                 !> (m/m)
      real(dp) :: thck_effective_min = 50.0d0     !> minimum value of thck_effective (m) for calving-front cells
-     real(dp) :: eigencalving_const = 0.0d0           !> constant that multiplies the eigen-based strain rate to determine the calving rate (m)
+     real(dp) :: eigencalving_const = 0.0d0           !> constant that multiplies the eigen-based strain rate to determine the
+                                                      !> calving rate (m)
      real(dp) :: tau_eigenconstant1 = 0.25d0     !> constant that multiplies the tau_eigen1 term in stress-based calving (unitless)
      real(dp) :: tau_eigenconstant2 = 1.0d0      !> constant that multiplies the tau_eigen2 term in stress-based calving (unitless)
      real(dp) :: stress_threshold = 6.0e4        !> stress threshold for CF retreat with stress-based calving (Pa)
@@ -1933,8 +1965,10 @@ module glissade_types
      real(dp) :: cliff_timescale = 10.0d0        !> time scale (yr) for limiting marine cliffs (yr)
      real(dp) :: calving_front_x = 0.0d0         !> for options with a calving mask, calve ice wherever abs(x) > calving_front_x (m)
      real(dp) :: calving_front_y = 0.0d0         !> for options with a calving mask, calve ice wherever abs(y) > calving_front_y (m)
-     real(dp) :: calving_front_radius = 0.0d0    !> for options with a calving mask, calve ice where the distance from the origin > radius
-                                                 !> NOTE: Applied only if calving_front_x, calving_front_y, or calving_front_radius > 0
+     real(dp) :: calving_front_radius = 0.0d0    !> for options with a calving mask, calve ice where the distance from the origin >
+                                                 !> radius
+                                                 !> NOTE: Applied only if calving_front_x, calving_front_y, or calving_front_radius
+                                                 !> > 0
      real(dp) :: f_ground_threshold = 0.10d0     !> Threshold fraction for grounded cells in iceberg removal algorithm
                                                  !> Also used for isthmus removal
 
@@ -2030,7 +2064,8 @@ module glissade_types
 
      real(dp),dimension(:,:),  pointer :: latmelt_thck => null()         !> thickness loss in grid cell due to lateral melt
      real(dp),dimension(:,:),  pointer :: latmelt_rate => null()         !> rate of ice loss due to lateral melt (m/yr ice)
-     real(dp),dimension(:,:),  pointer :: latmelt_rate_tavg => null()    !> rate of ice loss due to lateral melt (m/yr ice, time average)
+     real(dp),dimension(:,:),  pointer :: latmelt_rate_tavg => null()    !> rate of ice loss due to lateral melt (m/yr ice, time
+                                                                         !> average)
 
      integer ,dimension(:,:),  pointer :: melt_front_mask => null()   !> = 1 for cells on the lateral melt front, else = 0
 
@@ -2044,7 +2079,8 @@ module glissade_types
 
      ! Can either read thermal_forcing_applied from an input file or compute it from 3d thermal forcing
      real(dp), dimension(:,:), pointer :: &
-          thermal_forcing_applied => null()             !> thermal forcing applied to lateral melt, averaged over a depth range (deg K)
+          thermal_forcing_applied => null()             !> thermal forcing applied to lateral melt, averaged over a depth range (deg
+                                                        !> K)
      logical :: thermal_forcing_avg_3d_to_2d = .false.  !> if true, then read 3d thermal forcing from file and average to 2d;
                                                         !> if false, then read thermal_forcing_applied from an input file
      real(dp) :: ztop_tfavg = -200.d0                  !> top end of depth range (m) for thermal_forcing_applied
@@ -2128,12 +2164,14 @@ module glissade_types
                                                                            !>    (ice-free cells with acab < 0; ice-free ocean)
      real(dp),dimension(:,:),pointer :: acab_unapplied_glad_tavg => null() !> SMB zeroed by GLAD (time average)
      real(dp),dimension(:,:),pointer :: acab_unapplied      => null() !> SMB passed to the dycore but not applied
-                                                                      !>    (melt exceeding the ice present; ocean cells; partial cells;
+                                                                      !>    (melt exceeding the ice present; ocean cells; partial
+                                                                      !> cells;
                                                                       !>     positive SMB removed by block_inception)
      real(dp),dimension(:,:),pointer :: acab_unapplied_tavg => null() !> SMB passed to the dycore but not applied (time average)
      real(dp),dimension(:,:),pointer :: smb             => null() !> Surface mass balance (mm/yr water equivalent)
      real(dp),dimension(:,:),pointer :: smb_anomaly     => null() !> Surface mass balance anomaly (mm/yr w.e.)
-     real(dp),dimension(:,:),pointer :: smb_corrected  => null()  !> Surface mass balance with flux or anomaly corrections (mm/yr w.e.)
+     real(dp),dimension(:,:),pointer :: smb_corrected  => null()  !> Surface mass balance with flux or anomaly corrections (mm/yr
+                                                                  !> w.e.)
      real(dp),dimension(:,:),pointer :: artm            => null() !> Annual mean air temperature (degC)
      real(dp),dimension(:,:),pointer :: artm_anomaly    => null() !> Annual mean air temperature anomaly (degC)
      real(dp),dimension(:,:),pointer :: artm_corrected  => null() !> Annual mean air temperature with anomaly corrections (degC)
@@ -2156,7 +2194,8 @@ module glissade_types
      real(dp),dimension(:,:),pointer :: smb_gradz  => null()      !> vertical gradient of SMB (mm/yr w.e. per m), positive up
      real(dp),dimension(:,:),pointer :: artm_ref => null()        !> artm at reference elevation (deg C)
      real(dp),dimension(:,:),pointer :: artm_gradz => null()      !> vertical gradient of artm (deg C per m), positive up
-     real(dp),dimension(:,:),pointer :: usrf_ref => null()        !> reference upper surface elevation before lapse rate correction (m)
+     real(dp),dimension(:,:),pointer :: usrf_ref => null()        !> reference upper surface elevation before lapse rate correction
+                                                                  !> (m)
 
      ! Next several fields used for SMB_INPUT_FUNCTION_XYZ, ARTM_INPUT_FUNCTION_XYZ
      ! Note: If both smb and artm are input in this format, they share the array zatm(nzatm).
@@ -2285,8 +2324,10 @@ module glissade_types
      integer, dimension(:), pointer :: &
           basin => null()                           !> basin dimension variable, used for I/O
 
-     real(dp) :: thermal_forcing_basin_min = 0.0d0  !> min value of thermal_forcing_basin (deg K) for nonlocal and nonlocal-slope schemes
-     real(dp) :: thermal_forcing_basin_max = 0.0d0  !> max value of thermal_forcing_basin (deg K) for nonlocal and nonlocal-slope schemes
+     real(dp) :: thermal_forcing_basin_min = 0.0d0  !> min value of thermal_forcing_basin (deg K) for nonlocal and nonlocal-slope
+                                                    !> schemes
+     real(dp) :: thermal_forcing_basin_max = 0.0d0  !> max value of thermal_forcing_basin (deg K) for nonlocal and nonlocal-slope
+                                                    !> schemes
                                                     !> for the default value of 0.0, no upper limit is applied
 
      ! fields read from input or forcing files
@@ -2421,7 +2462,8 @@ module glissade_types
 
      ! parameters for initializing inversion fields
      real(dp) :: &
-          inversion_thck_threshold = 0.0d0,          & !> ice thinner than this threshold (m), or than thcklim if larger, is removed at initialization
+          inversion_thck_threshold = 0.0d0,          & !> ice thinner than this threshold (m), or than thcklim if larger, is removed
+                                                       !> at initialization
           inversion_thck_flotation_buffer = 1.0d0      !> if usrf_obs implies thck near the flotation thickness,
                                              !> set to thck_flotation +/- thck_flotation_buffer (m)
      ! general inversion parameters
@@ -2606,7 +2648,8 @@ module glissade_types
           alpha_snow => null(),             & !> glacier-specific multiplicative snow factor (unitless)
           beta_artm => null(),              & !> bias correction to artm (deg C); beta > 0 => increase artm
           smb => null(),                    & !> modeled glacier-average mass balance (mm/yr w.e.)
-          smb_obs => null()                   !> observed glacier-average mass balance (mm/yr w.e.), e.g. from Hugonnet et al. (2021)
+          smb_obs => null()                   !> observed glacier-average mass balance (mm/yr w.e.), e.g. from Hugonnet et al.
+                                              !> (2021)
 
      ! 2D arrays
 

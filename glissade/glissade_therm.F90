@@ -572,7 +572,8 @@ module glissade_therm
          lsrf,            &! elevation of lower ice surface (m)
          artm              ! surface air temperature (deg C)
 
-    ! Note: For grounding_line_param = deluxe, cells with 0 < f_ground_cell < 1 are deemed to be partly grounded and partly floating.
+    ! Note: For grounding_line_param = deluxe, cells with 0 < f_ground_cell < 1 are deemed to be partly grounded and partly
+    ! floating.
     !       For these cells we compute two different basal temperatures, one with a grounded BC and one with a floating BC.
     !       The resulting temp(upn) is a weighted average of these two values, btemp_ground and btemp_float.
     !       For grounding_line_param = none or vertices, we use floating_mask to determine whether a cell is grounded or floating.
@@ -708,7 +709,8 @@ module glissade_therm
     ! Also compute a mask of cells with grounded ice.
     !  For grounding_line_param = GROUNDING_LINE_PARAM_DELUXE, this includes cells where the ice is partly grounded.
 
-    if (grounding_line_param == GROUNDING_LINE_PARAM_DELUXE) then  ! use f_ground_cell to set grounded_mask, btemp_ground, btemp_float
+    if (grounding_line_param == GROUNDING_LINE_PARAM_DELUXE) then  ! use f_ground_cell to set grounded_mask, btemp_ground,
+                                                                   ! btemp_float
 
        do ns = 1, nsn
           do ew = 1, ewn
@@ -1606,7 +1608,8 @@ module glissade_therm
     ! Note: The basal pmp temperature (bpmp) is an input argument
     call glissade_pressure_melting_point_column(thck, stagsigma(1:upn-1), pmptemp(1:upn-1))
 
-    !WHL - debug                                                                                                                       
+    !WHL - debug
+    !
     if (verbose_column) then
        write(iulog,*) ' '
        write(iulog,*) 'Computing enthalpy matrix elements'
@@ -1862,7 +1865,8 @@ module glissade_therm
     ! Input/output arguments
     !-----------------------------------------------------------------
 
-    integer, intent(in) :: temperature_method                  ! temperature method (TEMPERATURE_METHOD_PROGNOSTIC or TEMPERATURE_METHOD_ENTHALPY)
+    integer, intent(in) :: temperature_method                  ! temperature method (TEMPERATURE_METHOD_PROGNOSTIC or
+                                                               ! TEMPERATURE_METHOD_ENTHALPY)
 
     real(dp), intent(in) :: dt                     ! time step (s)
 
@@ -2045,7 +2049,8 @@ module glissade_therm
     ! Input/output arguments
     !-----------------------------------------------------------------
 
-    integer, intent(in) :: temperature_method                  ! temperature method (TEMPERATURE_METHOD_PROGNOSTIC or TEMPERATURE_METHOD_ENTHALPY)
+    integer, intent(in) :: temperature_method                  ! temperature method (TEMPERATURE_METHOD_PROGNOSTIC or
+                                                               ! TEMPERATURE_METHOD_ENTHALPY)
 
     real(dp), intent(in) :: dt                        ! time step (s)
 

@@ -2412,7 +2412,8 @@ contains
           ! If velocity was input and this is NOT a restart, then use the input field as the first guess at the initial time.
           ! This happens automatically, but let the user know.
           ! Using this value will change the answer only within the tolerance of the nonlinear solve.  
-          ! If a user already has a good guess from a previous run, they may wish to start things off with it to speed the initial solution.
+          ! If a user already has a good guess from a previous run, they may wish to start things off with it to speed the initial
+          ! solution.
           call write_log('Using uvel, vvel from input file as initial guess at initial time.')
           call write_log('If this is not desired, please remove those fields from the input file.')
        endif
@@ -2452,7 +2453,8 @@ contains
                                                  model%geometry%dusrfdns,        & ! m/m
                                                  model%temperature%dissip)
           
-       else    ! first-order dissipation                                                                                                                                                               
+       else    ! first-order dissipation
+               !
           call glissade_interior_dissipation_first_order(ewn,  nsn,    upn,          &
                                                          ice_mask,                   &
                                                          model%stress%tau%scalar,    &  ! Pa 

@@ -210,7 +210,8 @@ contains
     ! In either case, the topg update should be separate from the thickness evolution (because thk1 = f(thk0, vel0=g(topg0,...)).
     ! However, if the isostasy calculation needs topg0, the icewaterload call should be made BEFORE thck is updated.
     ! If the isostasy calculation needs topg1, the icewaterload call should be made AFTER thck is updated.
-    ! Also, we should think about when marinlim, usrf, lsrf, derivatives should be calculated relative to the topg update via isostasy.
+    ! Also, we should think about when marinlim, usrf, lsrf, derivatives should be calculated relative to the topg update via
+    ! isostasy.
     !
     ! WHL writes (May 2017):
     ! When isostasy is turned on, it is usually run with a relaxing mantle.

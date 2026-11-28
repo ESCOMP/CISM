@@ -603,7 +603,8 @@
     !
     !   7    8    9          16   17   18        25   26   27 
     !   4    5    6          13   14   15        22   23   24
-    !   1    2    3          10   11   12        19   20   21                                                                                               
+    !   1    2    3          10   11   12        19   20   21
+    !
 
     m = 0
     do k = -1,1
@@ -770,7 +771,8 @@
        linear_solver,                  &! option for the linear solver (pcg, pcg_chrongear, slap_*)
        nonlinear_method,               &! option for the nonlinear solver (picard or accelerated_picard)
        stokes_approx,                  &! Stokes approximation (local_sia, sia, ssa, blatter_pattyn, l1l2, diva, hybrid)
-       preconditioner,                 &! preconditioner for the structured PCG solver (none, diagonal, sia, tridiag_local, tridiag_global)
+       preconditioner,                 &! preconditioner for the structured PCG solver (none, diagonal, sia, tridiag_local,
+                                        ! tridiag_global)
        surface_gradient_method,        &! gradient operator for grad(s) (centered, upstream1, upstream2)
        surface_gradient_margin_method, &! gradient at the ice margin (land, hybrid, marine)
        assemble_beta,                  &! assembly of the beta terms (standard or local)
