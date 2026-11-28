@@ -24,12 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-! WJS (1-30-12): The following (turning optimization off) is needed as a workaround for an
-! xlf compiler bug, at least in IBM XL Fortran for AIX, V12.1 on bluefire
-#ifdef CPRIBM
-@PROCESS OPT(0)
-#endif
-
 ! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! +                                                           +
 ! +  glissade.f90 - part of the CISM ice model        + 

@@ -1,6 +1,3 @@
-#ifdef CPRIBM
-@PROCESS ALIAS_SIZE(107374182)
-#endif
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   glad_timestep.F90 - part of the Community Ice Sheet Model (CISM)  
