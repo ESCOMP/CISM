@@ -262,12 +262,16 @@ contains
 
     select case(model%isostasy%which_relaxed)
 
-    case(RELAXED_TOPO_INPUT)   ! Supplied input topography is relaxed
+    case(RELAXED_TOPO_SEPARATE_RELX)   ! Both topo and relx in input file
+
+       ! relx was read in; do nothing
+
+    case(RELAXED_TOPO_FROM_TOPG)   ! Supplied input topography is relaxed
 
        model%isostasy%relx = model%geometry%topg
 
-    case(RELAXED_TOPO_COMPUTE) ! Supplied topography is in equilibrium
-                               !TODO - test case RELAXED_TOPO_COMPUTE
+    case(RELAXED_TOPO_FROM_LOAD) ! Supplied topography is in equilibrium; compute relx from load
+                                 !TODO - test this option
        call isos_relaxed(model)
 
     end select

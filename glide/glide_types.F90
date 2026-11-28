@@ -102,9 +102,10 @@ module glide_types
   integer, parameter :: GTHF_PRESCRIBED_2D = 1
   integer, parameter :: GTHF_COMPUTE = 2
 
-  integer, parameter :: RELAXED_TOPO_INPUT = 1    ! set relx to input topg
-  integer, parameter :: RELAXED_TOPO_COMPUTE = 2  ! Input topo in isostatic equilibrium
-                                                  ! compute relaxed topo
+  integer, parameter :: RELAXED_TOPO_SEPARATE_RELX = 0  ! both topg and relx from input file
+  integer, parameter :: RELAXED_TOPO_FROM_TOPG = 1   ! set relx to input topg
+  integer, parameter :: RELAXED_TOPO_FROM_LOAD = 2   ! Input topo in isostatic equilibrium
+                                                     ! compute relaxed topo
 
   integer, parameter :: ISOSTASY_NONE = 0
   integer, parameter :: ISOSTASY_COMPUTE = 1
