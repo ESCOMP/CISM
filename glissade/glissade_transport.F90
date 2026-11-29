@@ -34,7 +34,7 @@
 
   module glissade_transport
 
-    use glimmer_global, only: dp
+    use glimmer_global, only: dp, msg_length
     use glimmer_paramets, only: iulog
     use glimmer_log
     use glissade_remap, only: glissade_horizontal_remap, make_remap_mask, puny
@@ -384,7 +384,7 @@
       logical ::     &
          errflag          ! true if energy is not conserved
 
-      character(len=100) :: message
+      character(len=msg_length) :: message
 
       real(dp), dimension (:,:,:), allocatable :: &
          worku            ! work array
@@ -771,7 +771,7 @@
       integer, dimension(2) :: indices_diff_global ! x,y indices (stag. grid) corresponding to indices_diff, but in global rather
                                                    ! than local index space
       character(len=12)  :: dt_string, xpos_string, ypos_string
-      character(len=300) :: message
+      character(len=msg_length) :: message
       ierr = 0
 
       ! Setup some mesh information - start and end indices for locally owned cells on the staggered grid in the x and y directions
@@ -1032,7 +1032,7 @@
          mtsum_init  ,&! initial global ice mass*tracer
          mtsum_final   ! final global ice mass*tracer
 
-      character(len=100) :: message
+      character(len=msg_length) :: message
 
       integer ::      &
          nt            ! tracer index
@@ -1183,7 +1183,7 @@
 
     real(dp) :: zlo, zhi, dz, zav, hovlp
 
-    character(len=256) :: message
+    character(len=msg_length) :: message
 
     !WHL - debug
     real(dp) :: local_max, global_max

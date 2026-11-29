@@ -96,7 +96,7 @@ contains
     real(dp) :: max_glcval
     real(dp) :: theta_rad             ! latitude in radians
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! temporary global arrays
     integer, dimension(:,:), allocatable :: &
@@ -1819,7 +1819,7 @@ contains
          glacier_snow, glacier_Tpos,  & ! glacier-average snowfall and Tpos
          smb_baseline                   ! SMB in baseline climate
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     real(dp), parameter :: Tpos_min = 0.1d0     ! deg C available for melting, min value
                                                 ! values too close to zero can result in high mu_star
@@ -2069,7 +2069,7 @@ contains
          smb_recent_diff,                           & ! difference between modeled and observed SMB, recent climate
          denom
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     real(dp), parameter :: Tpos_min = 0.1d0        ! deg C available for melting, min value
                                                    ! values too close to zero can result in high mu_star

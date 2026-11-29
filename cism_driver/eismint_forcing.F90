@@ -29,7 +29,7 @@ module eismint_forcing
   ! read configuration and generate eismint mass balance and 
   ! temperature fields
 
-  use glimmer_global, only : dp
+  use glimmer_global, only : dp, msg_length
 
   implicit none
 
@@ -226,7 +226,7 @@ contains
     implicit none
 
     type(eismint_climate_type) :: eismint_climate   ! structure holding climate info
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log_div
 

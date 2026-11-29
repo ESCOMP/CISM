@@ -30,7 +30,7 @@
   ! Much of the actual work is done at a lower level, in glint_interp.F90.
 
   use glint_type
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   implicit none
 
   private
@@ -191,7 +191,7 @@ contains
 
     integer :: i, j, n      ! indices
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
     real(dp) :: dew, dns    ! gridcell dimensions
     real(dp) :: usrf, thck, topg  ! surface elevation, ice thickness, bed elevation (m)
 

@@ -30,7 +30,7 @@ module glide_setup
 
   ! general routines for initialisation, etc, called from top-level glimmer subroutines
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only : iulog
 
   implicit none
@@ -357,7 +357,7 @@ contains
     use glimmer_log
     implicit none
     type(glide_global_type)  :: model
-    character(len=512) :: message
+    character(len=msg_length) :: message
 
     call write_log('Grid specification')
     call write_log('------------------')
@@ -438,7 +438,7 @@ contains
     use glimmer_log
     implicit none
     type(glide_global_type)  :: model
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log('Time steps')
     call write_log('----------')
@@ -522,7 +522,7 @@ contains
     implicit none
 
     type(glide_global_type)  :: model
-    character(len=500) :: message
+    character(len=msg_length) :: message
 
     ! basic Glide/Glimmer options
 
@@ -830,7 +830,7 @@ contains
     use glimmer_log
     implicit none
     type(glide_global_type)  :: model
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log(' ')
     call write_log('Parameters')
@@ -951,7 +951,8 @@ contains
     use glimmer_log
     implicit none
     type(glide_global_type)  :: model
-    character(len=100) :: message,temp
+    character(len=msg_length) :: message
+    character(len=100) :: temp
     integer :: i
 
     call write_log('Sigma levels:')
@@ -993,7 +994,7 @@ contains
     use glimmer_log
     implicit none
     type(glide_global_type)  :: model
-    character(len=100) :: message
+    character(len=msg_length) :: message
     
     if (model%options%gthf == GTHF_COMPUTE) then
        call write_log('Geothermal heat flux configuration')
@@ -1050,7 +1051,7 @@ contains
 
     implicit none
     type(glide_global_type)  :: model
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     character(len=*), dimension(0:1), parameter :: lithosphere = (/ &
          'local lithosphere         ', &

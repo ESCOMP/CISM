@@ -32,6 +32,7 @@ module glimmer_ncparams
   ! read netCDF I/O related configuration files
   ! written by Magnus Hagdorn, May 2004
 
+  use glimmer_global, only: msg_length
   use glimmer_ncdf, only: glimmer_nc_meta
 
   implicit none
@@ -72,7 +73,7 @@ contains
     integer :: ierr
     integer :: i, n
     character(len=fname_length) :: restart_filename
-    character(len=256) :: message
+    character(len=msg_length) :: message
     character(len=:), allocatable :: vars
     logical :: abort
 
@@ -495,7 +496,7 @@ contains
     type(ConfigSection), pointer :: section
     type(glimmer_nc_input), pointer :: forcing
     type(glimmer_nc_input), pointer :: handle_forcing
-    character(len=256) :: message
+    character(len=msg_length) :: message
 
     handle_forcing=>add(forcing)
     

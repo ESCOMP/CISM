@@ -46,7 +46,7 @@
   !
   !-----------------------------------------------------------------------------
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only : iulog
   use glimmer_physcon,  only : scyr
   use glimmer_log
@@ -170,7 +170,7 @@ contains
   real(dp) :: bedmin, bedmax ! bed elevations (m) below which phi = phimin and above which phi = phimax
   real(dp) :: numerator, denominator
 
-  character(len=300) :: message
+  character(len=msg_length) :: message
 
   integer :: iglobal, jglobal
 

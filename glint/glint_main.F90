@@ -28,7 +28,7 @@ module glint_main
 
   !>  This is the main Glint module, with the top-level subroutines and derived types for running Glint.
 
-  use glimmer_global, only: dp, fname_length
+  use glimmer_global, only: dp, fname_length, msg_length
   use glint_type
   use glint_global_grid
   use glimmer_physcon, only: days_in_year, hours2seconds, set_year_length
@@ -241,7 +241,7 @@ contains
     ! Internal variables -----------------------------------------------------------------------
 
     type(ConfigSection), pointer :: global_config, instance_config, section  ! configuration stuff
-    character(len=100) :: message                                            ! For log-writing
+    character(len=msg_length) :: message                                            ! For log-writing
     character(fname_length),dimension(:),pointer :: config_fnames=>null()    ! array of config filenames
 
     integer :: i, j
@@ -640,7 +640,7 @@ contains
 
     type(ConfigSection), pointer :: global_config, instance_config, section  ! configuration stuff
 
-    character(len=100) :: message                                            ! For log-writing
+    character(len=msg_length) :: message                                            ! For log-writing
     character(fname_length),dimension(:),pointer :: config_fnames=>null()    ! array of config filenames
 
     integer :: i, j
@@ -1020,7 +1020,7 @@ contains
     real(dp) :: twin_temp,twout_temp,icevol_temp
     type(output_flags) :: out_f
     logical :: icets
-    character(250) :: message
+    character(len=msg_length) :: message
     real(dp),dimension(size(rawprecip,1),size(rawprecip,2)),target :: anomprecip
     real(dp),dimension(size(rawtemp,1),  size(rawtemp,2)),  target :: anomtemp
     real(dp),dimension(:,:),pointer :: precip
@@ -1396,7 +1396,7 @@ contains
     integer :: i
 
     logical :: icets
-    character(250) :: message
+    character(len=msg_length) :: message
 
     real(dp), dimension(:,:,:), allocatable ::   &
        gfrac_temp    ,&! gfrac for a single instance
@@ -1846,7 +1846,7 @@ contains
     ! Internal variables ----------------------------------
 
     type(ConfigSection), pointer :: section
-    character(len=100) :: message
+    character(len=msg_length) :: message
     integer :: i
 
     if (associated(fnames)) nullify(fnames)

@@ -27,6 +27,7 @@
 !> initialise map projection routines
 module glimmer_map_init
 
+  use glimmer_global, only: msg_length
   use glimmer_map_types
 
   implicit none
@@ -510,7 +511,7 @@ contains
     integer :: i, j                 ! local horizontal grid indices
     integer :: iglobal, jglobal     ! global horizontal grid indices
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! allocate the area_factor array and set it to a sensible default
     ! NOTE: If model%projection%stere is not allocated, then area_factor will not be allocated.

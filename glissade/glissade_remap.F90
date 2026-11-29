@@ -48,7 +48,7 @@
 !
 module glissade_remap
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only: iulog
   use glimmer_log
 
@@ -402,7 +402,7 @@ module glissade_remap
          xav, yav          ,&! gridcell avg values of x, y
          xxav, xyav, yyav    ! gridcell avg values of xx, xy, yy
 
-      character(len=200) :: message
+      character(len=msg_length) :: message
 
       !------------------------------------------------------------------- 
       ! Initialize various grid quantities and code options
@@ -1148,7 +1148,7 @@ module glissade_remap
          istop, jstop, &             ! local indices of grid cell where model aborts 
          istop_global, jstop_global  ! global indices of grid cell where model aborts
 
-      character(len=100) :: message
+      character(len=msg_length) :: message
 
     !-------------------------------------------------------------------
     ! Estimate departure points.
@@ -3077,7 +3077,7 @@ module glissade_remap
            icells         ,&! number of cells with mass > 0.
            ij               ! combined i/j horizontal index
 
-      character(len=100) :: message
+      character(len=msg_length) :: message
 
       integer ::  &
            iglobal, jglobal  ! global cell indices

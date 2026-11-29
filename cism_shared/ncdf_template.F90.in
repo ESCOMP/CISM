@@ -41,6 +41,7 @@ module NAME_io
   ! Moved some 'use' statements to the top to avoid redundant statements that slow the build,
   ! particularly on the Intel compiler
 
+  use glimmer_global, only: msg_length
   use DATAMOD
   use DYCORE_PREFIX_types, only: DYCORE_PREFIX_global_type
   use glimmer_ncdf
@@ -1062,7 +1063,7 @@ contains
     type(DATATYPE), optional :: data
 
     integer status,dimid,dimsize
-    character(len=150) message
+    character(len=msg_length) message
 
     ! check dimensions
     !GENVAR_CHECKDIM!

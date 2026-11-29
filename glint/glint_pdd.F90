@@ -40,7 +40,7 @@ module glint_pdd
   ! All precip and mass-balance amounts are as meters of water equivalent. PDD
   ! factors are no longer converted in the code.
 
-  use glimmer_global, only : dp
+  use glimmer_global, only : dp, msg_length
 
   implicit none
 
@@ -284,7 +284,7 @@ contains
     use glimmer_log
 
     type(glint_pdd_params),intent(inout) :: params ! The positive-degree-day parameters
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log_div
 

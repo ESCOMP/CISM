@@ -28,7 +28,7 @@
 module glimmer_map_trans
 
   use glimmer_map_types
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   implicit none
 
   private
@@ -137,7 +137,7 @@ contains
     type(proj_laea),intent(in) :: params !< projection parameters
 
     real(dp) :: sin_lat,cos_lat,sin_lon,cos_lon,c,dlon,dlat,tmp,k
-    character(80) :: errtxt
+    character(len=msg_length) :: errtxt
 
     dlon = lon-params%longitude_of_central_meridian
 
@@ -187,7 +187,7 @@ contains
     type(proj_laea),intent(in) :: params !< projection parameters
 
     real(dp) :: rho,c,sin_c,cos_c,xx,yy
-    character(80) :: errtxt
+    character(len=msg_length) :: errtxt
 
     xx=x ; yy=y
 
@@ -376,7 +376,7 @@ contains
     type(proj_stere),intent(in) :: params !< projection parameters
 
     real(dp) :: dlon,k,dlat,slat,clat,slon,clon
-    character(80) :: errtxt
+    character(len=msg_length) :: errtxt
 
     dlon = lon-params%longitude_of_central_meridian
 

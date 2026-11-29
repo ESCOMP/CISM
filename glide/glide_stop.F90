@@ -26,6 +26,7 @@
 
 module glide_stop
 
+  use glimmer_global, only: msg_length
   use glimmer_model_registry, only : deregister_model
 
   implicit none
@@ -47,7 +48,7 @@ contains
     implicit none
     type(glide_global_type) :: model                 !> model instance
     logical, optional, intent(in) :: forcewrite_arg  !> if true, then force a write to output files
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     logical :: forcewrite         !> if true, then force a write to output files
 

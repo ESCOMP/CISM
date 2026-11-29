@@ -30,7 +30,7 @@ module glint_daily_pdd
   ! N.B. all quantities, inputs and outputs are in m water equivalent.
   ! PDD factors are no longer converted to ice equivalent.
 
-  use glimmer_global, only: dp 
+  use glimmer_global, only: dp, msg_length
   use glimmer_physcon, only: pi,scyr,rhow,rhoi
 
   implicit none
@@ -121,7 +121,7 @@ contains
     use glimmer_log
 
     type(glint_daily_pdd_params),intent(inout) :: params ! The positive-degree-day parameters
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log_div
 

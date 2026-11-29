@@ -37,7 +37,7 @@ module glide
   use glide_lithot
   use glide_profile
   use glimmer_config
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
 
   use glimmer_paramets, only: iulog
 
@@ -123,7 +123,7 @@ contains
 
 !TODO - Is glimmer_version_char still used? Old Glide does not include this variable.
     character(len=100), external :: glimmer_version_char
-    character(len=100) :: message
+    character(len=msg_length) :: message
     real(dp) :: smb_maxval
 
     integer, parameter :: my_nhalo = 0   ! no halo layers for Glide dycore

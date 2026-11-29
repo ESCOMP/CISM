@@ -28,7 +28,7 @@ module glint_example_clim
 
   ! Subroutines used to initialize and compute forcing for the glint_example climate driver
 
-  use glimmer_global, only: dp, fname_length
+  use glimmer_global, only: dp, fname_length, msg_length
   use glimmer_paramets, only: iulog
   use glint_global_grid
 
@@ -206,7 +206,7 @@ contains
     use glimmer_log
 
     type(glex_climate) :: params
-    character(100) :: message
+    character(len=msg_length) :: message
     
     call write_log('GLINT Example configuration')
     call write_log('---------------------------')
@@ -351,7 +351,7 @@ contains
     integer :: nvars,iv,natts,ia,nd,nsn,in
     integer :: ncerr
     character(50) :: an,sn
-    character(100) :: message
+    character(len=msg_length) :: message
     logical :: ft
 
     if (present(fatal)) then
@@ -426,7 +426,7 @@ contains
     real(dp) :: offset,scale
     integer,      dimension(1) :: dimids,dimlens
     character(20),dimension(1) :: dimnames
-    character(100) :: message
+    character(len=msg_length) :: message
     integer :: u_attlen
 
     if (associated(array)) deallocate(array)

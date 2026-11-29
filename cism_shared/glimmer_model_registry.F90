@@ -26,6 +26,7 @@
 
 module glimmer_model_registry
 
+  use glimmer_global, only: msg_length
   use glimmer_log
 
   implicit none
@@ -112,7 +113,7 @@ contains
     !> set_max_models was called (and assumes that the max set there is the expected
     !> actual number of models in this run); if this is called, it should be called after
     !> all calls to register_model.
-    character(len=256) :: message
+    character(len=msg_length) :: message
 
     if (num_models /= max_models) then
        write(message,'(a,i0,a,i0,a)') 'Number of calls to register_model (', num_models, &

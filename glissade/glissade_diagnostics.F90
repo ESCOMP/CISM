@@ -36,7 +36,7 @@
     ! Some are called at the end of each timestep, while others are called for specific MIPs,
     !  such as calvingMIP.
 
-    use glimmer_global, only: dp
+    use glimmer_global, only: dp, msg_length
     use glimmer_paramets, only: iulog, eps11
     use glimmer_physcon, only: scyr
     use glimmer_utils, only: point_diag
@@ -75,7 +75,7 @@
 
     ! local variables
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     !-----------------------------------------------------------------
     ! Given dt_diag, compute the interval ndiag of diagnostic output.
@@ -312,7 +312,7 @@
     real(dp), dimension(model%grid%upn, model%grid%ewn, model%grid%nsn) ::  &
          local_energy           ! internal energy (J) per layer in a column
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
     
     ! Note: cell_area is copied here from model%geometry%cell_area
     ! cell_area = dew*dns by default; optionally scaled to account for grid distortion

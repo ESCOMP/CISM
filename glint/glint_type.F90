@@ -31,7 +31,7 @@ module glint_type
 
   !> contains type definitions for GLINT
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glint_interp
   use glide_types
   use glint_mbal_coupling, only: glint_mbc, mbal_has_snow_model
@@ -479,7 +479,7 @@ contains
 
     ! Internal
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log(' ')
     call write_log('GLINT climate')

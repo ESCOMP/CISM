@@ -31,6 +31,7 @@ module glimmer_ncio
   !> module for common netCDF I/O
   !> written by Magnus Hagdorn, 2004
 
+  use glimmer_global, only: msg_length
   use glimmer_ncdf
   use cism_parallel, only: parallel_type, parallel_create, parallel_open, parallel_put_var, parallel_get_var, &
        parallel_put_att, parallel_def_var, parallel_def_dim, parallel_inq_varid, parallel_inq_dimid,  &
@@ -40,7 +41,6 @@ module glimmer_ncio
 
   ! All routines in this module are public
 
-  integer,parameter,private :: msglen=512
   integer,parameter,private :: tavg_list_len=4096   ! length of the list of time-average stream names
   
   interface glimmer_nc_get_var
@@ -169,7 +169,7 @@ contains
     integer :: status, timedimid, ntime
     integer :: nstreams                     ! number of time-average output streams
     character(len=tavg_list_len) :: stream_list, file_stream_list
-    character(len=msglen) :: message
+    character(len=msg_length) :: message
     logical :: already_open   ! if true, the file is already open
 
     if (present(already_open_in)) then
@@ -283,7 +283,7 @@ contains
     character(len=time_units_len) :: time_units_str
     integer :: nstreams                     ! number of time-average output streams
     character(len=tavg_list_len) :: stream_list
-    character(len=msglen) message
+    character(len=msg_length) message
 
     ! Note: The internal baseline year and units are hardcoded.
     !       The default baseline year used to be year 1, implying that t = 0 corresponds to Jan. 1 of year 1,
@@ -750,7 +750,7 @@ contains
     type(glimmer_nc_input), pointer :: infile
     character(len=tavg_list_len) :: stream_list, word
     character(len=fname_length) :: name
-    character(len=msglen) :: message
+    character(len=msg_length) :: message
     integer :: status, varid, istream, nstreams, i1, i2, n
     integer, dimension(2) :: start
 
@@ -959,7 +959,7 @@ contains
     integer, intent(in) :: tstep_count ! model timestep count
     logical :: write_due
 
-    character(len=msglen) :: message
+    character(len=msg_length) :: message
     integer :: nfreq      ! freq/tinc; write output every nfreq timesteps
     real(dp) :: eps       ! tolerance for comparing time to end_write, to allow for roundoff
 
@@ -1026,7 +1026,7 @@ contains
     real(dp), intent(in) :: external_time  ! external time (written to 'time')
     integer, intent(in) :: tstep_count     ! model timestep count (written to 'tstep_count')
 
-    character(len=msglen) :: message
+    character(len=msg_length) :: message
     integer :: status
     real(dp) :: &
          internal_time_out,           & ! value written to internal_time
@@ -1197,7 +1197,7 @@ contains
     integer dimsize, dimid, varid
     real, dimension(2) :: delta
     integer status    
-    character(len=msglen) message
+    character(len=msg_length) message
     
     real,parameter :: small = 1.e-6
 
@@ -1377,7 +1377,7 @@ contains
     real(dp), intent(in) :: tinc               !> model timestep (yr)
     integer, intent(inout) :: tstep_count      !> model timestep count; reset for a standard or hybrid restart
 
-    character(len=msglen) :: message
+    character(len=msg_length) :: message
 
     integer :: pos       ! to identify CISM standalone restart files
     integer :: pos_cesm  ! to identify CESM restart files

@@ -32,7 +32,7 @@ module glad_main
   !
   ! This only provides code for the SMB case, not for the PDD case.
 
-  use glimmer_global, only: dp, fname_length
+  use glimmer_global, only: dp, fname_length, msg_length
   use glad_type
   use glimmer_physcon, only: hours2seconds, set_year_length
   use glimmer_config
@@ -647,7 +647,7 @@ contains
     real(dp),dimension(:,:,:),allocatable :: thermal_forcing_haloed
 
     logical :: icets
-    character(250) :: message
+    character(len=msg_length) :: message
 
     integer :: av_start_time  ! value of time from the last occasion averaging was restarted (hours)
 

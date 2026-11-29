@@ -32,7 +32,7 @@
 module glissade_calving
 
   use glissade_types
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_physcon, only: scyr
   use glimmer_paramets, only: iulog, eps11
   use glimmer_log
@@ -374,7 +374,7 @@ contains
          absx, absy,           & ! absolute value of x and y (m) relative to the origin
          theta                   ! angle between the ray from the origin and the nearest x- or y-axis
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! Could make this a config parameter, but generally it is safer if this is true
     logical, parameter :: &
@@ -1328,7 +1328,7 @@ contains
     real(dp) :: &
          total_cf_length         ! total length of the calving front
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! initialize
 

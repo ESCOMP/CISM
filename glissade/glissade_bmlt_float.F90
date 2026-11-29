@@ -30,7 +30,7 @@
 
 module glissade_bmlt_float
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_physcon, only: rhoi, rhoo, rhow, lhci, cpw, scyr
   use glimmer_paramets, only: iulog, unphys_val
   use glimmer_log
@@ -1315,7 +1315,7 @@ module glissade_bmlt_float
     integer :: iglobal, jglobal
     integer :: iter
 
-    character(len=256) :: message
+    character(len=msg_length) :: message
 
     integer, dimension(nx,ny) ::  &
          new_mask                         ! temporary mask
@@ -1874,7 +1874,7 @@ module glissade_bmlt_float
     integer :: iter, iter_horiz
     integer :: imin, imax, jmin, jmax, kmin, kmax
 
-    character(len=128) :: message
+    character(len=msg_length) :: message
 
     ! Note: If thermal forcing is close to but not quite equal to unphys_val (e.g., because of roundoff error),
     !       it is interpreted as equal to unphys_val.

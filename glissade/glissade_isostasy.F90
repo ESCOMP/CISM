@@ -76,7 +76,7 @@ module glissade_isostasy
   ! Note: This module currently supports an ELRA scheme (elastic lithosphere, relaxing asthenosphere).
   !       At some point, it could wrap more complex schemes such as those in the FastIsostasy model.
 
-  use glimmer_global, only : dp
+  use glimmer_global, only : dp, msg_length
   use glimmer_paramets, only: iulog
   use glimmer_physcon, only: scyr, pi
   use glimmer_utils, only: point_diag
@@ -627,7 +627,7 @@ contains
          load_global,             & !> global version of the output 'load' array
          load_factors_global        !> global version of the input 'load_factors' array
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! initialize
 

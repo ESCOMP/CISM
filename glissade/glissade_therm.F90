@@ -51,7 +51,7 @@
 
 module glissade_therm
 
-    use glimmer_global, only : dp 
+    use glimmer_global, only : dp, msg_length
     use glimmer_paramets, only: iulog
     use glissade_types
     use glimmer_log
@@ -129,7 +129,7 @@ module glissade_therm
          
     ! Local variables
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     integer :: up, ns, ew
 
@@ -609,7 +609,7 @@ module glissade_therm
     ! Internal variables
     !------------------------------------------------------------------------------------
 
-    character(len=150) :: message
+    character(len=msg_length) :: message
 
     real(dp), dimension(0:upn,ewn,nsn) ::  &
          enthalpy          ! specific enthalpy (J m-3)

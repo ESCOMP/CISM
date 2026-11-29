@@ -58,7 +58,7 @@
 module glide_temp
 
   use glide_types
-  use glimmer_global, only : dp 
+  use glimmer_global, only : dp, msg_length
   use glimmer_paramets, only: iulog
   use glimmer_log
 
@@ -81,7 +81,7 @@ contains
 
     real(dp) :: p1
     integer :: up, ns, ew
-    character(len=200) :: message
+    character(len=msg_length) :: message
 
     !TODO - Change VERT_DIFF, etc. to integers?
     if (VERT_DIFF==0.)   call write_log('Vertical diffusion is switched off')
@@ -320,7 +320,7 @@ contains
 
   ! Local variables and parameters
 
-  character(len=200) :: message
+  character(len=msg_length) :: message
   real(dp) :: tbed                           ! initial temperature at bed
   real(dp) :: pmptb                          ! pressure melting point temp at the bed
   real(dp), dimension(size(sigma)) :: pmpt   ! pressure melting point temp thru the column

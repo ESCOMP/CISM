@@ -31,7 +31,7 @@ module glad_type
 
   !> contains type definitions for GLAD
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glissade_types
   use glad_input_averages, only : glad_input_averages_type, initialize_glad_input_averages
   use glad_mbal_coupling, only : glad_mbc
@@ -299,7 +299,7 @@ contains
 
     ! Internal
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log(' ')
     call write_log('GLAD climate')

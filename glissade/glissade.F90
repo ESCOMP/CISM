@@ -34,7 +34,7 @@ module glissade
 
   ! Driver for Glissade (parallel, higher-order) dynamical core
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only: iulog
   use glimmer_log
   use glissade_types
@@ -105,7 +105,7 @@ contains
     !TODO - Is glimmer_version_char still needed?
     character(len=100), external :: glimmer_version_char
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     real(dp) :: local_maxval, global_maxval   ! max values of a given variable; = 0 if not yet read in
     integer :: i, j, k, nb, ig, jg
@@ -2758,7 +2758,7 @@ contains
     implicit none
     type(glissade_global_type) :: model                 !> model instance
     logical, optional, intent(in) :: forcewrite_arg  !> if true, then force a write to output files
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     logical :: forcewrite         !> if true, then force a write to output files
 

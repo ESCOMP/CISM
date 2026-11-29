@@ -29,7 +29,7 @@
 module glint_global_interp
 
   use glint_global_grid
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only: iulog
   use glimmer_physcon, only: pi
   implicit none
@@ -462,7 +462,7 @@ contains
     use glimmer_log
 
     integer :: err,line
-    character(50) :: message
+    character(len=msg_length) :: message
     integer :: e
 
     write(message,'(A,I6)')'Interpolation errors at line ',line
