@@ -63,9 +63,6 @@ module glimmer_coordinates
           coordsystem_allocate_d2, coordsystem_allocate_s2, coordsystem_allocate_i2
   end interface
 
-#ifdef DEBUG_COORDS
-  character(len=msg_length), private :: message
-#endif
 
 contains
 
@@ -127,13 +124,6 @@ contains
 
     type(coord_point) :: coordsystem_get_coord
   
-#ifdef DEBUG_COORDS
-    if (.not.coordsystem_node_inside(coord,node)) then
-       write(message,*) 'node (',node%pt,') not inside coord system'
-       call coordsystem_print(coord,glimmer_get_logunit())
-       call write_log(message,GM_FATAL,__FILE__,__LINE__)
-    end if
-#endif
 
     coordsystem_get_coord%pt(:) = coord%origin%pt(:) + (node%pt(:) - 1)*coord%delta%pt(:)
   end function coordsystem_get_coord
@@ -151,13 +141,6 @@ contains
     if (coordsystem_get_node%pt(1) == coord%size%pt(1)+1) coordsystem_get_node%pt(1) = coord%size%pt(1)
     if (coordsystem_get_node%pt(2) == coord%size%pt(2)+1) coordsystem_get_node%pt(2) = coord%size%pt(2)
 
-#ifdef DEBUG_COORDS
-    if (.not.coordsystem_node_inside(coord,coordsystem_get_node)) then
-       write(message,*) 'point (',point%pt,') not inside coord system'
-       call coordsystem_print(coord,glimmer_get_logunit())
-       call write_log(message,GM_FATAL,__FILE__,__LINE__)
-    end if
-#endif
   end function coordsystem_get_node
 
   !> get index of lower-left node of cell into which point falls
@@ -212,13 +195,6 @@ contains
 
     coordsystem_linearise2d = -1
 
-#ifdef DEBUG_COORDS
-    if (.not.coordsystem_node_inside(coord,node)) then
-       write(message,*) 'node (',node%pt,') not inside coord system'
-       call write_log(message,GM_ERROR,__FILE__,__LINE__)
-       return
-    end if
-#endif
     
     coordsystem_linearise2d = node%pt(1) + (node%pt(2)-1)*coord%size%pt(1)
   end function coordsystem_linearise2d
@@ -231,12 +207,6 @@ contains
     integer, intent(in) :: ind                  !< index
     type(coord_ipoint) :: coordsystem_delinearise2d
 
-#ifdef DEBUG_COORDS
-    if (ind < 1 .or. ind > coord%size%pt(1)*coord%size%pt(2)) then
-       write(message,*) 'index ',ind,' outside coord system'
-       call write_log(message,GM_FATAL,__FILE__,__LINE__)
-    end if
-#endif
 
     coordsystem_delinearise2d%pt(1) = mod(ind-1,coord%size%pt(1)) + 1
     coordsystem_delinearise2d%pt(2) = (ind-1)/coord%size%pt(1) + 1

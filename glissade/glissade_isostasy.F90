@@ -591,16 +591,6 @@ contains
     r = deltax * sqrt(real(i)**2 + real(j)**2)/rbel%lr
     rbel%w(i,j) = rbel_ow(rbel,r)
 
-#ifdef DEB_REBOUND
-    open(1,file='w.dat',status='UNKNOWN')
-    do j=0,rbel%wsize
-       do i=0,rbel%wsize
-          write(1,*) i,j,rbel%w(i,j)
-       end do
-    end do
-    close(1)
-#endif
-
   end subroutine elastic_init
 
 !-------------------------------------------------------------------------

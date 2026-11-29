@@ -74,22 +74,7 @@ module eismint_forcing
 
   end type eismint_climate_type
 
-  !MAKE_RESTART
-#ifdef RESTARTS
-#define RST_EISMINT_FORCING
-!JCC - no restarts yet
-!#include "glimmer_rst_head.inc"
-#undef RST_EISMINT_FORCING
-#endif
-
 contains
-
-#ifdef RESTARTS
-#define RST_EISMINT_FORCING
-!JCC - no restarts yet
-!#include "glimmer_rst_body.inc"
-#undef RST_EISMINT_FORCING
-#endif
 
   subroutine eismint_initialise(eismint_climate,config)
 
