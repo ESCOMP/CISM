@@ -189,7 +189,8 @@ subroutine cism_run_glide(model)
 
       ! Increment time step
       time = time + model%numerics%tinc
-      model%numerics%time = time  ! TODO This is redundant with what is happening in glide, but this is needed for forcing to work properly.
+      model%numerics%time = time  ! TODO This is redundant with what is happening in glide, but this is needed for forcing to work
+                                  ! properly.
 
       call t_startf('tstep')
 
@@ -432,7 +433,8 @@ subroutine cism_run_glissade(model)
 
       ! Increment time step
       time = time + model%time%tinc
-      model%time%time = time  ! TODO This is redundant with what is happening in glissade, but this is needed for forcing to work properly.
+      model%time%time = time  ! TODO This is redundant with what is happening in glissade, but this is needed for forcing to work
+                              ! properly.
 
       call t_startf('tstep')
       call glissade_tstep(model,time)

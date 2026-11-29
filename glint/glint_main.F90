@@ -626,7 +626,8 @@ contains
     real(dp),dimension(:,:),  optional,intent(out) :: grofi       !> ice runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(out) :: grofl       !> liquid runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(out) :: ice_sheet_grid_mask !mask of ice sheet grid coverage
-    real(dp),dimension(:,:),  optional,intent(out) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are potentially sending non-zero fluxes
+    real(dp),dimension(:,:),  optional,intent(out) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are
+                                                                             ! potentially sending non-zero fluxes
     integer, dimension(:,:),  optional,intent(in)  :: gmask       !> mask = 1 where global data are valid
     logical,                  optional,intent(in)  :: gcm_restart ! logical flag to restart from a GCM restart file
     character(*),             optional,intent(in)  :: gcm_restart_file ! restart filename for a GCM restart
@@ -1387,7 +1388,8 @@ contains
     real(dp),dimension(:,:),  optional,intent(inout) :: grofi         ! output ice runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(inout) :: grofl         ! output liquid runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(inout) :: ice_sheet_grid_mask !mask of ice sheet grid coverage
-    real(dp),dimension(:,:),  optional,intent(inout) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are potentially sending non-zero fluxes
+    real(dp),dimension(:,:),  optional,intent(inout) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are
+                                                                               ! potentially sending non-zero fluxes
 
     ! Internal variables ----------------------------------------------------------------------------
 
@@ -1560,7 +1562,8 @@ contains
                                     ice_sheet_grid_mask_temp,  &
                                     icemask_coupled_fluxes_temp, &
                                     gfrac,      gtopo,         & !gfrac here is the fractional area, for each elevation level, 
-                                    grofi,      grofl,         & ! of the fractional area of the total grid cell that is covered by CISM-owned land
+                                    grofi,      grofl,         & ! of the fractional area of the total grid cell that is covered by
+                                                                 ! CISM-owned land
                                     ghflx,                     &
                                     ice_sheet_grid_mask,       &
                                     icemask_coupled_fluxes,    &
@@ -2191,7 +2194,8 @@ contains
     ! used to determine the regions of the world in which CISM is operating and
     ! potentially sending non-zero fluxes to the climate model.
 
-    real(dp) ,dimension(:,:), intent(out)  :: icemask_coupled_fluxes ! mask of ice sheet grid coverage where we are potentially sending non-zero fluxes
+    real(dp) ,dimension(:,:), intent(out)  :: icemask_coupled_fluxes ! mask of ice sheet grid coverage where we are potentially
+                                                                     ! sending non-zero fluxes
     real(dp), dimension(:,:), intent(in)   :: ice_sheet_grid_mask    ! mask of ice sheet grid coverage
     type(glint_instance), intent(in)       :: instance               ! the model instance
 

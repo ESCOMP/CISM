@@ -82,8 +82,9 @@ module glimmer_physcon
   real(dp),parameter :: celsius_to_kelvin = 273.15d0  !< Note: Not quite equal to trpt
   real(dp),parameter :: rhom = 3300.0d0          !< The density of magma(?) (kg m<SUP>-3</SUP>) 
   real(dp),parameter :: rhos = 2600.0d0          !< The density of solid till (kg m$^{-3}$) 
-  real(dp),parameter :: actenh = 139.0d3         !< Activation energy in Glen's flow law for \f$T^{*}\geq263\f$K. (J mol<SUP>-1</SUP>)
-  real(dp),parameter :: actenl = 60.0d3          !< Activation energy in Glen's flow law for \f$T^{*}<263\f$K. (J mol<SUP>-1</SUP>)  
+  real(dp),parameter :: actenh = 139.0d3         !< Activation energy in Glen's flow law for \f$T^{*}\geq263\f$K.
+                                                 ! (J mol<SUP>-1</SUP>)
+  real(dp),parameter :: actenl = 60.0d3          !< Activation energy in Glen's flow law for \f$T^{*}<263\f$K. (J mol<SUP>-1</SUP>)
   real(dp),parameter :: arrmlh = 1.733d3         !< Constant of proportionality in Arrhenius relation
                                                  !< in \texttt{patebudd}, for \f$T^{*}\geq263\f$K.
                                                  !< (Pa<SUP>-3</SUP> s<SUP>-1</SUP>) 
@@ -93,7 +94,8 @@ module glimmer_physcon
   real(dp),parameter :: gascon = 8.314d0         !< The gas ideal constant \f$R\f$ (J mol<SUP>-1</SUP> K<SUP>-1</SUP>)
   real(dp),parameter :: coni = 2.1d0             !< Thermal conductivity of ice (W m<SUP>-1</SUP> K<SUP>-1</SUP>)
   real(dp),parameter :: pmlt = 9.7456d-8         !< Factor for dependence of melting point on pressure (K Pa<SUP>-1</SUP>)
-  real(dp),parameter :: cpw = 3974.d0            !< Specific heat of seawater (J/kg/deg); value from Table 4 of Asay-Davis et al. (2016)
+  real(dp),parameter :: cpw = 3974.d0            !< Specific heat of seawater (J/kg/deg);
+                                                 ! value from Table 4 of Asay-Davis et al. (2016)
 
   !< Next two values are from the Ocean Water Freezing Point Calculator,
   !< http://www.csgnetwork.com/h2ofreezecalc.html (25 Nov. 2014)

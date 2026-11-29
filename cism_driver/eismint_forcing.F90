@@ -534,7 +534,8 @@ contains
                         model%climate%acab(ew,ns) = 0.d0
                         !model%climate%acab(ew,ns) = H0 - model%geometry%thck(center,center) !set it back to H0
                     else
-                        model%climate%acab(ew,ns) = -0.1d0/scyr  ! outside the glacier, 0.1 m/yr ablation as specified in the paper (converted to m/s)
+                        model%climate%acab(ew,ns) = -0.1d0/scyr  ! outside the glacier, 0.1 m/yr ablation as specified in the paper
+                                                                 ! (converted to m/s)
                     end if
                 end if
             end do

@@ -501,7 +501,8 @@ contains
     
     ! get filename and other info
     call GetValue(section,'name',handle_forcing%nc%filename)
-    call GetValue(section,'time',handle_forcing%get_time_slice)  ! MJH don't think we'll use 'time' keyword in the forcing config section
+    call GetValue(section,'time',handle_forcing%get_time_slice)  ! MJH don't think we'll use 'time' keyword in the forcing config
+                                                                 ! section
     call GetValue(section,'time_offset',handle_forcing%time_offset)
     call GetValue(section,'nyear_cycle',handle_forcing%nyear_cycle)
     call GetValue(section,'time_start_cycle',handle_forcing%time_start_cycle)

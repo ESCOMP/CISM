@@ -418,7 +418,8 @@ contains
              else
                 gfrac(i,j,n) = 0.d0
              endif
-             if (n==0) then   ! non-ice-class values: use model-derived ice-free topography/heat flux, regardless of whether ice exists
+             if (n==0) then   ! non-ice-class values: use model-derived ice-free topography/heat flux, regardless of whether ice
+                              ! exists
                 gtopo(i,j,n) = gtopo(i,j,n) / (dew*dns)
                 gtopo(i,j,n) = max(0.d0,gtopo(i,j,n))  ! keep elevations >= sea level
                 ghflx(i,j,n) = ghflx(i,j,n) / (dew*dns)
