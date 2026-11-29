@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glad_output_states
 
   ! This module defines routines for computing the output state variables that CISM sends

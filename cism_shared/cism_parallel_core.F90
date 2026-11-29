@@ -26,10 +26,10 @@
 
 module cism_parallel_core
 
-  ! Part of the cism_parallel module:
-  !  the parallel_type and the shared variables (communicator, ranks, halo widths);
-  !  MPI setup and shutdown; global and local index utilities
-  ! Other modules use these through cism_parallel.
+  ! The parallel_type and the shared variables (communicator, ranks, halo widths);
+  !  MPI setup and shutdown; global and local index utilities.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use glimmer_global, only : dp, sp
   use glimmer_paramets, only: iulog
@@ -449,28 +449,24 @@ contains
     !      Replaced with periodic_bc logic, but not tested.
 
     if (global_row <= lhalo) then
-!       if (horiz_bcs_type_south == HORIZ_BCS_CYCLIC) then
        if (periodic_bc) then
           global_row = global_row + global_nsn
        endif
     endif
 
     if (global_row > (global_nsn+lhalo)) then
-!       if  (horiz_bcs_type_north == HORIZ_BCS_CYCLIC) then
        if (periodic_bc) then
           global_row = global_row - global_nsn
        endif
     endif
 
     if (global_col .le. lhalo) then
-!       if (horiz_bcs_type_west == HORIZ_BCS_CYCLIC) then
        if (periodic_bc) then
           global_col = global_col + global_ewn
        endif
     endif
 
     if (global_col > (global_ewn+lhalo)) then
-!       if (horiz_bcs_type_east == HORIZ_BCS_CYCLIC) then
        if (periodic_bc) then
           global_col = global_col - global_ewn
        endif

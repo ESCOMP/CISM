@@ -30,7 +30,7 @@
 
 module glissade_utils
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only: iulog, eps11, eps08
   use glimmer_log
   use glissade_types
@@ -996,7 +996,7 @@ contains
 
     type(parallel_type) :: parallel   ! info for parallel communication
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     logical :: verbose_cleanup = .false.
 

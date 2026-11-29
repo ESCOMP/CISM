@@ -33,10 +33,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
   module glissade_velo_higher_pcg_3d
 
     use glimmer_global, only: dp

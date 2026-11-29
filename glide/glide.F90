@@ -1,9 +1,3 @@
-! WJS (1-30-12): The following (turning optimization off) is needed as a workaround for an
-! xlf compiler bug, at least in IBM XL Fortran for AIX, V12.1 on bluefire
-#ifdef CPRIBM
-@PROCESS OPT(0)
-#endif
-
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   glide.F90 - part of the Community Ice Sheet Model (CISM)  
@@ -30,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 #include "glide_mask.inc"
 
 !=======================================================================
@@ -47,7 +37,7 @@ module glide
   use glide_lithot
   use glide_profile
   use glimmer_config
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
 
   use glimmer_paramets, only: iulog
 
@@ -133,7 +123,7 @@ contains
 
 !TODO - Is glimmer_version_char still used? Old Glide does not include this variable.
     character(len=100), external :: glimmer_version_char
-    character(len=100) :: message
+    character(len=msg_length) :: message
     real(dp) :: smb_maxval
 
     integer, parameter :: my_nhalo = 0   ! no halo layers for Glide dycore

@@ -24,17 +24,13 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
   module glint_upscale
 
   ! This module contains subroutines for upscaling fields from the local to the global grid.
   ! Much of the actual work is done at a lower level, in glint_interp.F90.
 
   use glint_type
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   implicit none
 
   private
@@ -195,7 +191,7 @@ contains
 
     integer :: i, j, n      ! indices
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
     real(dp) :: dew, dns    ! gridcell dimensions
     real(dp) :: usrf, thck, topg  ! surface elevation, ice thickness, bed elevation (m)
 
@@ -422,7 +418,8 @@ contains
              else
                 gfrac(i,j,n) = 0.d0
              endif
-             if (n==0) then   ! non-ice-class values: use model-derived ice-free topography/heat flux, regardless of whether ice exists
+             if (n==0) then   ! non-ice-class values: use model-derived ice-free topography/heat flux, regardless of whether ice
+                              ! exists
                 gtopo(i,j,n) = gtopo(i,j,n) / (dew*dns)
                 gtopo(i,j,n) = max(0.d0,gtopo(i,j,n))  ! keep elevations >= sea level
                 ghflx(i,j,n) = ghflx(i,j,n) / (dew*dns)

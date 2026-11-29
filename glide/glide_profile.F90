@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
   ! This module and (cism_profile.F90) is needed for both the Glimmer 1.x profiling functionality 
   ! and the newer GPTL profiling functionality added by Pat Worley during the SEACISM project.
   ! When GPTL profiling is enabled some of the below routines are used and others

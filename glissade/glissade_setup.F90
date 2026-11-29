@@ -28,17 +28,13 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glissade_setup
 
   ! general routines for initialisation, etc, called from top-level glimmer subroutines
   !
   ! Configuration for the Glissade dycore, used in standalone runs and by GLAD.
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only : iulog
 
   implicit none
@@ -1504,7 +1500,7 @@ contains
     implicit none
 
     type(glissade_global_type)  :: model
-    character(len=500) :: message
+    character(len=msg_length) :: message
 
     if (model%basal_physics%use_c_space_factor) then
        if (model%basal_physics%sliding_law /= SLIDING_LAW_COULOMB .and.  &
@@ -1886,7 +1882,7 @@ contains
     implicit none
 
     type(glissade_global_type)  :: model
-    character(len=500) :: message
+    character(len=msg_length) :: message
 
     if (model%grounding_line%grounding_line_bmlt == GROUNDING_LINE_BMLT_FLOATING_FRACTION  .or. &
         model%grounding_line%grounding_line_bmlt == GROUNDING_LINE_BMLT_ZERO_GROUNDED) then
@@ -1972,7 +1968,7 @@ contains
     implicit none
 
     type(glissade_global_type)  :: model
-    character(len=500) :: message
+    character(len=msg_length) :: message
 
     if (model%basal_melt%deltaT_ocn_method == DELTAT_OCN_METHOD_DTHCK_DT) then
        if (model%basal_melt%bmlt_float_thermal_forcing_param /= BMLT_FLOAT_TF_PARAM_ISMIP6_LOCAL .and. &
@@ -2099,7 +2095,7 @@ contains
     implicit none
 
     type(glissade_global_type)  :: model
-    character(len=500) :: message
+    character(len=msg_length) :: message
 
     ! for stability, icebergs must be removed when isthmuses are removed
     if (model%calving%remove_isthmuses .and. .not.model%calving%remove_icebergs) then
@@ -2353,7 +2349,7 @@ contains
 
     ! local variables
     type(ConfigSection), pointer :: section
-    character(len=512) :: message
+    character(len=msg_length) :: message
     integer :: k
 
     ! Use the levels from [climate] if nzatm or zatm is given there
@@ -2469,7 +2465,7 @@ contains
     type(glissade_global_type)  :: model
     type(ConfigSection), pointer :: config
     type(ConfigSection), pointer :: section
-    character(len=500) :: message
+    character(len=msg_length) :: message
 
     ! check the options
 
@@ -2555,7 +2551,7 @@ contains
 
     ! local variables
     type(ConfigSection), pointer :: section
-    character(len=512) :: message
+    character(len=msg_length) :: message
     integer :: k
 
     ! Use the levels from [ocean_data] if nzocn, dzocn, zocn or nbasin is given there

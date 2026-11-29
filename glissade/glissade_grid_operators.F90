@@ -33,7 +33,7 @@
 
 module glissade_grid_operators
 
-    use glimmer_global, only: dp
+    use glimmer_global, only: dp, msg_length
     use glimmer_paramets, only: iulog
     use glimmer_physcon, only: pi
     use glimmer_log
@@ -1316,7 +1316,7 @@ contains
 
     integer :: i, j
     real(dp) :: vector_x, vector_y
-    character(len=200) :: message
+    character(len=msg_length) :: message
 
     ! initialize
 
@@ -1466,7 +1466,7 @@ contains
 
     integer :: i, j
     real(dp) :: vector_x, vector_y
-    character(len=200) :: message
+    character(len=msg_length) :: message
 
     ! initialize
 
@@ -2104,7 +2104,7 @@ contains
     real(dp) :: &
          phi_unfilled            ! set to unfilled_value, else defaults to 0.0
 
-    character(len=200) :: message
+    character(len=msg_length) :: message
 
     logical :: verbose_extrapolate = .false.
 

@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 !> configuration file parser
 !!
 !! \author Magnus Hagdorn
@@ -243,7 +239,8 @@ contains
     character(len=*), intent(in) :: secname  !< name of the section
     character(len=*), intent(in) :: valname  !< name of the key
     character(len=*), intent(in) :: value    !< the value
-    character(len=*), intent(in), optional :: tag !< an identifier used to distinguish sections that occur a number of times,e.g. [CF output]       
+    character(len=*), intent(in), optional :: tag !< an identifier used to distinguish sections that occur a number of times,
+                                                  ! e.g. [CF output]
 
     call ConfigSetValueSec(config%config,secname,valname,value,tag)
 
@@ -258,7 +255,8 @@ contains
     character(len=*), intent(in) :: secname  !< name of the section
     character(len=*), intent(in) :: valname  !< name of the key
     character(len=*), intent(in) :: value    !< the value
-    character(len=*), intent(in), optional :: tag !< an identifier used to distinguish sections that occur a number of times,e.g. [CF output]       
+    character(len=*), intent(in), optional :: tag !< an identifier used to distinguish sections that occur a number of times,
+                                                  ! e.g. [CF output]
 
     type(ConfigSection), pointer :: found
     type(ConfigSection), pointer :: newsec
@@ -847,7 +845,8 @@ contains
           value%used = .true.
           val = strip_quotes(value%value)
           if ((len_trim(val) + 1) >= len(val)) then 
-            ! Assume that if we get within one space of the variable length (excluding spaces) then we may be truncating the intended value.
+            ! Assume that if we get within one space of the variable length (excluding spaces) then we may be truncating the
+            ! intended value.
             call write_log('The value of config option   ' // trim(name) // '   is too long for the variable.' ,GM_FATAL)
           endif
           return
@@ -1101,7 +1100,8 @@ contains
     !> add a new section
     implicit none
     character(len=*), intent(in) :: name    !< name of new section
-    type(ConfigSection), pointer :: section !< on entry the element of linked list after which the new element is inserted, on exit: the new element
+    type(ConfigSection), pointer :: section !< on entry the element of linked list after which the new element is inserted, on exit:
+                                            ! the new element
     type(ConfigSection), pointer :: new_sec
 
     allocate(new_sec)
@@ -1122,7 +1122,8 @@ contains
     implicit none
     character(len=*), intent(in) :: name !< the key
     character(len=*), intent(in) :: val  !< the value
-    type(ConfigValue), pointer :: value  !< on entry the element after which the new value should be added, on exit pointer the new element
+    type(ConfigValue), pointer :: value  !< on entry the element after which the new value should be added, on exit pointer the new
+                                         ! element
     type(ConfigValue), pointer :: new_value
 
     allocate(new_value)

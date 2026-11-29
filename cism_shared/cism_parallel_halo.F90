@@ -26,9 +26,9 @@
 
 module cism_parallel_halo
 
-  ! Part of the cism_parallel module:
-  !  halo updates on the scalar and staggered grids, and utilities that use them
-  ! Other modules use these through cism_parallel.
+  ! Halo updates on the scalar and staggered grids, and utilities that use them.
+  ! This module is one of the cism_parallel_* modules that the module cism_parallel uses;
+  !  other code reaches these routines through cism_parallel.
 
   use glimmer_global, only : dp, sp, i8
   use glimmer_paramets, only: iulog
@@ -2976,7 +2976,8 @@ contains
     !  just the owned cells in those columns.  This avoids having the halos have
     !  potentially wrong information (i.e., a few cells in the corner don't get extrapolated into)
 
-! Useful for debugging small domains (the YYYY is just a tag for grepping the output, particularly if you prepend the processor number, e.g. "0YYYY")
+! Useful for debugging small domains (the YYYY is just a tag for grepping the output, particularly if you prepend the processor
+! number, e.g. "0YYYY")
 !  do j = 1, size(a,2)
 !     write(iulog, "(i3, 'YYYY BEFORE row ', i3, 1000e9.2)")  this_rank, j, a(:,j)
 !  enddo

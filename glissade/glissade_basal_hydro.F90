@@ -31,7 +31,7 @@
 
 module glissade_basal_hydro
 
-   use glimmer_global, only: dp, i8
+   use glimmer_global, only: dp, i8, msg_length
    use glimmer_paramets, only: iulog, eps11, eps08
    use glimmer_physcon, only: rhoi, rhow, lhci, grav, scyr
    use glimmer_log
@@ -580,7 +580,7 @@ module glissade_basal_hydro
          factor_bwatflx = 1.d16       ! factor for converting between bwatflx and bwatflx_int;
                                       ! large value desired for water mass conservation
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     !WHL - debug
     character(len=64) :: binary_str

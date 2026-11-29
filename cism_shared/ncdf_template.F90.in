@@ -1,9 +1,3 @@
-! WJS (1-30-12): The following (turning optimization off) is needed as a workaround for an
-! xlf compiler bug, at least in IBM XL Fortran for AIX, V12.1 on bluefire
-#ifdef CPRIBM
-@PROCESS OPT(0)
-#endif
-
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   ncdf_template.F90.in - part of the Community Ice Sheet Model (CISM)  
@@ -47,6 +41,7 @@ module NAME_io
   ! Moved some 'use' statements to the top to avoid redundant statements that slow the build,
   ! particularly on the Intel compiler
 
+  use glimmer_global, only: msg_length
   use DATAMOD
   use DYCORE_PREFIX_types, only: DYCORE_PREFIX_global_type
   use glimmer_ncdf
@@ -63,7 +58,8 @@ module NAME_io
   ! one for each ice sheet instance.
   character(glimmer_nc_vars_len), allocatable, save :: restart_variable_list(:)
 
-  interface is_enabled  ! MJH 10/21/13: Interface needed for determining if arrays have been enabled.  See notes below in NAME_io_create.
+  interface is_enabled  ! MJH 10/21/13: Interface needed for determining if arrays have been enabled.  See notes below in
+                        ! NAME_io_create.
     module procedure is_enabled_0dint
     module procedure is_enabled_1dint
     module procedure is_enabled_2dint
@@ -461,9 +457,10 @@ contains
     endif
 
 
-    ! MJH, 10/21/13: In the auto-generated code below, the creation of each output variable is wrapped by a check if the data for that 
-    !   variable has a size greater than 0.  This is because of recently added checks in glide_types.F90 that don't fully allocate
-    !   some variables if certain model options are disabled.  This is to lower memory requirements while running the model.
+    ! MJH, 10/21/13: In the auto-generated code below, the creation of each output variable is wrapped by a check
+    !   if the data for that variable has a size greater than 0.  This is because of recently added checks in glide_types.F90
+    !   that don't fully allocate some variables if certain model options are disabled.  This is to lower memory requirements
+    !   while running the model.
     !   The reason they have to be allocated with size zero rather than left unallocated is because the data for
     !   some netCDF output variables is defined with math, which causes an error if the operands are unallocated.
     !   Note that if a variable is not created, then it will not be subsequently written to.
@@ -539,7 +536,8 @@ contains
     ! Subroutine arguments
     !------------------------------------------------------------------------------------
     character(len=*), intent (in) :: vars_to_add  ! list of variable(s) to be added to the list of restart variables 
-    integer, intent(in) :: model_id  ! identifier of this ice sheet instance (1 - N, where N is the total number of ice sheet models in this run)
+    integer, intent(in) :: model_id  ! identifier of this ice sheet instance (1 - N, where N is the total number of ice sheet models
+                                     ! in this run)
 
     !------------------------------------------------------------------------------------
     ! Internal variables
@@ -732,7 +730,8 @@ contains
 
        else  ! not a read_once file
 
-          ic%nc%just_processed = .true. ! until we find an acceptable time, set this to true which will prevent the file from being read.
+          ic%nc%just_processed = .true. ! until we find an acceptable time, set this to true which will prevent the file from being
+                                        ! read.
 
           ! Compute the current forcing time.
           ! This is the current model time, plus any offset to be consistent with the time in the forcing file,
@@ -1064,7 +1063,7 @@ contains
     type(DATATYPE), optional :: data
 
     integer status,dimid,dimsize
-    character(len=150) message
+    character(len=msg_length) message
 
     ! check dimensions
     !GENVAR_CHECKDIM!

@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 #define NCO outfile%nc
 #define NCI infile%nc
 
@@ -35,7 +31,7 @@ module glad_type
 
   !> contains type definitions for GLAD
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glissade_types
   use glad_input_averages, only : glad_input_averages_type, initialize_glad_input_averages
   use glad_mbal_coupling, only : glad_mbc
@@ -69,7 +65,7 @@ module glad_type
                                                             !> (WJS: Note that origin may be incorrect with multiple tasks;
                                                             !>  as far as I can tell, this isn't currently a problem)
      type(glad_input_averages_type)   :: glad_inputs        !> Time-averaged inputs from the climate model
-     type(glissade_global_type)          :: model              !> The instance and all its arrays.
+     type(glissade_global_type)       :: model              !> The instance and all its arrays.
      character(fname_length)          :: paramfile          !> The name of the configuration file.
      character(fname_length)          :: gcm_restart_file   !> Name of restart file
      integer                          :: ice_tstep          !> Ice timestep in hours
@@ -78,7 +74,7 @@ module glad_type
                                                             !> (defaults to ice time-step)
      integer                          :: ice_tstep_multiply=1 !> Ice time multiplier (non-dimensional)
      integer                          :: n_icetstep         !> Number of ice time-steps per mass-balance accumulation
-     real(dp)                         :: glissade_time         !> Time as seen by Glissade (years)
+     real(dp)                         :: glissade_time      !> Time as seen by Glissade (years)
      integer                          :: next_time          !> The next time we expect to be called (hours)
 
      ! History settings, for history managed by the host ESM. GLAD (and the rest of CISM)
@@ -303,7 +299,7 @@ contains
 
     ! Internal
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     call write_log(' ')
     call write_log('GLAD climate')

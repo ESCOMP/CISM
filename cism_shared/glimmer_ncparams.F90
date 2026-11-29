@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 #define NCO outfile%nc
 #define NCI infile%nc
 
@@ -36,7 +32,8 @@ module glimmer_ncparams
   ! read netCDF I/O related configuration files
   ! written by Magnus Hagdorn, May 2004
 
-  use glimmer_ncdf, only: glimmer_nc_meta
+  use glimmer_global, only: msg_length
+  use glimmer_ncdf, only: glimmer_nc_meta, config_string_len
 
   implicit none
     
@@ -45,7 +42,7 @@ module glimmer_ncparams
   public :: glimmer_nc_readparams, default_metadata, handle_output, handle_input, configstring
 
   type(glimmer_nc_meta),save :: default_metadata
-  character(10000) :: configstring
+  character(config_string_len) :: configstring
 
   logical :: verbose_ncparams = .false.
 
@@ -76,7 +73,7 @@ contains
     integer :: ierr
     integer :: i, n
     character(len=fname_length) :: restart_filename
-    character(len=256) :: message
+    character(len=msg_length) :: message
     character(len=:), allocatable :: vars
     logical :: abort
 
@@ -499,13 +496,14 @@ contains
     type(ConfigSection), pointer :: section
     type(glimmer_nc_input), pointer :: forcing
     type(glimmer_nc_input), pointer :: handle_forcing
-    character(len=256) :: message
+    character(len=msg_length) :: message
 
     handle_forcing=>add(forcing)
     
     ! get filename and other info
     call GetValue(section,'name',handle_forcing%nc%filename)
-    call GetValue(section,'time',handle_forcing%get_time_slice)  ! MJH don't think we'll use 'time' keyword in the forcing config section
+    call GetValue(section,'time',handle_forcing%get_time_slice)  ! MJH don't think we'll use 'time' keyword in the forcing config
+                                                                 ! section
     call GetValue(section,'time_offset',handle_forcing%time_offset)
     call GetValue(section,'nyear_cycle',handle_forcing%nyear_cycle)
     call GetValue(section,'time_start_cycle',handle_forcing%time_start_cycle)

@@ -32,7 +32,7 @@
 !
   module glissade_mass_balance
 
-    use glimmer_global, only: dp
+    use glimmer_global, only: dp, msg_length
     use glimmer_paramets, only: iulog
     use glimmer_log
     use glimmer_utils, only: point_diag
@@ -73,7 +73,7 @@
 
     ! local variables
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! Initialize artm for the case that we are reading in artm_ref or artm_3d.
     ! For some temperature_init options, this is needed for correct interior temperatures.
@@ -181,7 +181,7 @@
 
     type(parallel_type) :: parallel     ! info for parallel communication
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! initialize
 
@@ -486,7 +486,7 @@
 
     type(parallel_type) :: parallel     ! info for parallel communication
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! initialize
 
@@ -632,7 +632,7 @@
 
     type(parallel_type) :: parallel     ! info for parallel communication
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! initialize
 
@@ -838,7 +838,7 @@
          floating_mask,          & ! = 1 where ice is present and floating, else = 0
          land_mask                 ! = 1 if topg is at or above sea level, else = 0
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
     integer :: itest, jtest, rtest      ! coordinates of diagnostic cell
     integer :: i, j, k
     integer :: ewn, nsn, upn
@@ -1100,7 +1100,7 @@
     logical ::     &
          errflag          ! true if energy is not conserved
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     real(dp) ::  &
          max_acab, max_bmlt  ! max magnitudes of acab and bmlt
@@ -1338,7 +1338,7 @@
 
     integer :: i, j, k, nt, iglobal, jglobal
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     ! Temporarily, convert the applied mass balance (intent inout) from m/s to m.
     ! It is converted back to m/s for output.

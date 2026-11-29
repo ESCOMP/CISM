@@ -1,6 +1,3 @@
-#ifdef CPRIBM
-@PROCESS ALIAS_SIZE(107374182)
-#endif
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   glad_timestep.F90 - part of the Community Ice Sheet Model (CISM)  
@@ -27,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glad_timestep
   !> timestep of a GLAD instance
 
@@ -46,11 +39,10 @@ module glad_timestep
 
 contains
 
-
   !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
   subroutine glad_i_tstep_gcm(time,            instance,       &
-                               ice_tstep)
+                              ice_tstep)
 
     ! Performs time-step of an ice model instance. 
     ! Input quantities here are accumulated/average totals since the last call.
@@ -366,7 +358,6 @@ contains
     enddo
 
   end subroutine glad_find_bath
-
 
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

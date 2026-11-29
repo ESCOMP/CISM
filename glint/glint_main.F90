@@ -24,15 +24,11 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glint_main
 
   !>  This is the main Glint module, with the top-level subroutines and derived types for running Glint.
 
-  use glimmer_global, only: dp, fname_length
+  use glimmer_global, only: dp, fname_length, msg_length
   use glint_type
   use glint_global_grid
   use glimmer_physcon, only: days_in_year, hours2seconds, set_year_length
@@ -245,7 +241,7 @@ contains
     ! Internal variables -----------------------------------------------------------------------
 
     type(ConfigSection), pointer :: global_config, instance_config, section  ! configuration stuff
-    character(len=100) :: message                                            ! For log-writing
+    character(len=msg_length) :: message                                            ! For log-writing
     character(fname_length),dimension(:),pointer :: config_fnames=>null()    ! array of config filenames
 
     integer :: i, j
@@ -630,7 +626,8 @@ contains
     real(dp),dimension(:,:),  optional,intent(out) :: grofi       !> ice runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(out) :: grofl       !> liquid runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(out) :: ice_sheet_grid_mask !mask of ice sheet grid coverage
-    real(dp),dimension(:,:),  optional,intent(out) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are potentially sending non-zero fluxes
+    real(dp),dimension(:,:),  optional,intent(out) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are
+                                                                             ! potentially sending non-zero fluxes
     integer, dimension(:,:),  optional,intent(in)  :: gmask       !> mask = 1 where global data are valid
     logical,                  optional,intent(in)  :: gcm_restart ! logical flag to restart from a GCM restart file
     character(*),             optional,intent(in)  :: gcm_restart_file ! restart filename for a GCM restart
@@ -643,7 +640,7 @@ contains
 
     type(ConfigSection), pointer :: global_config, instance_config, section  ! configuration stuff
 
-    character(len=100) :: message                                            ! For log-writing
+    character(len=msg_length) :: message                                            ! For log-writing
     character(fname_length),dimension(:),pointer :: config_fnames=>null()    ! array of config filenames
 
     integer :: i, j
@@ -1023,7 +1020,7 @@ contains
     real(dp) :: twin_temp,twout_temp,icevol_temp
     type(output_flags) :: out_f
     logical :: icets
-    character(250) :: message
+    character(len=msg_length) :: message
     real(dp),dimension(size(rawprecip,1),size(rawprecip,2)),target :: anomprecip
     real(dp),dimension(size(rawtemp,1),  size(rawtemp,2)),  target :: anomtemp
     real(dp),dimension(:,:),pointer :: precip
@@ -1391,14 +1388,15 @@ contains
     real(dp),dimension(:,:),  optional,intent(inout) :: grofi         ! output ice runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(inout) :: grofl         ! output liquid runoff (kg/m^2/s = mm H2O/s)
     real(dp),dimension(:,:),  optional,intent(inout) :: ice_sheet_grid_mask !mask of ice sheet grid coverage
-    real(dp),dimension(:,:),  optional,intent(inout) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are potentially sending non-zero fluxes
+    real(dp),dimension(:,:),  optional,intent(inout) :: icemask_coupled_fluxes !mask of ice sheet grid coverage where we are
+                                                                               ! potentially sending non-zero fluxes
 
     ! Internal variables ----------------------------------------------------------------------------
 
     integer :: i
 
     logical :: icets
-    character(250) :: message
+    character(len=msg_length) :: message
 
     real(dp), dimension(:,:,:), allocatable ::   &
        gfrac_temp    ,&! gfrac for a single instance
@@ -1564,7 +1562,8 @@ contains
                                     ice_sheet_grid_mask_temp,  &
                                     icemask_coupled_fluxes_temp, &
                                     gfrac,      gtopo,         & !gfrac here is the fractional area, for each elevation level, 
-                                    grofi,      grofl,         & ! of the fractional area of the total grid cell that is covered by CISM-owned land
+                                    grofi,      grofl,         & ! of the fractional area of the total grid cell that is covered by
+                                                                 ! CISM-owned land
                                     ghflx,                     &
                                     ice_sheet_grid_mask,       &
                                     icemask_coupled_fluxes,    &
@@ -1847,7 +1846,7 @@ contains
     ! Internal variables ----------------------------------
 
     type(ConfigSection), pointer :: section
-    character(len=100) :: message
+    character(len=msg_length) :: message
     integer :: i
 
     if (associated(fnames)) nullify(fnames)
@@ -2195,7 +2194,8 @@ contains
     ! used to determine the regions of the world in which CISM is operating and
     ! potentially sending non-zero fluxes to the climate model.
 
-    real(dp) ,dimension(:,:), intent(out)  :: icemask_coupled_fluxes ! mask of ice sheet grid coverage where we are potentially sending non-zero fluxes
+    real(dp) ,dimension(:,:), intent(out)  :: icemask_coupled_fluxes ! mask of ice sheet grid coverage where we are potentially
+                                                                     ! sending non-zero fluxes
     real(dp), dimension(:,:), intent(in)   :: ice_sheet_grid_mask    ! mask of ice sheet grid coverage
     type(glint_instance), intent(in)       :: instance               ! the model instance
 

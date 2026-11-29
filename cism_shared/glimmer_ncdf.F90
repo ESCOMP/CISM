@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 #define NCO outfile%nc
 #define NCI infile%nc
 
@@ -48,6 +44,9 @@ module glimmer_ncdf
 
   integer, parameter :: glimmer_nc_meta_len = 100
   !> maximum length for meta data
+
+  integer, parameter :: config_string_len = 10000
+  !> maximum length of the config file contents written to output files
 
   character(len=*), parameter :: glimmer_nc_mapvarname = 'mapping'
   !> name of the grid mapping variable
@@ -189,7 +188,7 @@ module glimmer_ncdf
      character(len=glimmer_nc_meta_len) :: source = ''       !> this string will hold the GLIMMER version
      character(len=glimmer_nc_meta_len) :: history = ''      !> netCDF file history string
      character(len=glimmer_nc_meta_len) :: comment = ''      !> some comments
-     character(len=10000) :: config = ''                     !> the contents of the glide config file
+     character(len=config_string_len)   :: config = ''       !> the contents of the config file
 
   end type glimmer_nc_meta
 
@@ -246,10 +245,12 @@ module glimmer_ncdf
      integer, pointer, dimension(:) :: tstep_counts => NULL()   !> pointer to array holding tstep_count for each time
 
      logical :: tstep_counts_read = .false.                !> whether we have read data into tstep_counts
-                                                           !> (for backwards compatibility with old input files that may not have this variable)
+                                                           !> (for backwards compatibility with old input files that may not have
+                                                           !> this variable)
      integer                        :: nt                  !> number of elements in times array
      integer                        :: current_time = 1    !> current time index
-     integer                        :: get_time_slice = 1  !> -1 if all times should be loaded, > 0 to load particular slice and then close file
+     integer                        :: get_time_slice = 1  !> -1 if all times should be loaded, > 0 to load particular slice and
+                                                           !> then close file
 
      type(glimmer_nc_input), pointer :: next=>NULL()       !> next element in list
      type(glimmer_nc_input), pointer :: previous=>NULL()   !> previous element in list

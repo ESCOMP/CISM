@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glide_velo
 
   !> Contains routines which handle various aspects of velocity in the model,
@@ -1115,22 +1111,6 @@ contains
     end select
 
   end subroutine calc_btrc
-
-!TODO - Remove one of the two versions of calc_basal_shear?
-
-#ifdef JEFFORIG
-  subroutine calc_basal_shear(model)
-    !> calculate basal shear stress: tau_{x,y} = -rho_i*g*H*d(H+h)/d{x,y}
-    use glimmer_physcon, only : rhoi,grav
-    implicit none
-    type(glide_global_type) :: model        !> model instance
-
-
-    model%velocity%tau_x = -rhoi*grav*model%geometry%stagthck
-    model%velocity%tau_y = model%velocity%tau_x * model%geomderv%dusrfdns
-    model%velocity%tau_x = model%velocity%tau_x * model%geomderv%dusrfdew
-  end subroutine calc_basal_shear
-#endif
 
   subroutine calc_basal_shear(stagthck, dusrfdew, dusrfdns, tau_x, tau_y)
 

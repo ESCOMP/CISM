@@ -134,7 +134,6 @@ file(GLOB FORTRANSOURCES
      cism_shared/*.F90
      glide/*.F90
      cism_driver/eismint_forcing.F90
-     cism_driver/testsfg.F90
      ${GLINT_SOURCES}
      ${GLAD_SOURCES}
      ${GLISSADE_SOURCES})

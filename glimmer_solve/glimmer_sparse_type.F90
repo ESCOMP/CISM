@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glimmer_sparse_type
  
   use glimmer_global, only:dp
@@ -59,20 +55,7 @@ module glimmer_sparse_type
   ! size of sparse matrix 
   integer, parameter, private :: chunksize=1000
 
-  !MAKE_RESTART
-!EIB!#ifdef RESTARTS
-!EIB!#define RST_GLIMMER_SPARSE
-!EIB!#include "glimmer_rst_head.inc"
-!EIB!#undef RST_GLIMMER_SPARSE
-!EIB!#endif
-
 contains
-
-!EIB!#ifdef RESTARTS
-!EIB!#define RST_GLIMMER_SPARSE
-!EIB!#include "glimmer_rst_body.inc"
-!EIB!#undef RST_GLIMMER_SPARSE
-!EIB!#endif
 
   subroutine new_sparse_matrix(order,n,mat)
     ! create a new sparse matrix

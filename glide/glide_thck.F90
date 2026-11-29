@@ -1,9 +1,3 @@
-! WJS (1-30-12): The following (turning optimization off) is included as a workaround for
-! LONG (infinite???) compile times with xlf, at least in IBM XL Fortran for AIX, V12.1 on bluefire
-#ifdef CPRIBM
-@PROCESS OPT(0)
-#endif
-
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   glide_thck.F90 - part of the Community Ice Sheet Model (CISM)  
@@ -29,10 +23,6 @@
 !   along with CISM. If not, see <http://www.gnu.org/licenses/>.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
 
 #include "glide_nan.inc"
 
@@ -205,7 +195,6 @@ contains
 
     use glide_velo
     use glide_setup
-    use glide_nonlin !For unstable manifold correction
     use glimmer_paramets, only: GLC_DEBUG
     use glide_grid_operators, only: glide_geometry_derivs
 
@@ -222,19 +211,6 @@ contains
     real(dp) :: residual
     integer p
     logical first_p
-
-#ifdef USE_UNSTABLE_MANIFOLD
-    ! local variables used by unstable manifold correction
-    real(dp), dimension(model%general%ewn*model%general%nsn) :: umc_new_vec   
-    real(dp), dimension(model%general%ewn*model%general%nsn) :: umc_old_vec 
-    real(dp), dimension(model%general%ewn*model%general%nsn) :: umc_correction_vec
-    logical :: umc_continue_iteration
-    integer :: linearize_start
-
-    umc_correction_vec = 0
-    umc_new_vec = 0
-    umc_old_vec = 0
-#endif
 
     if (model%geometry%empty) then
 
@@ -300,23 +276,6 @@ contains
 
           first_p = .false.
 
-!TODO - Is this option ever used?  If so, then replace the ifdef with a logical option?
-#ifdef USE_UNSTABLE_MANIFOLD
-          linearize_start = 1
-          call linearize_2d(umc_new_vec, linearize_start, model%geometry%thck)
-          linearize_start = 1
-          call linearize_2d(umc_old_vec, linearize_start, model%thckwk%oldthck2)
-          umc_continue_iteration = unstable_manifold_correction(umc_new_vec, umc_old_vec, &
-                                                                umc_correction_vec, size(umc_correction_vec),&
-                                                                tol)
-          !Only the old thickness might change as a result of this call
-           linearize_start = 1
-           call delinearize_2d(umc_old_vec, linearize_start, model%thckwk%oldthck2)
-          
-          if (umc_continue_iteration) then
-            exit
-          end if
-#else
           ! thk_scale = 2000 m (= thk0 in old Glimmer); this term scales the residual
           residual = maxval( abs(model%geometry%thck-model%thckwk%oldthck2) * (1.0d0/thk_scale) )
 
@@ -325,7 +284,6 @@ contains
           end if
 
           model%thckwk%oldthck2 = model%geometry%thck
-#endif
 
        end do   ! Picard iteration
 

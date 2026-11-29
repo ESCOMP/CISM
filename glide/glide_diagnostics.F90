@@ -29,7 +29,7 @@ module glide_diagnostics
   ! subroutines for computing various useful diagnostics
   ! Author: William Lipscomb
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only: iulog, eps11
   use glimmer_log
   use glide_types
@@ -98,7 +98,7 @@ contains
 
     ! local variables
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
 
     !-----------------------------------------------------------------
     ! Given dt_diag, compute the interval ndiag of diagnostic output.
@@ -212,7 +212,7 @@ contains
     real(dp), dimension(model%general%upn, model%general%ewn, model%general%nsn) ::  &
          local_energy           ! internal energy (J) per layer in a column
 
-    character(len=100) :: message
+    character(len=msg_length) :: message
     
     ! Note: cell_area is copied here from model%geometry%cell_area
     ! cell_area = dew*dns by default; optionally scaled to account for grid distortion

@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glad_main
 
   ! This module provides an interface to GCMs in the case where fields have already been
@@ -36,7 +32,7 @@ module glad_main
   !
   ! This only provides code for the SMB case, not for the PDD case.
 
-  use glimmer_global, only: dp, fname_length
+  use glimmer_global, only: dp, fname_length, msg_length
   use glad_type
   use glimmer_physcon, only: hours2seconds, set_year_length
   use glimmer_config
@@ -248,7 +244,8 @@ contains
 
     type(glad_params) , intent(inout)        :: params          !> parameters to be set
     integer           , intent(in)           :: instance_index  !> index of current ice sheet instance
-    character(len=*)  , intent(in), optional :: gcm_restart_file ! restart filename for a GCM restart (ignored if not doing a restart)
+    character(len=*)  , intent(in), optional :: gcm_restart_file ! restart filename for a GCM restart (ignored if not doing a
+                                                                 ! restart)
     integer           , intent(in), optional :: my_forcing_start_time
     logical           , intent(in), optional :: test_coupling   !> if true, force frequent coupling for testing purposes
 
@@ -650,7 +647,7 @@ contains
     real(dp),dimension(:,:,:),allocatable :: thermal_forcing_haloed
 
     logical :: icets
-    character(250) :: message
+    character(len=msg_length) :: message
 
     integer :: av_start_time  ! value of time from the last occasion averaging was restarted (hours)
 

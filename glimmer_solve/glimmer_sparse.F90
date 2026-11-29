@@ -24,16 +24,12 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glimmer_sparse
 
   ! This module used to be a wrapper for the umfpack and pardiso solvers.
   ! These have been removed, and now it is just a wrapper for the slap solver.
 
-  use glimmer_global, only: dp
+  use glimmer_global, only: dp, msg_length
   use glimmer_paramets, only: iulog
   use glimmer_sparse_type
   use glimmer_sparse_slap
@@ -377,7 +373,7 @@ contains
         integer :: lunit
         integer :: i
 
-        character(512) :: message
+        character(len=msg_length) :: message
         character(128) :: errfname
         character(256) :: errdesc
 

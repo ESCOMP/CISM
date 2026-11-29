@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module gcm_to_cism_glint
 
   ! This module demonstrates the use of the Glint interface. 
@@ -121,7 +117,8 @@ type gcm_to_cism_type
   real(dp),dimension(:,:),   allocatable :: grofi    ! ice runoff (calving) flux (kg/m^2/s)
   real(dp),dimension(:,:),   allocatable :: grofl    ! ice runoff (liquid) flux (kg/m^2/s)
   real(dp),dimension(:,:),   allocatable :: ice_sheet_grid_mask    ! mask of ice sheet grid coverage
-  real(dp),dimension(:,:),   allocatable :: icemask_coupled_fluxes ! mask of ice sheet grid coverage where we are potentially sending non-zero fluxes
+  real(dp),dimension(:,:),   allocatable :: icemask_coupled_fluxes ! mask of ice sheet grid coverage where we are potentially
+                                                                   ! sending non-zero fluxes
 
   integer :: glc_nec ! , parameter :: glc_nec = 10               ! number of elevation classes
 
@@ -134,7 +131,6 @@ type gcm_to_cism_type
   logical :: output_flag                    ! true if outputs have been set
 
   ! from glint_commandline.F90:
-  character(len=5000)         :: commandline_history       !< complete command line
   character(len=fname_length), dimension(:), allocatable :: &
                                  commandline_configname    !< name of ice sheet configuration file(s)
   character(len=fname_length) :: commandline_configname_scalar  !< name of ice sheet config files, concatenated in one string
@@ -172,7 +168,6 @@ subroutine g2c_glint_init(g2c)
   g2c%which_gcm = 1
 
   call glint_GetCommandline()
-  g2c%commandline_history =  commandline_history         !< complete command line
 
   num_icesheet_config = size(commandline_configname)
   allocate(g2c%commandline_configname(num_icesheet_config))

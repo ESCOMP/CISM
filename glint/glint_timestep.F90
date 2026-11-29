@@ -1,6 +1,3 @@
-#ifdef CPRIBM
-@PROCESS ALIAS_SIZE(107374182)
-#endif
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !                                                             
 !   glint_timestep.F90 - part of the Community Ice Sheet Model (CISM)  
@@ -26,10 +23,6 @@
 !   along with CISM. If not, see <http://www.gnu.org/licenses/>.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
 
 #include "glide_mask.inc"
 

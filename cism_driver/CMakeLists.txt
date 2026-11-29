@@ -5,7 +5,7 @@ include_directories (${CISM_BINARY_DIR}/include  ${PYTHON_INC_DIR})
 
 link_directories (${CISM_HDF5_LIB_DIR} ${PYTHON_LIB_DIR} )
 
-# DMR 6/2/14 -- Moved simple_forcing.F90 and testsfg.F90 to the glimmercismfortran lib.
+# eismint_forcing.F90 is built into the glimmercismfortran library (see the top-level CMakeLists.txt).
 # These are local source files needed to make the cism_driver executable and CISM front-end
 add_executable(cism_driver cism_driver.F90 cism_front_end.F90 gcm_cism_interface.F90
                gcm_to_cism_glint.F90)

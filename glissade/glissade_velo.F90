@@ -24,11 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-!TODO - Are all these includes needed?
-#ifdef HAVE_CONFIG_H 
-#include "config.inc" 
-#endif
-
 module glissade_velo
 
     ! Driver for Glissade velocity solvers

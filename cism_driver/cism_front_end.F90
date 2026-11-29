@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module cism_front_end
   ! The CISM front-end is used to connect both the standalone driver
   ! (cism_driver) or the CISM interface to CESM (cism_cesm_interface),
@@ -193,7 +189,8 @@ subroutine cism_run_glide(model)
 
       ! Increment time step
       time = time + model%numerics%tinc
-      model%numerics%time = time  ! TODO This is redundant with what is happening in glide, but this is needed for forcing to work properly.
+      model%numerics%time = time  ! TODO This is redundant with what is happening in glide, but this is needed for forcing to work
+                                  ! properly.
 
       call t_startf('tstep')
 
@@ -265,7 +262,7 @@ subroutine set_eismint_forcing_glide(model, time)
 
   use glimmer_global, only: dp
   use glide_types, only: glide_global_type
-  use eismint_forcing, only: eismint_massbalance, eismint_surftemp, eismint_exact_forcing
+  use eismint_forcing, only: eismint_massbalance, eismint_surftemp
 
   implicit none
 
@@ -276,9 +273,6 @@ subroutine set_eismint_forcing_glide(model, time)
                            model%climate%acab)
   call eismint_surftemp(eismint_climate, time, model%numerics%dew, model%parallel, &
                         model%geometry%thck, model%climate%artm)
-
-  ! exact verification test (Glide only)
-  call eismint_exact_forcing(eismint_climate, model, time)
 
 end subroutine set_eismint_forcing_glide
 
@@ -323,9 +317,6 @@ subroutine cism_init_glissade(model)
 
   ! This call is needed only if running the EISMINT test cases
   call eismint_initialise(eismint_climate,config)
-  if (eismint_climate%eismint_type == 4) then
-     call write_log('The EXACT verification test is supported for the Glide dycore only', GM_FATAL)
-  endif
 
   call glissade_initialise(model)
 
@@ -436,7 +427,8 @@ subroutine cism_run_glissade(model)
 
       ! Increment time step
       time = time + model%time%tinc
-      model%time%time = time  ! TODO This is redundant with what is happening in glissade, but this is needed for forcing to work properly.
+      model%time%time = time  ! TODO This is redundant with what is happening in glissade, but this is needed for forcing to work
+                              ! properly.
 
       call t_startf('tstep')
       call glissade_tstep(model,time)

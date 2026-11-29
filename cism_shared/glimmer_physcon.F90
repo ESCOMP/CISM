@@ -25,10 +25,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 !> Contains physical constants required by the ice model.
 module glimmer_physcon
 
@@ -56,7 +52,7 @@ module glimmer_physcon
                                          
   real(dp),parameter :: pi = 3.14159265358979d0  !< Value of \f$\pi\f$.
   real(dp),parameter :: rhow = 1000.0d0          !< The density of fresh water (kg m<SUP>-3</SUP>)  
-  real(dp),parameter :: rearth  = 6.37122d6      ! radius of earth (m)  
+  real(dp),parameter :: rearth  = 6.37122d6      !< radius of earth (m)
 
   !Note: The following are not declared as parameters, because the default values can be overridden in the config file.
   !      This may be desirable for test problems such as MISMIP that specify values different from CISM's default values. 
@@ -86,8 +82,9 @@ module glimmer_physcon
   real(dp),parameter :: celsius_to_kelvin = 273.15d0  !< Note: Not quite equal to trpt
   real(dp),parameter :: rhom = 3300.0d0          !< The density of magma(?) (kg m<SUP>-3</SUP>) 
   real(dp),parameter :: rhos = 2600.0d0          !< The density of solid till (kg m$^{-3}$) 
-  real(dp),parameter :: actenh = 139.0d3         !< Activation energy in Glen's flow law for \f$T^{*}\geq263\f$K. (J mol<SUP>-1</SUP>)
-  real(dp),parameter :: actenl = 60.0d3          !< Activation energy in Glen's flow law for \f$T^{*}<263\f$K. (J mol<SUP>-1</SUP>)  
+  real(dp),parameter :: actenh = 139.0d3         !< Activation energy in Glen's flow law for \f$T^{*}\geq263\f$K.
+                                                 ! (J mol<SUP>-1</SUP>)
+  real(dp),parameter :: actenl = 60.0d3          !< Activation energy in Glen's flow law for \f$T^{*}<263\f$K. (J mol<SUP>-1</SUP>)
   real(dp),parameter :: arrmlh = 1.733d3         !< Constant of proportionality in Arrhenius relation
                                                  !< in \texttt{patebudd}, for \f$T^{*}\geq263\f$K.
                                                  !< (Pa<SUP>-3</SUP> s<SUP>-1</SUP>) 
@@ -97,7 +94,8 @@ module glimmer_physcon
   real(dp),parameter :: gascon = 8.314d0         !< The gas ideal constant \f$R\f$ (J mol<SUP>-1</SUP> K<SUP>-1</SUP>)
   real(dp),parameter :: coni = 2.1d0             !< Thermal conductivity of ice (W m<SUP>-1</SUP> K<SUP>-1</SUP>)
   real(dp),parameter :: pmlt = 9.7456d-8         !< Factor for dependence of melting point on pressure (K Pa<SUP>-1</SUP>)
-  real(dp),parameter :: cpw = 3974.d0            !< Specific heat of seawater (J/kg/deg); value from Table 4 of Asay-Davis et al. (2016)
+  real(dp),parameter :: cpw = 3974.d0            !< Specific heat of seawater (J/kg/deg);
+                                                 ! value from Table 4 of Asay-Davis et al. (2016)
 
   !< Next two values are from the Ocean Water Freezing Point Calculator,
   !< http://www.csgnetwork.com/h2ofreezecalc.html (25 Nov. 2014)
@@ -111,7 +109,7 @@ module glimmer_physcon
 
   ! Time conversions
   ! Note: days_in_year, years2hours and hours2years are used by the GCM coupling layers
-  !       (GLAD and Glint), which reset them at runtime by calling set_year_length.
+  !       (Glad and Glint), which reset them at runtime by calling set_year_length.
   real(dp),parameter :: scyr = 31536000.d0       !< Number of seconds in a year of exactly 365 days
   real(dp),parameter :: scday = 86400.d0         !< Number of seconds in a day
   real(dp),parameter :: days2hours = 24.d0       !< Days to hours conversion factor
@@ -119,7 +117,6 @@ module glimmer_physcon
   integer  :: days_in_year = 360                 !< The number of days in a year
   real(dp) :: years2hours = 24.d0*360.d0         !< Years to hours conversion factor
   real(dp) :: hours2years = 1.d0/(24.d0*360.d0)  !< Hours to years conversion factor
-
 
 contains
 

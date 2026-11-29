@@ -24,22 +24,13 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glint_mbal
 
   use glimmer_global, only: dp
   use glint_pdd
   use glint_daily_pdd
 
-! The USE_ENMABAL option is *not* suppported
-#ifdef USE_ENMABAL  
-  use smb_mecons  ! might exist somewhere, but not part of a Glint release
-#else
   use glint_ebm   ! dummy wrapper
-#endif
 
   implicit none
 

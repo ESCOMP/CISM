@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 !> module for calculating zeroth order Kelvin functions and their derivatives.
 !! Both single and double precision versions are provided
 !!
