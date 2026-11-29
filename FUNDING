@@ -1,9 +1,14 @@
 
-The development of CISM has been supported by the following U.K. and U.S. funding agencies:
+CISM is developed primarily at the NSF National Center for Atmospheric Research, which is a major
+facility sponsored by the National Science Foundation under Cooperative Agreement No. 1852977.
+CISM computing and data storage resources, including the Derecho supercomputer (doi:10.5065/qx9a-pg09),
+are provided by the Computational and Information Systems Laboratory (CISL) at NSF NCAR.
+
+Earlier CISM development was supported by the following U.K. and U.S. funding agencies:
 
 Agency, Country                                         Program
 ----------------                                        ------------
-National Environmental Research Council, U.K.           Centre for Polar and Ocean Modelling
+Natural Environment Research Council, U.K.              Centre for Polar and Ocean Modelling
 National Science Foundation, U.S.                       Office of Polar Programs
 Department of Energy, U.S.                              Biological and Environmental Research
 Department of Energy, U.S.                              Advanced Scientific Computing Research
