@@ -817,6 +817,70 @@ contains
 
 !****************************************************************************
 
+  subroutine index_sort(array, index)
+
+    ! Index sort: returns index such that array(index(1)) <= array(index(2)) <= ... <= array(index(n)).
+    ! array is not changed. The sort is stable: entries with equal values keep their original order.
+    ! The method is a bottom-up (non-recursive) merge sort: sorted runs of length 1, 2, 4, ... are
+    !  merged pairwise, using a work array, until one run covers the whole array.
+
+    use glimmer_log
+
+    real(dp), dimension(:), intent(in) :: array   ! values to be sorted
+    integer,  dimension(:), intent(out) :: index  ! indices of the values, from lowest to highest value
+
+    integer, dimension(size(array)) :: work
+    integer :: n, width, lo, mid, hi, i, j, k
+
+    n = size(array)
+    if (size(index) /= n) then
+       call write_log('index_sort: array and index have different sizes', GM_FATAL, __FILE__, __LINE__)
+    endif
+
+    do i = 1, n
+       index(i) = i
+    enddo
+
+    width = 1
+    do while (width < n)
+       lo = 1
+       do while (lo + width <= n)
+          ! merge the sorted runs index(lo:mid) and index(mid+1:hi)
+          mid = lo + width - 1
+          hi = min(lo + 2*width - 1, n)
+          i = lo
+          j = mid + 1
+          k = lo
+          do while (i <= mid .and. j <= hi)
+             if (array(index(j)) < array(index(i))) then   ! take from the left run on ties (stable)
+                work(k) = index(j)
+                j = j + 1
+             else
+                work(k) = index(i)
+                i = i + 1
+             endif
+             k = k + 1
+          enddo
+          do while (i <= mid)
+             work(k) = index(i)
+             i = i + 1
+             k = k + 1
+          enddo
+          do while (j <= hi)
+             work(k) = index(j)
+             j = j + 1
+             k = k + 1
+          enddo
+          index(lo:hi) = work(lo:hi)
+          lo = lo + 2*width
+       enddo
+       width = 2*width
+    enddo
+
+  end subroutine index_sort
+
+!****************************************************************************
+
 end module glimmer_utils
 
 !**************************************************************************** 

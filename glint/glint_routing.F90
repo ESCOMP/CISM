@@ -29,6 +29,7 @@ module glint_routing
 
   use glimmer_global,only: dp
   use glimmer_paramets, only: iulog
+  use glimmer_utils, only: index_sort
   
   implicit none
 
@@ -258,7 +259,7 @@ contains
       enddo
     enddo
 
-    call indexx(vect,ind)
+    call index_sort(vect,ind)
 
     do k=1,nn
       sorted(k,1)=floor(real(ind(k)-1)/real(ny))+1
@@ -270,109 +271,6 @@ contains
     enddo
     
   end subroutine heights_sort
-
-  !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-  !
-  ! The following two subroutines perform an index-sort of an array. 
-  ! They are a GPL-licenced replacement for the Numerical Recipes routine indexx. 
-  ! They are not derived from any NR code, but are based on a quicksort routine by
-  ! Michael Lamont (http://linux.wku.edu/~lamonml/kb.html), originally written
-  ! in C, and issued under the GNU General Public License. The conversion to 
-  ! Fortran 90, and modification to do an index sort was done by Ian Rutt.
-  !
-  !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-  subroutine indexx(array,index)
-
-    use glimmer_log
-
-    ! Performs an index sort of \texttt{array} and returns the result in
-    ! \texttt{index}. The order of elements in \texttt{array} is unchanged.
-    !
-    ! This is a GPL-licenced replacement for the Numerical Recipes routine indexx. 
-    ! It is not derived from any NR code, but are based on a quicksort routine by
-    ! Michael Lamont (http://linux.wku.edu/~lamonml/kb.html), originally written
-    ! in C, and issued under the GNU General Public License. The conversion to 
-    ! Fortran 90, and modification to do an index sort was done by Ian Rutt.
-
-    real(dp),dimension(:), pointer :: array ! Array to be indexed.
-    integer, dimension(:), pointer :: index ! Index of elements of \texttt{array}.
-    integer :: i
-
-    if (size(array) /= size(index)) then
-      call write_log('ERROR: INDEXX size mismatch.',GM_FATAL,__FILE__,__LINE__)
-    endif
-
-    do i=1,size(index)
-       index(i)=i
-    enddo
-
-    call q_sort_index(array,index,1,size(array))
-
-  end subroutine indexx
-
-!==============================================================
-
-  recursive subroutine q_sort_index(numbers,index,left,right)
-
-    ! This is the recursive subroutine actually used by \texttt{indexx}. 
-    !
-    ! This is a GPL-licenced replacement for the Numerical Recipes routine indexx. 
-    ! It is not derived from any NR code, but are based on a quicksort routine by
-    ! Michael Lamont (http://linux.wku.edu/~lamonml/kb.html), originally written
-    ! in C, and issued under the GNU General Public License. The conversion to 
-    ! Fortran 90, and modification to do an index sort was done by Ian Rutt.
-
-    implicit none
-
-    real(dp),dimension(:), pointer :: numbers ! Numbers being sorted
-    integer, dimension(:), pointer :: index   ! Returned index
-    integer :: left, right           ! Limit of sort region
-
-    integer :: ll,rr
-    integer :: pv_int,l_hold, r_hold,pivpos
-    real(dp) :: pivot
-
-    ll=left
-    rr=right
-
-    l_hold = ll
-    r_hold = rr
-    pivot = numbers(index(ll))
-    pivpos=index(ll)
-
-    do
-       if (.not.(ll < rr)) exit
-
-       do 
-          if  (.not.((numbers(index(rr)) >= pivot) .and. (ll < rr))) exit
-          rr=rr-1
-       enddo
-
-       if (ll /= rr) then
-          index(ll) = index(rr)
-          ll=ll+1
-       endif
-
-       do
-          if (.not.((numbers(index(ll)) <= pivot) .and. (ll < rr))) exit
-          ll=ll+1
-       enddo
-
-       if (ll /= rr) then
-          index(rr) = index(ll)
-          rr=rr-1
-       endif
-    enddo
-
-    index(ll) = pivpos
-    pv_int = ll
-    ll = l_hold
-    rr = r_hold
-    if (ll < pv_int)  call q_sort_index(numbers, index,ll, pv_int-1)
-    if (rr > pv_int)  call q_sort_index(numbers, index,pv_int+1, rr)
-
-  end subroutine q_sort_index
 
 end module glint_routing
 

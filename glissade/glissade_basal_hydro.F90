@@ -36,7 +36,7 @@ module glissade_basal_hydro
    use glimmer_paramets, only: iulog, eps11, eps08
    use glimmer_physcon, only: rhoi, rhow, lhci, grav, scyr
    use glimmer_log
-   use glimmer_utils, only: point_diag
+   use glimmer_utils, only: point_diag, index_sort
    use glissade_types
    use cism_parallel, only: main_task, this_rank, nhalo, parallel_type, &
         parallel_halo, parallel_global_sum
@@ -1317,10 +1317,9 @@ module glissade_basal_hydro
     ! The resulting 'ind' vector contains the k index for each cell, arranged from lowest to highest.
     ! E.g., if the lowest-ranking cell has k = 5 and the highest-ranking cell has k = 50,
     !  then ind(1) = 5 and ind(nlocal) = 50.
-    ! Note: For a large problem with a small number of processors, the code can fail here
-    !       because of too much recursion.
+    ! Cells with equal values keep the order in which they appear in vect.
 
-    call indexx(vect, ind)
+    call index_sort(vect, ind)
 
     ! Fill the sorted_ij array with the i and j values of each cell.
     ! Note: These are the i and j values we would have if there were no halo cells.
@@ -1975,112 +1974,6 @@ module glissade_basal_hydro
     endif  ! global_halo_sum > 0
 
   end subroutine route_flux_to_margin_or_halo_integer8
-
-!==============================================================
-
-  !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-  !
-  ! The following two subroutines perform an index-sort of an array.
-  ! They are a GPL-licenced replacement for the Numerical Recipes routine indexx.
-  ! They are not derived from any NR code, but are based on a quicksort routine by
-  ! Michael Lamont (http://linux.wku.edu/~lamonml/kb.html), originally written
-  ! in C, and issued under the GNU General Public License. Ian Rutt did the conversion
-  ! to Fortran 90 and modified the algorithm to do an index sort.
-  !
-  !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-  subroutine indexx(array, index)
-
-    !> Performs an index sort of \texttt{array} and returns the result in
-    !> \texttt{index}. The order of elements in \texttt{array} is unchanged.
-    !>
-    !> This is a GPL-licenced replacement for the Numerical Recipes routine indexx.
-    !> It is not derived from any NR code, but are based on a quicksort routine by
-    !> Michael Lamont (http://linux.wku.edu/~lamonml/kb.html), originally written
-    !> in C, and issued under the GNU General Public License. The conversion to
-    !> Fortran 90, and modification to do an index sort was done by Ian Rutt.
-
-    real(dp),dimension(:) :: array !> Array to be indexed.
-    integer, dimension(:) :: index !> Index of elements of \texttt{array}.
-    integer :: i
-
-    if (size(array) /= size(index)) then
-       call write_log('ERROR: INDEXX size mismatch.',GM_FATAL,__FILE__,__LINE__)
-    endif
-
-    do i = 1,size(index)
-       index(i) = i
-    enddo
-
-    call q_sort_index(array, index, 1, size(array))
-
-  end subroutine indexx
-
-!==============================================================
-
-  recursive subroutine q_sort_index(numbers, index, left, right)
-
-    !> This is the recursive subroutine actually used by \texttt{indexx}.
-    !>
-    !> This is a GPL-licenced replacement for the Numerical Recipes routine indexx.
-    !> It is not derived from any NR code, but are based on a quicksort routine by
-    !> Michael Lamont (http://linux.wku.edu/~lamonml/kb.html), originally written
-    !> in C, and issued under the GNU General Public License. The conversion to
-    !> Fortran 90, and modification to do an index sort was done by Ian Rutt.
-    !>
-    !> Note: For a large problem with a small number of processors, the code can
-    !        fail here with a seg fault because there is too much recursion.
-
-    implicit none
-
-    real(dp),dimension(:) :: numbers !> Numbers being sorted
-    integer, dimension(:) :: index   !> Returned index
-    integer :: left, right           !> Limit of sort region
-
-    integer :: ll, rr
-    integer :: pv_int, l_hold, r_hold, pivpos
-    real(dp) :: pivot
-
-    ll = left
-    rr = right
-
-    l_hold = ll
-    r_hold = rr
-    pivot = numbers(index(ll))
-    pivpos = index(ll)
-
-    do
-       if (.not.(ll < rr)) exit
-
-       do
-          if  (.not.((numbers(index(rr)) >= pivot) .and. (ll < rr))) exit
-          rr = rr - 1
-       enddo
-
-       if (ll /= rr) then
-          index(ll) = index(rr)
-          ll = ll + 1
-       endif
-
-       do
-          if (.not.((numbers(index(ll)) <= pivot) .and. (ll < rr))) exit
-          ll = ll + 1
-       enddo
-
-       if (ll /= rr) then
-          index(rr) = index(ll)
-          rr = rr - 1
-       endif
-    enddo
-
-    index(ll) = pivpos
-    pv_int = ll
-    ll = l_hold
-    rr = r_hold
-    if (ll < pv_int)  call q_sort_index(numbers, index,ll, pv_int-1)
-    if (rr > pv_int)  call q_sort_index(numbers, index,pv_int+1, rr)
-
-  end subroutine q_sort_index
 
 !==============================================================
 
