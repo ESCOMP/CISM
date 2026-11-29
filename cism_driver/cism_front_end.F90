@@ -262,7 +262,7 @@ subroutine set_eismint_forcing_glide(model, time)
 
   use glimmer_global, only: dp
   use glide_types, only: glide_global_type
-  use eismint_forcing, only: eismint_massbalance, eismint_surftemp, eismint_exact_forcing
+  use eismint_forcing, only: eismint_massbalance, eismint_surftemp
 
   implicit none
 
@@ -273,9 +273,6 @@ subroutine set_eismint_forcing_glide(model, time)
                            model%climate%acab)
   call eismint_surftemp(eismint_climate, time, model%numerics%dew, model%parallel, &
                         model%geometry%thck, model%climate%artm)
-
-  ! exact verification test (Glide only)
-  call eismint_exact_forcing(eismint_climate, model, time)
 
 end subroutine set_eismint_forcing_glide
 
@@ -320,9 +317,6 @@ subroutine cism_init_glissade(model)
 
   ! This call is needed only if running the EISMINT test cases
   call eismint_initialise(eismint_climate,config)
-  if (eismint_climate%eismint_type == 4) then
-     call write_log('The EXACT verification test is supported for the Glide dycore only', GM_FATAL)
-  endif
 
   call glissade_initialise(model)
 

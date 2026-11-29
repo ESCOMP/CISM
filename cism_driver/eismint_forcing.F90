@@ -51,8 +51,6 @@ module eismint_forcing
      !> \item[{\bf 1}] EISMINT-1 fixed margin
      !> \item[{\bf 2}] EISMINT-1 moving margin
      !> \item[{\bf 3}] EISMINT-2
-     !> \item[{\bf 4}] Exact verification (not EISMINT but has similar climate parameters);
-     !>                  Glide only
      !> \end{description}
 
      ! NOTE: The initial nmsb values in the declarations below are appropriate
@@ -195,22 +193,6 @@ contains
        return
     end if
     
-    !exact verification
-    !TODO - Is this test still supported?
-
-    call GetSection(config,section,'EXACT')
-    if (associated(section)) then
-       eismint_climate%eismint_type = 4
-       dummy=>NULL()
-       call GetValue(section,'temperature',dummy,2)
-       if (associated(dummy)) then
-           eismint_climate%airt = dummy
-           deallocate(dummy)
-           dummy=>NULL()
-       end if
-       return
-    end if
-
     ! Other tests (DOME-TEST, ISMIP-HOM-TEST, etc.) do not require
     ! EISMINT-type input parameters.
 
@@ -298,7 +280,6 @@ contains
   subroutine eismint_massbalance(eismint_climate, time, dew, parallel, acab)
 
     ! calculate eismint mass balance
-    ! Note: For eismint_type = 4 (exact verification), acab is set in eismint_exact_forcing.
 
     use glimmer_global, only : dp
     use glimmer_physcon, only : scyr
@@ -367,7 +348,6 @@ contains
   subroutine eismint_surftemp(eismint_climate, time, dew, parallel, thck, artm)
 
     ! calculate eismint air surface temperature
-    ! Note: For eismint_type = 4 (exact verification), see eismint_exact_forcing.
 
     use glimmer_global, only: dp
     use glimmer_physcon, only : pi
@@ -426,122 +406,4 @@ contains
 
   end subroutine eismint_surftemp
 
-  subroutine eismint_exact_forcing(eismint_climate, model, time)
-
-    ! set the forcing for the exact verification test (eismint_type = 4)
-    ! This test is supported for the Glide dycore only, since exact_surfmass
-    !  sets model%tempwk%compheat, part of the Glide temperature solver.
-
-    use glide_types, only: glide_global_type
-    implicit none
-
-    type(eismint_climate_type) :: eismint_climate         ! structure holding climate info
-    type(glide_global_type) :: model        ! model instance
-    real(dp), intent(in) :: time            ! current time
-
-    if (eismint_climate%eismint_type == 4) then
-       ! mass balance, then surface temperature (compheat)
-       call exact_surfmass(eismint_climate,model,time,1.d0,eismint_climate%airt(2))
-       call exact_surfmass(eismint_climate,model,time,0.d0,eismint_climate%airt(2))
-    endif
-
-  end subroutine eismint_exact_forcing
-  
-  !which_call - eismint_surftemp(0)/eismint_massbalance(1)/both(2)
-  !which_test - test f(0)/test g(1)/exact(2)
-
-  !Note: This subroutine is called only for eismint_climate%eismint_type = 4,
-  !      which is not currently supported.
-  !      It would need some changes to work for parallel runs; see eismint_surftemp above.
-
-  subroutine exact_surfmass(eismint_climate,model,time,which_call,which_test)
-
-    use glide_types, only: glide_global_type
-    use glimmer_physcon, only: scyr
-    use testsFG
-    implicit none
-
-    type(eismint_climate_type) :: eismint_climate             ! structure holding climate info
-    type(glide_global_type) :: model            ! model instance
-    real(dp), intent(in) :: time                ! current time
-    real(dp), intent(in) :: which_test          !  Which exact test (F=0, G=1)
-    real(dp), intent(in) :: which_call          !  0 = surface temp, 1 = mass balance
-    integer  :: ns,ew,lev,center
-
-    !verification
-    real(dp) ::  r, z, x, y                    !in variables
-    real(dp) ::  H, TT, U, w, Sig, M, Sigc        !out variables
-    real(dp) :: H_0
-
-    center = (model%general%ewn - 1) * 0.5
-
-    !TODO - Change which_call to an integer?
-    !       Modify for Glissade? (dissip has smaller vertical dimension)
-    if (which_call == 0 .or. which_call == 2) then
-
-        !point by point call to the function 
-        do ns = 1,model%general%nsn
-            do ew = 1,model%general%ewn
-                x = (ew - center)*model%numerics%dew
-                y = (ns - center)*model%numerics%dns
-                r = sqrt(x**2 + y**2)
-                do lev = 1, model%general%upn
-                    z = model%geometry%thck(ew,ns)*model%numerics%sigma(lev)
-                    !the function only returns values within the radius
-                    if(r>0.d0 .and. r<L) then
-                        if (which_test .eq. 0.d0) then
-                            call testF(r,z,H,TT,U,w,Sig,M,Sigc)
-                        else if (which_test == 1) then
-                            call testG(time,r,z,H,TT,U,w,Sig,M,Sigc)
-                        else if (which_test == 2) then
-                            !H_0 = H0
-                            H_0 = model%geometry%thck(center,center)
-                            !TT = 0.d0
-                            !WHL - For Glissade, dissip is defined only at levels 1:upn-1
-                            TT = model%temper%dissip(lev,ew,ns)
-                            call model_exact(time,r,z,model%geometry%thck(ew,ns),H_0,TT,U,w,Sig,M,Sigc)
-                        end if
-                        model%tempwk%compheat(lev,ew,ns) = -Sigc*SperA*1.0d6 ! (10^(-3) deg mK/a) (*10^3)
-                    else
-                        model%tempwk%compheat(lev,ew,ns) = 0.d0
-                    end if
-                end do
-            end do
-        end do
-
-    else if (which_call == 1 .or. which_call == 2) then
-
-        do ns = 1,model%general%nsn
-            do ew = 1,model%general%ewn
-                x = (ew - center)*model%numerics%dew
-                y = (ns - center)*model%numerics%dns
-                r = sqrt(x**2 + y**2)
-                z = model%geometry%thck(ew,ns)
-                !the function only returns values within the radius
-                if(r>0.d0 .and. r<L) then
-                    if (which_test == 0) then
-                        call testF(r,z,H,TT,U,w,Sig,M,Sigc)
-                    else if (which_test == 1) then
-                        call testG(time,r,z,H,TT,U,w,Sig,M,Sigc)
-                    else if (which_test == 2) then
-                        H_0 = H0 !H_0 = model%geometry%thck(center,center)
-                        TT = 0.d0 !TT = model%temper%dissip(lev,ew,ns)
-                        call model_exact(time,r,z,model%geometry%thck(ew,ns),H_0,TT,U,w,Sig,M,Sigc)
-                    end if
-                    model%climate%acab(ew,ns) = M  ! M from testsFG is in m/s, the internal unit of acab
-                else
-                    if(r .eq. 0.d0) then
-                        model%climate%acab(ew,ns) = 0.d0
-                        !model%climate%acab(ew,ns) = H0 - model%geometry%thck(center,center) !set it back to H0
-                    else
-                        model%climate%acab(ew,ns) = -0.1d0/scyr  ! outside the glacier, 0.1 m/yr ablation as specified in the paper
-                                                                 ! (converted to m/s)
-                    end if
-                end if
-            end do
-        end do
-    end if
-
-  end subroutine exact_surfmass
-  
 end module eismint_forcing
