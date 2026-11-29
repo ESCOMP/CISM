@@ -109,11 +109,11 @@ contains
   end subroutine glimmer_set_path
 
   !> append path to working dir
-  character(200) function process_path(path)
+  character(fname_length) function process_path(path)
 
     character(*),intent(in) :: path !< the path to be appended
 
-    character(200) :: alpath
+    character(fname_length) :: alpath
 
     alpath=adjustl(path)
 

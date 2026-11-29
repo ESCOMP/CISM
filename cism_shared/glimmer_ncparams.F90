@@ -33,7 +33,7 @@ module glimmer_ncparams
   ! written by Magnus Hagdorn, May 2004
 
   use glimmer_global, only: msg_length
-  use glimmer_ncdf, only: glimmer_nc_meta
+  use glimmer_ncdf, only: glimmer_nc_meta, config_string_len
 
   implicit none
     
@@ -42,7 +42,7 @@ module glimmer_ncparams
   public :: glimmer_nc_readparams, default_metadata, handle_output, handle_input, configstring
 
   type(glimmer_nc_meta),save :: default_metadata
-  character(10000) :: configstring
+  character(config_string_len) :: configstring
 
   logical :: verbose_ncparams = .false.
 

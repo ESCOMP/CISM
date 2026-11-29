@@ -131,7 +131,6 @@ type gcm_to_cism_type
   logical :: output_flag                    ! true if outputs have been set
 
   ! from glint_commandline.F90:
-  character(len=5000)         :: commandline_history       !< complete command line
   character(len=fname_length), dimension(:), allocatable :: &
                                  commandline_configname    !< name of ice sheet configuration file(s)
   character(len=fname_length) :: commandline_configname_scalar  !< name of ice sheet config files, concatenated in one string
@@ -169,7 +168,6 @@ subroutine g2c_glint_init(g2c)
   g2c%which_gcm = 1
 
   call glint_GetCommandline()
-  g2c%commandline_history =  commandline_history         !< complete command line
 
   num_icesheet_config = size(commandline_configname)
   allocate(g2c%commandline_configname(num_icesheet_config))

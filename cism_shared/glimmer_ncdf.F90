@@ -45,6 +45,9 @@ module glimmer_ncdf
   integer, parameter :: glimmer_nc_meta_len = 100
   !> maximum length for meta data
 
+  integer, parameter :: config_string_len = 10000
+  !> maximum length of the config file contents written to output files
+
   character(len=*), parameter :: glimmer_nc_mapvarname = 'mapping'
   !> name of the grid mapping variable
 
@@ -185,7 +188,7 @@ module glimmer_ncdf
      character(len=glimmer_nc_meta_len) :: source = ''       !> this string will hold the GLIMMER version
      character(len=glimmer_nc_meta_len) :: history = ''      !> netCDF file history string
      character(len=glimmer_nc_meta_len) :: comment = ''      !> some comments
-     character(len=10000) :: config = ''                     !> the contents of the glide config file
+     character(len=config_string_len)   :: config = ''       !> the contents of the config file
 
   end type glimmer_nc_meta
 
