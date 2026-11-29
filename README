@@ -1,16 +1,20 @@
 
 CISM README file:
-===================
+=================
 
-CISM is a land ice model designed to be used as part of an earth-system model 
-or as a stand-alone model. Full documentation can be found at:
-https://github.com/ESCOMP/cism-documentation-source
-And a pdf of the documentation can be found at:
-https://cism.github.io/data/cism_documentation_v2_1.pdf
+The Community Ice Sheet Model (CISM) is a land ice model that can be run as a
+standalone model or as part of an Earth system model.
+CISM is the dynamic ice sheet component of the Community Earth System Model
+(CESM; https://www.cesm.ucar.edu).
 
+CISM is developed on GitHub at https://github.com/ESCOMP/CISM.
+
+Documentation for CISM 2.1 can be found at https://cism.github.io/data/cism_documentation_v2_1.pdf.
+Updated documentation for CISM 3.0 is in preparation and will be included
+with the release of CESM 3.0 in 2027.
 
 Licensing:
-=========
+==========
 
 CISM is distributed under the Apache License, Version 2.0, with LLVM exceptions
 (SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception); see LICENSE in the main directory.
@@ -33,23 +37,23 @@ Mailing list:
 
 There are two mailing lists, one for general users and one for developers:
 
-1. The general user mailing list can be signed up for by sending an email to:
+1. To sign up for the general user mailing list, send an email to:
    cism-users+subscribe@googlegroups.com
 
-1. The developers mailing list can be signed up for by sending an email to:
+2. To sign up for the developers mailing list, send an email to:
    cism-devel+subscribe@googlegroups.com
 
 Note that because these lists are managed by GoogleGroups, they will *always* attempt to associate
-you with a Google email address. To insure that the email you would like to use is associated with the
-list, please make sure you entirely log out of any Google services before attempting to sign up for the
-mailing list. The sign-up process will require you to authenticate the email address you wish to use by
-taking you to a website where you will be prompted to enter that information.  
+you with a Google email address. To ensure that the email you would like to use is associated with the
+list, please log out of any Google services before attempting to sign up for the mailing list.
+The sign-up process will require you to authenticate the email address you wish to use by taking you
+to a website where you will be prompted to enter that information.
 
 
-Help with running CISM:
-=======================
+Help with building and running CISM:
+====================================
 
-For welp running CISM, contact the science or software liaison of the Land Ice Working Group:
+For help building and running CISM, contact the science or software liaison of the CESM Land Ice Working Group:
 science: Gunter Leguy (gunterl@ucar.edu)
 software: Kate Thayer-Calder (katec@ucar.edu)
 
@@ -57,15 +61,7 @@ software: Kate Thayer-Calder (katec@ucar.edu)
 Bug Reporting:
 ==============
 
-Pleae report unresolved problems using the bug reporting facility at the CISM Github website 
-(under "Issues"): https://github.com/cism/cism/issues
+Please report issues or problems using the Issues facility at the CISM GitHub website:
+https://github.com/ESCOMP/CISM/issues
 
-
-Building / Installing CISM:
-===========================
-
-For detailed instructions on how to install and build CISM, please see Chapter 2 of the users
-guide (available at: https://cism.github.io/data/cism_documentation_v2_1.pdf)
-
-
-last updated: 02/19/2021
+last updated: 11/29/2026
