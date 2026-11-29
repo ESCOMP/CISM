@@ -12,11 +12,20 @@ https://cism.github.io/data/cism_documentation_v2_1.pdf
 Licensing:
 =========
 
-CISM is issued under the Lesser GNU General Public Licence (see LICENSE in the main directory).
+CISM is distributed under the Apache License, Version 2.0, with LLVM exceptions
+(SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception); see LICENSE in the main directory.
+Earlier versions of CISM were distributed under the Lesser GNU General Public License, version 3 or later.
 
-Note that this licence DOES NOT APPLY to the SLAP linear algebra library, used by some
-single-processor solvers, which is included here in its own directory (./glimmer_solve/SLAP), and is in the public 
-domain.
+This license DOES NOT APPLY to the following third-party code included with CISM, which keeps its
+own terms:
+
+* glimmer_solve/SLAP: the SLAP sparse linear algebra library, used by some single-processor
+  solvers; public domain.
+* glimmer_solve/blas: reference BLAS routines from netlib (not compiled by CISM's build, which links a
+  system BLAS library); freely distributable.
+* cism_shared/cism_reprosum_mod.F90: reproducible sums, adapted from shr_reprosum_mod in E3SM;
+  3-Clause BSD license (see the file header).
+* utils/libgptl: the GPTL timing library (optional, not built by default); see utils/libgptl/COPYING.
 
 
 Mailing list:
