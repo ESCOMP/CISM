@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glint_mbal
 
   use glimmer_global, only: dp

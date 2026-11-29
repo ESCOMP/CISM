@@ -28,10 +28,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glissade_setup
 
   ! general routines for initialisation, etc, called from top-level glimmer subroutines

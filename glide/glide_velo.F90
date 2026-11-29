@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glide_velo
 
   !> Contains routines which handle various aspects of velocity in the model,

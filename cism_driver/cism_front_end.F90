@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module cism_front_end
   ! The CISM front-end is used to connect both the standalone driver
   ! (cism_driver) or the CISM interface to CESM (cism_cesm_interface),

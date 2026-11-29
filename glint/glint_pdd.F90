@@ -25,10 +25,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glint_pdd
 
   ! The Glint annual poe degree day mass-balance scheme.

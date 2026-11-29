@@ -30,10 +30,6 @@
 ! +                                                           +
 ! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glissade
 
   ! Driver for Glissade (parallel, higher-order) dynamical core

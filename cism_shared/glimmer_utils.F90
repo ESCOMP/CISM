@@ -25,10 +25,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 !> Module containing utility code for Glimmer and CISM
 !TODO - Move check_conformal and fix_bcs2d to Glint?  Used by glint_interp only.
 

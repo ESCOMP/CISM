@@ -28,10 +28,6 @@
 !  and switching between staggered and unstaggered grids.
 ! Also includes some functions previously used by the Glam dycore.
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 #include "glide_nan.inc"
 #include "glide_mask.inc"
 

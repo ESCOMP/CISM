@@ -24,10 +24,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 ! module for temperature calculations in the upper lithosphere
 
   !TODO - Test module glide_lithot (1D version) in parallel code.

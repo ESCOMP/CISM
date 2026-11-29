@@ -49,10 +49,6 @@
   ! NOTE: SI units are used throughout this module.
   !-----------------------------------------------------------------------------
 
-#ifdef HAVE_CONFIG_H
-#include "config.inc"
-#endif
-
 module glissade_therm
 
     use glimmer_global, only : dp 

@@ -29,10 +29,6 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-!!#ifdef HAVE_CONFIG_H
-!!#include "config.inc"
-!!#endif
-
 module glissade_calving
 
   use glissade_types
