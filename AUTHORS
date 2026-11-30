@@ -1,32 +1,66 @@
-The following authors (listed alphabetically) have contributed to this version of CISM.
-Affiliations shown with an asterisk (*) are no longer current.
+CISM authors
+============
 
-Erin Barker		Los Alamos National Laboratory (*)
-Tim Bocek               University of Montana, Missoula (*)
-Josh Campbell           University of Montana, Missoula (*)
-Katherine J. Evans      Oak Ridge National Laboratory
-Jeremy Fyke             Los Alamos National Laboratory (*)
-Glen Granzow            University of Montana, Missoula
-Magnus Hagdorn	        School of GeoSciences, University of Edinburgh
-Brian Hand              University of Montana, Missoula (*)
-Felix Hebeler           University of Zurich(*) 
-Matthew Hoffman         Los Alamos National Laboratory
-Jesse Johnson           University of Montana, Missoula
-Irina Kalashnikova      Sandia National Laboratories
-Gunter Leguy            Los Alamos National Laboratory (*), National Center for Atmospheric Research
-Jean-Francois Lemieux   New York University (*)
-William Lipscomb        Los Alamos National Laboratory (*), National Center for Atmospheric Research
-Daniel Martin		Lawrence Berkeley National Laboratory
-Jeffrey A. Nichols      Oak Ridge National Laboratory
-Ryan Nong               Sandia National Laboratories (*)
-Matthew R. Norman       Oak Ridge National Laboratory
-Tony Payne		University of Bristol
-Stephen Price           Los Alamos National Laboratory
-Doug Ranken		Los Alamos National Laboratory
-Ian Rutt		Dept. of Geography, Swansea University
-William Sacks           National Center for Atmospheric Research
-Andrew Salinger         Sandia National Laboratories
-James B. White III      Oak Ridge National Laboratory (*)
-Jon Wolfe               National Center for Atmospheric Research (*) 
-Patrick Worley          Oak Ridge National Laboratory
-Timothy Wylie           University of Montana, Missoula (*)
+Contributors to the current code
+--------------------------------
+
+The following people (listed alphabetically) contributed to code that is part of the current
+version of CISM. They are the "CISM contributors" named in the license header of each file.
+Affiliations are those at which each person contributed to CISM; an asterisk (*) marks an affiliation
+the person has since left.
+
+John Dukowicz               Los Alamos National Laboratory
+James Edwards               National Center for Atmospheric Research
+Katherine J. Evans          Oak Ridge National Laboratory
+Jeremy Fyke                 Los Alamos National Laboratory (*)
+Heiko Goelzer               Utrecht University (*), NORCE Norwegian Research Centre
+Glen Granzow                University of Montana, Missoula (*)
+Magnus Hagdorn              School of GeoSciences, University of Edinburgh (*)
+Matthew Hoffman             Los Alamos National Laboratory
+Jesse Johnson               University of Montana, Missoula
+Joseph H. Kennedy           Oak Ridge National Laboratory (*)
+Erik Kluzek                 National Center for Atmospheric Research
+Gunter Leguy                Los Alamos National Laboratory (*), National Center for Atmospheric Research
+William Lipscomb            Los Alamos National Laboratory (*), National Center for Atmospheric Research
+Brian Macpherson            University of Colorado, Boulder (*)
+Jeffrey A. Nichols          Oak Ridge National Laboratory
+Antony J. Payne             University of Bristol (*)
+Michele Petrini             NORCE Norwegian Research Centre (*), University of Padua
+Stephen Price               Los Alamos National Laboratory
+Sam Rabin                   National Center for Atmospheric Research
+Doug Ranken                 Los Alamos National Laboratory
+Ian Rutt                    University of Bristol (*), Swansea University (*)
+William Sacks               National Center for Atmospheric Research
+Katherine Thayer-Calder     National Center for Atmospheric Research
+Tim van den Akker           Utrecht University (*), Stockholm University
+James B. White III          Oak Ridge National Laboratory
+Jon Wolfe                   National Center for Atmospheric Research (*)
+Patrick Worley              Oak Ridge National Laboratory (*)
+
+
+Past contributors
+-----------------
+
+The following people (listed alphabetically) contributed to earlier versions of CISM.
+
+Erin Barker                 Los Alamos National Laboratory (*)
+Tim Bocek                   University of Montana, Missoula (*)
+Josh Campbell               University of Montana, Missoula (*)
+Stephen Cornford            University of Bristol
+Brian Hand                  University of Montana, Missoula (*)
+Felix Hebeler               University of Zurich (*)
+Irina Kalashnikova Tezaur   Sandia National Laboratories
+Jean-François Lemieux       New York University (*)
+Daniel Martin               Lawrence Berkeley National Laboratory
+Ryan Nong                   Sandia National Laboratories (*)
+Matthew R. Norman           Oak Ridge National Laboratory
+Andrew Salinger             Sandia National Laboratories
+Sarah Shannon               University of Bristol
+Timothy Wylie               University of Montana, Missoula (*)
+
+
+Code from other projects:
+- the incremental remapping scheme in glissade_remap, originally developed for the CICE sea ice model
+  by William Lipscomb, Elizabeth Hunke, John Dukowicz and John Baumgardner (Los Alamos National Laboratory);
+- the reproducible-sum scheme in cism_reprosum_mod, adapted from E3SM, by Patrick Worley
+  (Oak Ridge National Laboratory; 3-Clause BSD license).

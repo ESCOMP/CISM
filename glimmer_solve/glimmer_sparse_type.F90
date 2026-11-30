@@ -4,23 +4,24 @@
 !                                                              
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-!   Copyright (C) 2005-2018
+!   Copyright (C) 2005-2026
 !   CISM contributors - see AUTHORS file for list of contributors
 !
 !   This file is part of CISM.
+!   SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 !
-!   CISM is free software: you can redistribute it and/or modify it
-!   under the terms of the Lesser GNU General Public License as published
-!   by the Free Software Foundation, either version 3 of the License, or
-!   (at your option) any later version.
+!   Licensed under the Apache License, Version 2.0, with LLVM exceptions
+!   (the "License"); you may not use this file except in compliance with
+!   the License. A copy of the License is in the file LICENSE in the main
+!   CISM directory; the Apache License is also available at
 !
-!   CISM is distributed in the hope that it will be useful,
-!   but WITHOUT ANY WARRANTY; without even the implied warranty of
-!   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-!   Lesser GNU General Public License for more details.
+!       http://www.apache.org/licenses/LICENSE-2.0
 !
-!   You should have received a copy of the Lesser GNU General Public License
-!   along with CISM. If not, see <http://www.gnu.org/licenses/>.
+!   Unless required by applicable law or agreed to in writing, software
+!   distributed under the License is distributed on an "AS IS" BASIS,
+!   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+!   See the License for the specific language governing permissions and
+!   limitations under the License.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -213,192 +214,7 @@ contains
 
     is_row_format = matrix%row(matrix%order + 1) == matrix%nonzeros + 1
   end function
-!----------------------------------------------------------------------- 
-      subroutine coicsr (n,nnz,job,a,ja,ia,iwk)
-          use glimmer_global, only : dp
-          implicit none
-          integer,intent(in) :: n,nnz,job
-          real(dp),dimension(:),intent(inout) :: a
-          integer, dimension(:),intent(inout) :: ja,ia
-          integer, dimension(:),intent(inout) :: iwk
 
-          !Local
-          real(kind=dp) :: t,tnext
-          logical :: values
-          integer :: i,j,k,init,ipos,inext,jnext
-
-!------------------------------------------------------------------------
-! IN-PLACE coo-csr conversion routine.
-!------------------------------------------------------------------------
-! this subroutine converts a matrix stored in coordinate format into 
-! the csr format. The conversion is done in place in that the arrays 
-! a,ja,ia of the result are overwritten onto the original arrays.
-!------------------------------------------------------------------------
-! on entry:
-!--------- 
-! n	= integer. row dimension of A.
-! nnz	= integer. number of nonzero elements in A.
-! job   = integer. Job indicator. when job=1, the real values in a are
-!         filled. Otherwise a is not touched and the structure of the
-!         array only (i.e. ja, ia)  is obtained.
-! a	= real array of size nnz (number of nonzero elements in A)
-!         containing the nonzero elements 
-! ja	= integer array of length nnz containing the column positions
-! 	  of the corresponding elements in a.
-! ia	= integer array of length nnz containing the row positions
-! 	  of the corresponding elements in a.
-! iwk	= integer work array of length n+1 
-! on return:
-!----------
-! a
-! ja 
-! ia	= contains the compressed sparse row data structure for the 
-!         resulting matrix.
-! Note: 
-!-------
-!         the entries of the output matrix are not sorted (the column
-!         indices in each are not in increasing order) use coocsr
-!         if you want them sorted.
-!----------------------------------------------------------------------c
-!  Coded by Y. Saad, Sep. 26 1989                                      c
-!  Released under the LGPL   
-!       
-! Converted to F90 by JVJ -- 11/3/09
-!----------------------------------------------------------------------c
-!----------------------------------------------------------------------- 
-      values = (job .eq. 1) 
-! find pointer array for resulting matrix. 
-      do i=1,n+1
-         iwk(i) = 0
-      end do
-      do k=1,nnz
-         i = ia(k)
-         iwk(i+1) = iwk(i+1)+1
-      end do 
-!------------------------------------------------------------------------
-      iwk(1) = 1 
-      do i=2,n
-         iwk(i) = iwk(i-1) + iwk(i)
-      end do 
-!
-!     loop for a cycle in chasing process. 
-!
-      init = 1
-      k = 0
- 5    if (values) t = a(init)
-      i = ia(init)
-      j = ja(init)
-      ia(init) = -1
-!------------------------------------------------------------------------
- 6    k = k+1
-!     current row number is i.  determine  where to go. 
-      ipos = iwk(i)
-!     save the chased element. 
-      if (values) tnext = a(ipos)
-      inext = ia(ipos)
-      jnext = ja(ipos)
-!     then occupy its location.
-      if (values) a(ipos)  = t
-      ja(ipos) = j
-!     update pointer information for next element to come in row i. 
-      iwk(i) = ipos+1
-!     determine  next element to be chased,
-      if (ia(ipos) .lt. 0) goto 65
-      t = tnext
-      i = inext
-      j = jnext 
-      ia(ipos) = -1
-      if (k .lt. nnz) goto 6
-      goto 70
- 65   init = init+1
-      if (init .gt. nnz) goto 70
-      if (ia(init) .lt. 0) goto 65
-!     restart chasing --	
-      goto 5
- 70   do i=1,n 
-         ia(i+1) = iwk(i)
-      end do 
-      ia(1) = 1
-      return
-  end subroutine
-!----------------- end of coicsr ----------------------------------------
-
-
-!----------------------------------------------------------------------- 
-      subroutine coocsr(nrow,nnz,a,ir,jc,ao,jao,iao)
-          use glimmer_global, only : dp
-          implicit none
-          integer, intent(in) :: nrow,nnz
-          real(dp),dimension(:),intent(in) :: a
-          integer,dimension(:),intent(in) :: ir
-          integer,dimension(:),intent(in) :: jc
-          real(dp),dimension(:),intent(out) :: ao
-          integer, dimension(:),intent(out) :: jao
-          integer, dimension(:),intent(out) :: iao
-
-          ! Local
-          real(dp) :: x
-          integer :: i,k,j,k0,iad
-!----------------------j-------------------------------------------------
-!  Coordinate to Compressed Sparse Row 
-!  Written by Yousef Saad as part of SparseKit2
-!  Released under the LGPL
-! 
-! Converted to F90 by JVJ -- 10/21/09
-!----------------------------------------------------------------------- 
-! converts a matrix that is stored in coordinate format
-!  a, ir, jc into a row general sparse ao, jao, iao format.
-!
-! on entry:
-!--------- 
-! nrow	= dimension of the matrix 
-! nnz	= number of nonzero elements in matrix
-! a,
-! ir, 
-! jc    = matrix in coordinate format. a(k), ir(k), jc(k) store the nnz
-!         nonzero elements of the matrix with a(k) = actual real value of
-! 	  the elements, ir(k) = its row number and jc(k) = its column 
-!	  number. The order of the elements is arbitrary. 
-!
-! on return:
-!----------- 
-! ir 	is destroyed
-!
-! ao, jao, iao = matrix in general sparse matrix format with ao 
-! 	continung the real values, jao containing the column indices, 
-!	and iao being the pointer to the beginning of the row, 
-!	in arrays ao, jao.
-!------------------------------------------------------------------------
-      iao = 0
-! determine row-lengths.
-      do k=1, nnz
-         iao(ir(k)) = iao(ir(k))+1
-      end do
-! starting position of each row..
-      k = 1
-      do j=1,nrow+1
-         k0 = iao(j)
-         iao(j) = k
-         k = k+k0
-      end do
-! go through the structure  once more. Fill in output matrix.
-      do k=1, nnz
-         i = ir(k)
-         j = jc(k)
-         x = a(k)
-         iad = iao(i)
-         ao(iad) =  x
-         jao(iad) = j
-         iao(i) = iad+1
-      end do
-! shift back iao
-      do j=nrow,1,-1
-         iao(j+1) = iao(j)
-      end do
-      iao(1) = 1
-      return
-      end subroutine
-!------------- end of coocsr ------------------------------------------- 
   function is_column_format(matrix)
     type(sparse_matrix_type) :: matrix
     logical :: is_column_format

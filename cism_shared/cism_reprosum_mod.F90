@@ -1,3 +1,45 @@
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!
+!   cism_reprosum_mod.F90 - part of the Community Ice Sheet Model (CISM)
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!
+!   This module is adapted from shr_reprosum_mod in E3SM
+!   (https://github.com/E3SM-Project/E3SM, share/util/shr_reprosum_mod.F90);
+!   see the notes below. Unlike the rest of CISM, it is distributed under
+!   the 3-Clause BSD license of E3SM, reproduced here:
+!
+!   SPDX-License-Identifier: BSD-3-Clause
+!
+!   Copyright 2024, UChicago Argonne, LLC All Rights Reserved
+!
+!   Software Name: Energy Exascale Earth System Model (E3SM)
+!
+!   Redistribution and use in source and binary forms, with or without
+!   modification, are permitted provided that the following conditions are met:
+!
+!   1. Redistributions of source code must retain the above copyright notice, this
+!   list of conditions and the following disclaimer.
+!   2. Redistributions in binary form must reproduce the above copyright notice,
+!   this list of conditions and the following disclaimer in the documentation
+!   and/or other materials provided with the distribution.
+!   3. Neither the names of UChicago Argonne, LLC or the Department of Energy nor
+!   the names of its contributors may be used to endorse or promote products
+!   derived from this software without specific prior written permission.
+!
+!   THE SOFTWARE IS SUPPLIED "AS IS" WITHOUT WARRANTY OF ANY KIND.
+!
+!   NEITHER THE UNITED STATES GOVERNMENT, NOR THE UNITED STATES DEPARTMENT OF
+!   ENERGY, NOR UCHICAGO ARGONNE, LLC, NOR ANY OF THEIR EMPLOYEES, MAKES ANY
+!   WARRANTY, EXPRESS OR IMPLIED, OR ASSUMES ANY LEGAL LIABILITY OR RESPONSIBILITY
+!   FOR THE ACCURACY, COMPLETENESS, OR USEFULNESS OF ANY INFORMATION, DATA,
+!   APPARATUS, PRODUCT, OR PROCESS DISCLOSED, OR REPRESENTS THAT ITS USE WOULD
+!   NOT INFRINGE PRIVATELY OWNED RIGHTS.
+!
+!   E3SM was developed from CESM, which is public domain software.
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
 module cism_reprosum_mod
 !------------------------------------------------------------------------
 !

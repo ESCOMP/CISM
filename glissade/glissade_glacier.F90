@@ -4,23 +4,24 @@
 !                                                              
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-!   Copyright (C) 2005-2018
+!   Copyright (C) 2005-2026
 !   CISM contributors - see AUTHORS file for list of contributors
 !
 !   This file is part of CISM.
+!   SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 !
-!   CISM is free software: you can redistribute it and/or modify it
-!   under the terms of the Lesser GNU General Public License as published
-!   by the Free Software Foundation, either version 3 of the License, or
-!   (at your option) any later version.
+!   Licensed under the Apache License, Version 2.0, with LLVM exceptions
+!   (the "License"); you may not use this file except in compliance with
+!   the License. A copy of the License is in the file LICENSE in the main
+!   CISM directory; the Apache License is also available at
 !
-!   CISM is distributed in the hope that it will be useful,
-!   but WITHOUT ANY WARRANTY; without even the implied warranty of
-!   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-!   Lesser GNU General Public License for more details.
+!       http://www.apache.org/licenses/LICENSE-2.0
 !
-!   You should have received a copy of the Lesser GNU General Public License
-!   along with CISM. If not, see <http://www.gnu.org/licenses/>.
+!   Unless required by applicable law or agreed to in writing, software
+!   distributed under the License is distributed on an "AS IS" BASIS,
+!   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+!   See the License for the specific language governing permissions and
+!   limitations under the License.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -33,7 +34,7 @@ module glissade_glacier
     use glimmer_physcon, only: scyr, pi, rhow, rhoi
     use glissade_types
     use glimmer_log
-    use glimmer_utils, only: point_diag
+    use glimmer_utils, only: point_diag, index_sort
     use cism_parallel, only: main_task, this_rank, nhalo
 
     implicit none
@@ -117,11 +118,6 @@ contains
          glacier_mask                 ! = 1 for cells with glaciers (glacier_id > 0), else = 0
 
     type(parallel_type) :: parallel   ! info for parallel communication
-
-    !WHL - debug, for quicksort test
-!    integer, dimension(:), allocatable :: test_list
-!    integer ::  nlist
-!    real(sp) :: random
 
     ! Optional grid cell dimension correction
     ! Note: The following is an awkward way of dealing with the fact that for some of our glacier grids,
@@ -295,7 +291,7 @@ contains
           ! For example, suppose the initial list is (5, 9, 7, 6, 7, 10, 4, 1, 1, 3, 1).
           ! The sorted list would be (1, 1, 1, 3, 4, 5, 6, 7, 7, 9, 10).
 
-          call glacier_quicksort(glacier_list, 1, ncells_glacier)
+          call sort_glacier_list(glacier_list)
 
           if (verbose_glacier) then
              write(iulog,*) 'Sorted glacier IDs in ascending order'
@@ -308,19 +304,6 @@ contains
                 write(iulog,*) i, glacier_list(i)%indxi, glacier_list(i)%indxj, glacier_list(i)%id
              enddo
           endif
-
-!       WHL - Short list to test quicksort for integer arrays
-!       write(iulog,*) ' '
-!       write(iulog,*) 'Unsorted list:'
-!       nlist = 20
-!       allocate(test_list(nlist))
-!       do i = 1, nlist
-!          call random_number(random)
-!          test_list(i) = int(random*nlist) + 1
-!          write(iulog,*) i, random, test_list(i)
-!       enddo
-!       call quicksort(test_list, 1, nlist)
-!       write(iulog,*) 'Sorted list:', test_list(:)
 
           ! Now that the glacier IDs are sorted from low to high, count the glaciers
 
@@ -3446,92 +3429,25 @@ contains
 
 !****************************************************
 
-  recursive subroutine quicksort(A, first, last)
- 
-    ! Given an unsorted integer array, return an array with elements sorted from low to high.
-    ! Note: This is a template for a quicksort subroutine, but the subroutine actually called
-    !       is glacier_quicksort below.
+  subroutine sort_glacier_list(list)
+
+    ! Sort a list of glacier cells from low to high glacier ID (list%id).
+    ! The i and j indices of each cell move with its ID.
+    ! Cells with the same ID keep their original order (index_sort is stable).
+    ! Note: The IDs are converted to real(dp) for index_sort; this is exact for integer IDs.
 
     implicit none
 
-    ! input/output arguments
-    integer, dimension(:), intent(inout) :: A
-    integer, intent(in) :: first, last
- 
-    ! local arguments
-    integer :: temp
-    integer :: pivot
-    integer :: i, j
+    type(glacier_info), dimension(:), intent(inout) :: list   ! list of glacier cells, sorted on output
 
-    pivot = A( (first+last)/2 )
-    i = first
-    j = last
+    real(dp), dimension(size(list)) :: id    ! glacier IDs as reals
+    integer,  dimension(size(list)) :: ind   ! list indices, from lowest to highest ID
 
-    ! Partition loop
-    do
-       do while (A(i) < pivot)
-          i = i + 1
-       enddo
-       do while (A(j) > pivot)
-          j = j - 1
-       enddo
-       if (i >= j) exit
-       temp = A(i)
-       A(i) = A(j)
-       A(j) = temp
-       i = i + 1
-       j = j - 1
-    enddo
+    id(:) = real(list(:)%id, dp)
+    call index_sort(id, ind)
+    list(:) = list(ind)
 
-    if (first < i-1) call quicksort(A, first, i-1)
-    if (last  > j+1) call quicksort(A, j+1, last)
-
-  end subroutine quicksort
-
-!****************************************************
-
-  recursive subroutine glacier_quicksort(A, first, last)
- 
-    ! Given an unsorted array of type glacier_info, return an array with
-    ! glacier IDs (A%id) sorted from low to high.
-    ! The logic is just like quicksort above, but tailored for the derived type.
-
-    implicit none
-
-    ! input/output arguments
-    type(glacier_info), dimension(:), intent(inout) :: A
-    integer, intent(in) :: first, last
- 
-    ! local arguments
-    type(glacier_info) :: temp
-    integer :: pivot
-    integer :: i, j
-
-    pivot = A( (first+last)/2 )%id
-    i = first
-    j = last
-
-    ! Partition loop
-    do
-       do while (A(i)%id < pivot)
-          i = i + 1
-       enddo
-       do while (A(j)%id > pivot)
-          j = j - 1
-       enddo
-       if (i >= j) exit
-       ! Swap A(i) with A(j). Note that A%indxi and A%indxj are swapped along with A%id.
-       temp = A(i)
-       A(i) = A(j)
-       A(j) = temp
-       i = i + 1
-       j = j - 1
-    enddo
-
-    if (first < i-1) call glacier_quicksort(A, first, i-1)
-    if (last  > j+1) call glacier_quicksort(A, j+1, last)
-
-  end subroutine glacier_quicksort
+  end subroutine sort_glacier_list
 
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

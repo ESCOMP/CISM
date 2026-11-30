@@ -5,23 +5,24 @@
 !                                                              
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-!   Copyright (C) 2005-2018
+!   Copyright (C) 2005-2026
 !   CISM contributors - see AUTHORS file for list of contributors
 !
 !   This file is part of CISM.
+!   SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 !
-!   CISM is free software: you can redistribute it and/or modify it
-!   under the terms of the Lesser GNU General Public License as published
-!   by the Free Software Foundation, either version 3 of the License, or
-!   (at your option) any later version.
+!   Licensed under the Apache License, Version 2.0, with LLVM exceptions
+!   (the "License"); you may not use this file except in compliance with
+!   the License. A copy of the License is in the file LICENSE in the main
+!   CISM directory; the Apache License is also available at
 !
-!   CISM is distributed in the hope that it will be useful,
-!   but WITHOUT ANY WARRANTY; without even the implied warranty of
-!   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-!   Lesser GNU General Public License for more details.
+!       http://www.apache.org/licenses/LICENSE-2.0
 !
-!   You should have received a copy of the Lesser GNU General Public License
-!   along with CISM. If not, see <http://www.gnu.org/licenses/>.
+!   Unless required by applicable law or agreed to in writing, software
+!   distributed under the License is distributed on an "AS IS" BASIS,
+!   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+!   See the License for the specific language governing permissions and
+!   limitations under the License.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -813,6 +814,70 @@ contains
     endwhere
 
   end subroutine check_fill_values_real8_3d
+
+!****************************************************************************
+
+  subroutine index_sort(array, index)
+
+    ! Index sort: returns index such that array(index(1)) <= array(index(2)) <= ... <= array(index(n)).
+    ! array is not changed. The sort is stable: entries with equal values keep their original order.
+    ! The method is a bottom-up (non-recursive) merge sort: sorted runs of length 1, 2, 4, ... are
+    !  merged pairwise, using a work array, until one run covers the whole array.
+
+    use glimmer_log
+
+    real(dp), dimension(:), intent(in) :: array   ! values to be sorted
+    integer,  dimension(:), intent(out) :: index  ! indices of the values, from lowest to highest value
+
+    integer, dimension(size(array)) :: work
+    integer :: n, width, lo, mid, hi, i, j, k
+
+    n = size(array)
+    if (size(index) /= n) then
+       call write_log('index_sort: array and index have different sizes', GM_FATAL, __FILE__, __LINE__)
+    endif
+
+    do i = 1, n
+       index(i) = i
+    enddo
+
+    width = 1
+    do while (width < n)
+       lo = 1
+       do while (lo + width <= n)
+          ! merge the sorted runs index(lo:mid) and index(mid+1:hi)
+          mid = lo + width - 1
+          hi = min(lo + 2*width - 1, n)
+          i = lo
+          j = mid + 1
+          k = lo
+          do while (i <= mid .and. j <= hi)
+             if (array(index(j)) < array(index(i))) then   ! take from the left run on ties (stable)
+                work(k) = index(j)
+                j = j + 1
+             else
+                work(k) = index(i)
+                i = i + 1
+             endif
+             k = k + 1
+          enddo
+          do while (i <= mid)
+             work(k) = index(i)
+             i = i + 1
+             k = k + 1
+          enddo
+          do while (j <= hi)
+             work(k) = index(j)
+             j = j + 1
+             k = k + 1
+          enddo
+          index(lo:hi) = work(lo:hi)
+          lo = lo + 2*width
+       enddo
+       width = 2*width
+    enddo
+
+  end subroutine index_sort
 
 !****************************************************************************
 
