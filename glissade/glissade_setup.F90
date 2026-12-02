@@ -2580,6 +2580,15 @@ contains
        call GetValue(section,'dzocn',model%ocean_data%dzocn)     ! m
        call GetValue(section,'nbasin',model%ocean_data%nbasin)
 
+       ! The ocean arrays (e.g., thermal_forcing, deltaT_ocn_basin) are allocated with nzocn levels and nbasin basins
+       !  in every run, so both must be at least 1 (the default).
+       if (model%ocean_data%nzocn < 1) then
+          call write_log('nzocn must be >= 1', GM_FATAL)
+       endif
+       if (model%ocean_data%nbasin < 1) then
+          call write_log('nbasin must be >= 1', GM_FATAL)
+       endif
+
        if (.not.associated(model%ocean_data%zocn)) &
             allocate(model%ocean_data%zocn(model%ocean_data%nzocn))
 
@@ -3223,15 +3232,20 @@ contains
 
     end select  ! whichbmlt_float
 
-    ! If using an ISMIP6 basin-based melt parameterization, and/or inverting for
-    !  basin-scale quantities, we need a 2D field of basin numbers.
+    ! If using an ISMIP6 basin-based melt parameterization, inverting for basin-scale quantities
+    !  (deltaT_ocn, coulomb_c or powerlaw_c), or computing the lateral melt discharge from basin sums
+    !  of surface runoff, we need a 2D field of basin numbers.
     ! Not strictly needed for the ISMIP6_LOCAL option, but included for diagnostics.
     ! The thermal-forcing parameterization matters only when bmlt_float_method uses thermal forcing.
     if ( (options%whichbmlt_float == BMLT_FLOAT_METHOD_THERMAL_FORCING .and.  &
           (options%bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_PARAM_ISMIP6_LOCAL .or.  &
            options%bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL .or. &
            options%bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_PARAM_ISMIP6_NONLOCAL_SLOPE) ) .or. &
-         options%which_ho_deltaT_ocn == DELTAT_OCN_METHOD_INVERSION_BASIN) then
+         options%which_ho_deltaT_ocn == DELTAT_OCN_METHOD_INVERSION_BASIN .or. &
+         options%which_ho_coulomb_c == COULOMB_C_METHOD_INVERSION_BASIN .or. &
+         options%which_ho_powerlaw_c == POWERLAW_C_METHOD_INVERSION_BASIN .or. &
+         (options%which_lateral_melt == LATERAL_MELT_METHOD_ISMIP .and. &
+          model%lateral_melt%runoff_from_ablation) ) then
        call glissade_add_to_restart_variable_list('basin_number', model_id)
     endif
 
