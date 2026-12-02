@@ -1242,7 +1242,7 @@ contains
 
     ! Initialize the ice removal flux
     ! This flux is computed in the next two subroutines.
-    model%geometry%removal_thck = 0.0d0
+    model%removal%removal_thck = 0.0d0
 
     ! ------------------------------------------------------------------------
     ! Identify ice caps, defined as cells disconnected from the main ice sheet.
@@ -1349,7 +1349,7 @@ contains
          model%climate%eus,                                            & ! m
          model%climate%artm_corrected,                                 & ! deg C
          model%grounding_line%grounding_line_param,                    &
-         model%geometry%f_ground_cell,                                 & ! [0,1]
+         model%grounding_line%f_ground_cell,                           & ! [0,1]
          model%temperature%bheatflx,                                   & ! W/m2
          model%temperature%bfricflx,                                   & ! W/m2
          model%temperature%bhydroflx,                                  & ! W/m2
@@ -1743,14 +1743,14 @@ contains
                itest, jtest, rtest, 7, 7, '(f10.5)')
        endif
 
-       ! copy tracers (temp/enthalpy, etc.) into model%geometry%tracers
+       ! copy tracers (temp/enthalpy, etc.) into model%advection%tracers
        call glissade_transport_setup_tracers (model)
 
        ! pre-transport halo updates for thickness and tracers
        call parallel_halo(model%geometry%thck, parallel)
-       call parallel_halo_tracers(model%geometry%tracers, parallel)
-       call parallel_halo_tracers(model%geometry%tracers_usrf, parallel)
-       call parallel_halo_tracers(model%geometry%tracers_lsrf, parallel)
+       call parallel_halo_tracers(model%advection%tracers, parallel)
+       call parallel_halo_tracers(model%advection%tracers_usrf, parallel)
+       call parallel_halo_tracers(model%advection%tracers_lsrf, parallel)
 
        ! pre-transport halo updates for velocity
        ! Velocity update might be needed if velo has not been updated in the halo since the previous diagnostic solve.
@@ -1773,7 +1773,7 @@ contains
                                model%grid%dew,     model%grid%dns,     model%grid%sigma,         &
                                parallel,                                                                       &
                                model%geometry%stagthck,                                                        &
-                               model%geomderv%dusrfdew,           model%geomderv%dusrfdns,                     &
+                               model%geometry%dusrfdew,           model%geometry%dusrfdns,                     &
                                model%velocity%uvel * scyr,        model%velocity%vvel * scyr,                  & ! m/yr
                                model%time%dt / scyr,                                                           & ! yr
                                model%time%adaptive_cfl_threshold,                                              &
@@ -1858,10 +1858,10 @@ contains
                                          model%velocity%uvel(:,:,:),                           &  ! m/s
                                          model%velocity%vvel(:,:,:),                           &  ! m/s
                                          model%geometry%thck(:,:),                             &  ! m
-                                         model%geometry%ntracers,                              &
-                                         model%geometry%tracers(:,:,:,:),                      &
-                                         model%geometry%tracers_usrf(:,:,:),                   &
-                                         model%geometry%tracers_lsrf(:,:,:),                   &
+                                         model%advection%ntracers,                             &
+                                         model%advection%tracers(:,:,:,:),                     &
+                                         model%advection%tracers_usrf(:,:,:),                  &
+                                         model%advection%tracers_lsrf(:,:,:),                  &
                                          model%advection%vertical_remap_order,                 &
                                          upwind_transport_in = do_upwind_transport)
 
@@ -1869,7 +1869,7 @@ contains
           !TODO: For outflow and no_ice BCs where halo routines can remove ice near the global boundary,
           !      keep track of the mass of ice removed, and incorporate it into the global mass balance.
           call parallel_halo(model%geometry%thck, parallel)
-          call parallel_halo_tracers(model%geometry%tracers, parallel)
+          call parallel_halo_tracers(model%advection%tracers, parallel)
 
        enddo     ! subcycling of transport
 
@@ -1895,7 +1895,7 @@ contains
        ! Cleanup
        !-------------------------------------------------------------------------
 
-       ! copy tracers (temp/enthalpy, etc.) from model%geometry%tracers back to standard arrays
+       ! copy tracers (temp/enthalpy, etc.) from model%advection%tracers back to standard arrays
        call glissade_transport_finish_tracers(model)
 
        if (verbose_calving .and. model%calving%calving_law == CALVING_LAW_DAMAGE) then
@@ -2081,7 +2081,7 @@ contains
                            model%grid%dew,          model%grid%dns,          &
                            itest, jtest, rtest,                              &
                            model%geometry%usrf,                              &
-                           model%geomderv%dusrfdew, model%geomderv%dusrfdns)
+                           model%geometry%dusrfdew, model%geometry%dusrfdns)
 
     ! ------------------------------------------------------------------------
     ! Update some masks that are used for subsequent calculations
@@ -2159,15 +2159,16 @@ contains
                                     model%grounding_line%grounding_line_param, &
                                     model%grounding_line%flotation_function,   &
                                     model%grounding_line%fground_no_glp,       &
-                                    model%geometry%f_flotation,                &
-                                    model%geometry%f_ground,                   &
-                                    model%geometry%f_ground_cell)
+                                    model%grounding_line%f_flotation,          &
+                                    model%grounding_line%f_ground,             &
+                                    model%grounding_line%f_ground_cell)
 
     if (verbose_glp) then
-       if (this_rank == rtest) write(iulog,*) 'Called GLP subroutine, grounding_line_param =', model%grounding_line%grounding_line_param
-       call point_diag(model%geometry%f_flotation, 'f_flotation', itest, jtest, rtest, 7, 7, '(f10.5)')
-       call point_diag(model%geometry%f_ground, 'f_ground at vertex', itest, jtest, rtest, 7, 7, '(f10.5)')
-       call point_diag(model%geometry%f_ground_cell, 'f_ground_cell', itest, jtest, rtest, 7, 7, '(f10.5)')
+       if (this_rank == rtest) write(iulog,*) 'Called GLP subroutine, grounding_line_param =', &
+            model%grounding_line%grounding_line_param
+       call point_diag(model%grounding_line%f_flotation, 'f_flotation', itest, jtest, rtest, 7, 7, '(f10.5)')
+       call point_diag(model%grounding_line%f_ground, 'f_ground at vertex', itest, jtest, rtest, 7, 7, '(f10.5)')
+       call point_diag(model%grounding_line%f_ground_cell, 'f_ground_cell', itest, jtest, rtest, 7, 7, '(f10.5)')
     endif
 
     ! Compute the thickness tendency dH/dt from one step to the next (m/s)
@@ -2263,7 +2264,7 @@ contains
                               model%flow_law%flow_factor_float,          &
                               model%grounding_line%grounding_line_param, &
                               floating_mask,                             &
-                              model%geometry%f_ground_cell,              &
+                              model%grounding_line%f_ground_cell,        &
                               model%temperature%waterfrac,               &
                               model%calving%damage,                      &
                               model%flow_law%damage_flwa_feedback)
@@ -2412,7 +2413,8 @@ contains
           ! If velocity was input and this is NOT a restart, then use the input field as the first guess at the initial time.
           ! This happens automatically, but let the user know.
           ! Using this value will change the answer only within the tolerance of the nonlinear solve.  
-          ! If a user already has a good guess from a previous run, they may wish to start things off with it to speed the initial solution.
+          ! If a user already has a good guess from a previous run, they may wish to start things off with it to speed the initial
+          ! solution.
           call write_log('Using uvel, vvel from input file as initial guess at initial time.')
           call write_log('If this is not desired, please remove those fields from the input file.')
        endif
@@ -2448,11 +2450,12 @@ contains
                                                  ice_mask,                       &
                                                  model%geometry%stagthck,        & ! m
                                                  model%temperature%flwa,         & ! Pa^{-n} s^{-1}
-                                                 model%geomderv%dusrfdew,        & ! m/m
-                                                 model%geomderv%dusrfdns,        & ! m/m
+                                                 model%geometry%dusrfdew,        & ! m/m
+                                                 model%geometry%dusrfdns,        & ! m/m
                                                  model%temperature%dissip)
           
-       else    ! first-order dissipation                                                                                                                                                               
+       else    ! first-order dissipation
+               !
           call glissade_interior_dissipation_first_order(ewn,  nsn,    upn,          &
                                                          ice_mask,                   &
                                                          model%stress%tau%scalar,    &  ! Pa 
@@ -2486,7 +2489,7 @@ contains
     !       Pass in the basal melt rate for grounded ice only, as in Glide.
     call glissade_wvelintg(model%velocity%uvel,               &
                            model%velocity%vvel,               &
-                           model%geomderv,                    &
+                           model%geometry,                    &
                            model%grid,                        &
                            model%numerics,                    &
                            model%geometry%thck * 0.0d0,       &  ! Just need a 2d array of all 0's for wgrd

@@ -23,6 +23,11 @@
 !   along with CISM. If not, see <http://www.gnu.org/licenses/>.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!
+! Author: William Lipscomb, NCAR
+!         Originally adapted from glide_bwater.F90
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 module glissade_basal_hydro
 
@@ -176,7 +181,7 @@ module glissade_basal_hydro
        dx,            dy,            &
        parallel,                     &
        itest, jtest,  rtest,         &
-       flux_routing_scheme,          &
+       flux_routing_method,          &
        thck,          topg,          &
        thcklim_temp,                 &
        bwat_mask,     floating_mask, &
@@ -211,7 +216,7 @@ module glissade_basal_hydro
          parallel                   ! info for parallel communication
 
     integer, intent(in) ::  &
-         flux_routing_scheme        ! flux routing scheme: D8, Dinf or FD8; see subroutine route_basal_water
+         flux_routing_method        ! flux routing scheme: D8, Dinf or FD8; see subroutine route_basal_water
 
     real(dp), dimension(nx,ny), intent(in) ::  &
          thck,                    & ! ice thickness (m)
@@ -337,7 +342,7 @@ module glissade_basal_hydro
          dx,      dy,            &
          parallel,               &
          itest, jtest, rtest,    &
-         flux_routing_scheme,    &
+         flux_routing_method,    &
          head,                   &
          bmlt_hydro,             &
          delta_Tb,               &
@@ -462,7 +467,7 @@ module glissade_basal_hydro
          dx,         dy,         &
          parallel,               &
          itest, jtest, rtest,    &
-         flux_routing_scheme,    &
+         flux_routing_method,    &
          head,                   &
          bmlt_hydro,             &
          delta_Tb,               &
@@ -499,7 +504,7 @@ module glissade_basal_hydro
          parallel                ! info for parallel communication
 
     integer, intent(in) ::  &
-         flux_routing_scheme     ! flux routing scheme: D8, Dinf or FD8
+         flux_routing_method     ! flux routing scheme: D8, Dinf or FD8
 
     real(dp), dimension(nx,ny), intent(in)  ::  &
          bmlt_hydro,           & ! meltwater input rate (m/s)
@@ -697,7 +702,7 @@ module glissade_basal_hydro
          nx,    ny,    nlocal,  &
          dx,    dy,             &
          itest, jtest, rtest,   &
-         flux_routing_scheme,   &
+         flux_routing_method,   &
          sorted_ij,             &
          head,                  &
          btemp_weight_flow,     &
@@ -1334,7 +1339,7 @@ module glissade_basal_hydro
        nx,    ny,    nlocal,  &
        dx,    dy,             &
        itest, jtest, rtest,   &
-       flux_routing_scheme,   &
+       flux_routing_method,   &
        sorted_ij,             &
        head,                  &
        btemp_weight_flow,     &
@@ -1356,7 +1361,7 @@ module glissade_basal_hydro
          dx, dy                  ! grid spacing in each direction (m)
 
     integer, intent(in) ::  &
-         flux_routing_scheme     ! flux routing scheme: D8, Dinf or FD8
+         flux_routing_method     ! flux routing scheme: D8, Dinf or FD8
                                  ! D8: Flow is downhill toward the single cell with the lowest elevation.
                                  ! Dinf: Flow is downhill toward the two cells with the lowest elevations.
                                  ! FD8: Flow is downhill toward all cells with lower elevation.
@@ -1451,7 +1456,7 @@ module glissade_basal_hydro
           ! Dinf is less suited for the dome problem because there are many ties for 2nd greatest slope,
           !  so i2 and j2 for slope2 are not well defined.
 
-          if (flux_routing_scheme == FLUX_ROUTING_METHOD_D8) then
+          if (flux_routing_method == FLUX_ROUTING_METHOD_D8) then
 
              ! route to the lowest-lying adjacent cell
              slope1 = 0.0d0
@@ -1483,7 +1488,7 @@ module glissade_basal_hydro
                 write(iulog,*) 'i1, j1, slope1 =', i1, j1, slope1
              endif
 
-          elseif (flux_routing_scheme == FLUX_ROUTING_METHOD_DINF) then
+          elseif (flux_routing_method == FLUX_ROUTING_METHOD_DINF) then
 
              ! route to the two lowest-lying adjacent cells
              i1 = 0; j1 = 0
@@ -1551,7 +1556,7 @@ module glissade_basal_hydro
 !!                write(iulog,*) 'sum_frac error: r, i, j, sum:', this_rank, i, j, sum_frac
              endif
 
-          elseif (flux_routing_scheme == FLUX_ROUTING_METHOD_FD8) then
+          elseif (flux_routing_method == FLUX_ROUTING_METHOD_FD8) then
 
              ! route to all adjacent downhill cells in proportion to the slope
              if (sum_slope > 0.d0) then
@@ -1578,7 +1583,7 @@ module glissade_basal_hydro
                 write(iulog,*) 'flux_fraction(:,-1,i,j):', flux_fraction(:,-1,i,j)
              endif
 
-          endif   ! flux_routing_scheme: D8, Dinf, FD8
+          endif   ! flux_routing_method: D8, Dinf, FD8
 
        endif  ! bwat_mask = 1
 

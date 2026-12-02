@@ -23,6 +23,12 @@
 !   along with CISM. If not, see <http://www.gnu.org/licenses/>.
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+!
+! Author: William Lipscomb, NCAR
+!         Originally adapted from glide_calve.F90
+!
+!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
 !!#ifdef HAVE_CONFIG_H
 !!#include "config.inc"
 !!#endif
@@ -78,8 +84,10 @@ contains
     real(dp), intent(in) :: thcklim                 !> minimum thickness for dynamically active grounded ice (m)
     real(dp), dimension(:,:), intent(in) :: &
          usfc_obs, vsfc_obs                        !> observed surface velocity components (m/yr)
-    real(dp), intent(in) :: calving_front_x        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(x) > calving_front_x (m)
-    real(dp), intent(in) :: calving_front_y        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(y) > calving_front_y (m)
+    real(dp), intent(in) :: calving_front_x        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(x) > calving_front_x
+                                                   !> (m)
+    real(dp), intent(in) :: calving_front_y        !> for CALVING_LAW_GRID_MASK option, calve ice wherever abs(y) > calving_front_y
+                                                   !> (m)
 
     integer, dimension(:,:), intent(inout) :: calving_mask   !> output mask: calve floating ice wherever the mask = 1
 
@@ -716,7 +724,7 @@ contains
                      * (1.0d0 - model%geometry%ice_fraction_retreat_mask(i,j))
                 dthck = model%geometry%thck(i,j) - min(maxthck, model%geometry%thck(i,j))
                 model%geometry%thck(i,j) = model%geometry%thck(i,j) - dthck
-                model%geometry%removal_thck(i,j) = model%geometry%removal_thck(i,j) + dthck
+                model%removal%removal_thck(i,j) = model%removal%removal_thck(i,j) + dthck
              endif
           enddo
        enddo
@@ -847,18 +855,18 @@ contains
             model%grounding_line%grounding_line_param, &
             model%grounding_line%flotation_function,   &
             model%grounding_line%fground_no_glp,       &
-            model%geometry%f_flotation,                &
-            model%geometry%f_ground,                   &
-            model%geometry%f_ground_cell)
+            model%grounding_line%f_flotation,          &
+            model%grounding_line%f_ground,             &
+            model%grounding_line%f_ground_cell)
 
        call remove_isthmuses(&
-            nx,           ny,              &
-            itest, jtest, rtest,           &
-            model%calving%f_ground_threshold, &
-            model%geometry%thck,           &
-            model%geometry%f_ground_cell,  &
-            floating_mask,                 &
-            ocean_mask,                    &
+            nx,           ny,                   &
+            itest, jtest, rtest,                &
+            model%calving%f_ground_threshold,   &
+            model%geometry%thck,                &
+            model%grounding_line%f_ground_cell, &
+            floating_mask,                      &
+            ocean_mask,                         &
             model%calving%calving_thck)
 
     endif  ! remove isthmuses
@@ -899,9 +907,9 @@ contains
             model%grounding_line%grounding_line_param, &
             model%grounding_line%flotation_function,   &
             model%grounding_line%fground_no_glp,       &
-            model%geometry%f_flotation,                &
-            model%geometry%f_ground,                   &
-            model%geometry%f_ground_cell)
+            model%grounding_line%f_flotation,          &
+            model%grounding_line%f_ground,             &
+            model%grounding_line%f_ground_cell)
 
        ! Remove icebergs.
        ! Icebergs are defined as floating cells that do not have a path through active cells
@@ -913,7 +921,7 @@ contains
             itest, jtest, rtest,                  &
             model%calving%f_ground_threshold,     &
             model%geometry%thck,                  &  ! m
-            model%geometry%f_ground_cell,         &
+            model%grounding_line%f_ground_cell,   &
             ice_mask,                             &
             floating_mask,                        &
             land_mask,                            &
@@ -1001,8 +1009,10 @@ contains
     type(glissade_calving_type), intent(inout) :: calving  !> calving object
 
 !    Note: The calving object includes the following fields and parameters used in this subroutine:
-!    real(dp), intent(in)                     :: marine_limit        !> lower limit on topography elevation at marine edge before ice calves
-!    real(dp), intent(in)                     :: timescale           !> timescale (s) for calving; calving_thck = thck * max(dt/timescale, 1)
+!    real(dp), intent(in)                     :: marine_limit        !> lower limit on topography elevation at marine edge before
+! ice calves
+!    real(dp), intent(in)                     :: timescale           !> timescale (s) for calving; calving_thck = thck *
+! max(dt/timescale, 1)
                                                                      !> if timescale = 0, then calving_thck = thck
 !    real(dp), dimension(:,:), intent(out)    :: calving_thck        !> thickness lost due to calving in each grid cell (m)
 
@@ -1011,7 +1021,8 @@ contains
     real(dp), dimension(nx,ny), intent(inout) :: thck              !> ice thickness (m)
     real(dp), dimension(nx,ny), intent(in)    :: relx              !> relaxed bedrock topography (m)
     real(dp), dimension(nx,ny), intent(in)    :: topg              !> present bedrock topography (m)
-    real(dp), intent(in)                      :: thck_threshold            !> minimum thickness for dynamically active grounded ice (m)
+    real(dp), intent(in)                      :: thck_threshold            !> minimum thickness for dynamically active grounded ice
+                                                                           !> (m)
     real(dp), intent(in)                      :: eus               !> eustatic sea level (m)
 
     ! local variables
@@ -2206,7 +2217,7 @@ contains
        speed,                                     &  ! m/s
        cf_length,                                 &  ! m
        thck_effective,                            &  ! m
-       calving_minthck,                           &  ! m
+       calving_thck_threshold,                    &  ! m
        calving_dthck)                                ! m
 
     ! Calve ice that is thinner than a prescribed threshold.
@@ -2234,7 +2245,7 @@ contains
          thck_effective            ! effective thickness for calving (m)
 
     real(dp), intent(in) :: &
-         calving_minthck           ! target effective thickness (m) for the CF
+         calving_thck_threshold           ! target effective thickness (m) for the CF
 
     real(dp), dimension(nx,ny), intent(out) :: &
          calving_dthck             ! thickness lost due to calving (m)
@@ -2247,7 +2258,7 @@ contains
          lateral_rate               ! lateral calving rate (m/s)
 
     ! Compute thinning in calving-front cells whose effective thickness (H_eff = thck_effective)
-    !  is less than a prescribed minimum value (H_c = calving_minthck).
+    !  is less than a prescribed minimum value (H_c = calving_thck_threshold).
     !
     ! The lateral calving rate Cr is given by
     !
@@ -2278,7 +2289,7 @@ contains
           if (calving_front_mask(i,j) == 1) then
 
              lateral_rate(i,j) = &
-                  max(0.0d0, 1.0d0 + (calving_minthck - thck_effective(i,j))/calving_minthck) * speed(i,j)
+                  max(0.0d0, 1.0d0 + (calving_thck_threshold - thck_effective(i,j))/calving_thck_threshold) * speed(i,j)
              calving_dthck(i,j) = lateral_rate(i,j) * dt * thck_effective(i,j) * cf_length(i,j) / (dx*dy)
 
           endif   ! CF mask
@@ -3608,7 +3619,6 @@ contains
     ! Apply one of several types of calving mask
     !===================================================================
 
-
     !-------------------------------------------------------------------- 
     ! Remove floating ice based on ice_fraction_retreat_mask.
     !--------------------------------------------------------------------
@@ -3650,14 +3660,14 @@ contains
                                        model%grounding_line%grounding_line_param, &
                                        model%grounding_line%flotation_function,   &
                                        model%grounding_line%fground_no_glp,       &
-                                       model%geometry%f_flotation,                &
-                                       model%geometry%f_ground,                   &
-                                       model%geometry%f_ground_cell)
+                                       model%grounding_line%f_flotation,          &
+                                       model%grounding_line%f_ground,             &
+                                       model%grounding_line%f_ground_cell)
 
        ! Identify floating or weakly grounded cells with ice_fraction_retreat_mask exceeding a prescribed threshold.
        ! Note: f_ground_threshold is also used to identify weakly grounded cells in the algorithms
        !       to remove icebergs and isthmuses.  It would be possible to create a separate parameter for forced retreat.
-       where (model%geometry%f_ground_cell < model%calving%f_ground_threshold .and. &
+       where (model%grounding_line%f_ground_cell < model%calving%f_ground_threshold .and. &
               model%geometry%ice_fraction_retreat_mask > retreat_mask_threshold)
           retreat_mask = 1
        elsewhere
@@ -3687,13 +3697,12 @@ contains
 
        ! Remove ice from ocean-connected cells with retreat_mask = 1
        where (ocean_connection_mask == 1)
-          model%geometry%removal_thck = model%geometry%removal_thck + model%geometry%thck
+          model%removal%removal_thck = model%removal%removal_thck + model%geometry%thck
           model%geometry%thck = 0.0d0
           !TODO - Reset temperature and other tracers in cells where the ice calved?
        endwhere
 
     endif   ! force_retreat_floating_ice
-
 
     !--------------------------------------------------------------------
     ! Apply a binary mask for runs without a subgrid calving front parameterization

@@ -972,7 +972,7 @@ contains
 
     if (model%removal%remove_ice_caps) then
        where (model%geometry%ice_cap_mask == 1)
-          model%geometry%removal_thck = model%geometry%removal_thck + model%geometry%thck
+          model%removal%removal_thck = model%removal%removal_thck + model%geometry%thck
           model%geometry%thck = 0.0d0
        endwhere
     endif
@@ -1024,7 +1024,7 @@ contains
        do i = nhalo+1, nx-nhalo
           ! Discard tiny thicknesses, positive or negative
           if (model%geometry%thck(i,j) /= 0.0d0 .and. abs(model%geometry%thck(i,j)) < tiny_thck) then
-             model%geometry%removal_thck(i,j) = model%geometry%removal_thck(i,j) + model%geometry%thck(i,j)
+             model%removal%removal_thck(i,j) = model%removal%removal_thck(i,j) + model%geometry%thck(i,j)
              model%geometry%thck(i,j) = 0.0d0
           endif
           ! Abort if there are any remaining negative thicknesses

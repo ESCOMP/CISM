@@ -27,12 +27,7 @@
 ! This module contains subroutines called from glissade_velo_higher.F90
 ! and used to process data before and after linking to SLAP solver routines.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -95,7 +90,8 @@
        iNodeIndex, jNodeIndex, kNodeIndex   ! i, j and k indices of active nodes
 
     integer, dimension(-1:1,-1:1,-1:1), intent(in) :: &
-       indxA                 ! maps relative (x,y,z) coordinates to an index between 1 and 27                                                 
+       indxA                 ! maps relative (x,y,z) coordinates to an index between 1 and 27
+                             !
                              ! index order is (i,j,k)
 
     real(dp), dimension(27,nz,nx-1,ny-1), intent(in) ::  &

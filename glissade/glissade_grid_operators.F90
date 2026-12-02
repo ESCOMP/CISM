@@ -27,12 +27,7 @@
 ! This module contains various grid operators for the Glissade dycore, including routines 
 ! for computing gradients and interpolating between staggered and unstaggered grids.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -312,7 +307,7 @@ contains
                                field,                   &
                                df_dx,        df_dy,     &
                                ice_mask,                &
-                               gradient_margin_in)
+                               use_all_edges)
 
     !----------------------------------------------------------------
     ! Given a scalar variable f on the unstaggered grid (dimension nx, ny),
@@ -321,10 +316,10 @@ contains
     !
     ! The gradient at a given vertex is taken as the average of the edge gradients
     !  on either side of the vertex.
-    ! If gradient_margin_in = 0, then gradients are computed at all edges, even if
-    !  one or both cells is ice-free (cf. stagger_margin_in above).
-    ! If gradient_margin_in = 1, then gradients are computed only for edges with
-    !   ice-covered cells (ice_mask = 1) in each adjacent cells. Other edges are ignored.
+    ! If use_all_edges = .true. (the default), then gradients are computed at all edges,
+    !  even if one or both cells is ice-free (cf. stagger_margin_in above).
+    ! If use_all_edges = .false., then gradients are computed only for edges with
+    !  ice present (ice_mask = 1) in each adjacent cell. Other edges are ignored.
     !----------------------------------------------------------------
 
     !----------------------------------------------------------------
@@ -350,15 +345,15 @@ contains
     integer, dimension(nx,ny), intent(in), optional ::        &
        ice_mask                 ! = 1 where ice is present, else = 0
 
-    integer, intent(in), optional ::    &
-       gradient_margin_in       ! 0: Compute edge gradient when either cell is ice-covered
-                                ! 1: Compute edge gradient only when both cells have ice
+    logical, intent(in), optional ::    &
+       use_all_edges            ! true: compute the edge gradient at all edges (default)
+                                ! false: compute the edge gradient only when both cells have ice
 
     !--------------------------------------------------------
     ! Local variables
     !--------------------------------------------------------
 
-    integer :: gradient_margin
+    logical :: all_edges
 
     integer :: i, j
 
@@ -377,14 +372,14 @@ contains
     edge_mask_x(:,:) = .false.
     edge_mask_y(:,:) = .false.
 
-    if (present(gradient_margin_in)) then
-       gradient_margin = gradient_margin_in
+    if (present(use_all_edges)) then
+       all_edges = use_all_edges
     else
-       gradient_margin = 0  ! default is to average over all cells, including those where ice is absent
+       all_edges = .true.  ! default is to average over all cells, including those where ice is absent
     endif
 
-    if (gradient_margin == 1 .and. .not.present(ice_mask)) then
-       call write_log('Must pass in ice_mask to compute gradient with gradient_margin = 1', GM_FATAL)
+    if (.not.all_edges .and. .not.present(ice_mask)) then
+       call write_log('Must pass in ice_mask to compute gradient with use_all_edges = .false.', GM_FATAL)
     endif
 
     !--------------------------------------------------------
@@ -397,12 +392,12 @@ contains
 
     ! Create masks identifying edges that will be used in gradient computations
 
-    if (gradient_margin == 0) then
+    if (all_edges) then
 
        edge_mask_x(:,:) = .true.       ! true for all edges
        edge_mask_y(:,:) = .true.
 
-    elseif (gradient_margin == 1) then
+    else   ! only edges with ice on both sides
 
        ! mask for east and west cell edges
        do j = 1, ny
@@ -426,7 +421,7 @@ contains
           enddo
        enddo
 
-    endif  ! gradient_margin
+    endif  ! all_edges
 
     ! Compute gradient at vertices by averaging gradient at adjacent edges.
     ! Ignore edges with edge_mask = F
@@ -831,22 +826,22 @@ contains
 
 !****************************************************************************
 
-  subroutine glissade_surface_elevation_gradient(nx,           ny,        &
-                                                 dx,           dy,        &
-                                                 itest, jtest, rtest,     &
-                                                 ice_mask,                &
-                                                 land_mask,               &
-                                                 usrf,         thck,      &
-                                                 topg,         eus,       &
-                                                 thcklim,                 &
-                                                 thck_gradient_ramp,      &
-                                                 ds_dx,        ds_dy,     &
-                                                 ho_gradient,             &
-                                                 ho_gradient_margin,      &
+  subroutine glissade_surface_elevation_gradient(nx,           ny,               &
+                                                 dx,           dy,               &
+                                                 itest, jtest, rtest,            &
+                                                 ice_mask,                       &
+                                                 land_mask,                      &
+                                                 usrf,         thck,             &
+                                                 topg,         eus,              &
+                                                 thcklim,                        &
+                                                 thck_gradient_ramp,             &
+                                                 ds_dx,        ds_dy,            &
+                                                 surface_gradient_method,        &
+                                                 surface_gradient_margin_method, &
                                                  max_slope)
 
     !----------------------------------------------------------------
-    ! Compute surface elevation gradients for different ho_gradient and ho_gradient_margin options.
+    ! Compute surface elevation gradients for different surface_gradient_method and surface_gradient_margin_method options.
     !
     ! The gradient at a given vertex is constructed from gradients at adjacent edges.
     ! Edge gradients are computed in the standard way, taking the difference between
@@ -877,15 +872,15 @@ contains
     !  This option works well at shelf margins but less well for land margins (e.g., the Halfar test case).
     !
     ! There are three ways to compute vertex gradients from edge gradients, as determined
-    !  by the ho_gradient option:
+    !  by the surface_gradient_method option:
     !
-    ! HO_GRADIENT = 0: Standard centered gradient, obtained by averaging the two nearest edge gradients
+    ! SURFACE_GRADIENT_METHOD_CENTERED = 0: Standard centered gradient, obtained by averaging the two nearest edge gradients
     !
-    ! HO_GRADIENT = 1: First-order upstream gradient, obtained by setting the vertex value to the
-    !                  nearest edge gradient on the higher-elevation side of the vertex
+    ! SURFACE_GRADIENT_METHOD_UPSTREAM1 = 1: First-order upstream gradient, obtained by setting the vertex value
+    !  to the nearest edge gradient on the higher-elevation side of the vertex
     !
-    ! HO_GRADIENT = 2: Second-order upstream gradient, obtained by setting the vertex value to a linear
-    !                  combination of the two nearest edge gradients on the higher-elevation side
+    ! SURFACE_GRADIENT_METHOD_UPSTREAM2 = 2: Second-order upstream gradient, obtained by setting the vertex value
+    !  to a linear combination of the two nearest edge gradients on the higher-elevation side
     !
     ! The centered gradient is usually most accurate, but it can lead to checkerboard noise
     !  in the surface elevation field, because a checkerboard pattern is invisible to the gradient.
@@ -923,10 +918,10 @@ contains
          ds_dx,                 & ! ds/dx at vertices
          ds_dy                    ! ds/dy at vertices
 
-    integer, intent(in) ::      &
-         ho_gradient,           & ! gradient type (centered, 1st-order upstream, or 2nd-order upstream)
-         ho_gradient_margin       ! option for computing gradients at ice sheet margin
-                                  ! see comments above
+    integer, intent(in) ::        &
+         surface_gradient_method, & ! gradient type (centered, 1st-order upstream, or 2nd-order upstream)
+         surface_gradient_margin_method   ! option for computing gradients at ice sheet margin
+                                          ! see comments above
 
     real(dp), intent(in), optional ::       &
          max_slope                ! maximum slope allowed for surface gradient computations (unitless)
@@ -962,7 +957,7 @@ contains
     ds_dx(:,:) = 0.0d0
     ds_dy(:,:) = 0.0d0
 
-    if (ho_gradient_margin == SURFACE_GRADIENT_MARGIN_METHOD_LAND) then
+    if (surface_gradient_margin_method == SURFACE_GRADIENT_MARGIN_METHOD_LAND) then
 
        ! Compute ds_dx and ds_dy on all edges, whether or not adjacent cells are ice-covered
        do j = 1, ny
@@ -977,7 +972,7 @@ contains
           enddo
        enddo
 
-    elseif (ho_gradient_margin == SURFACE_GRADIENT_MARGIN_METHOD_MARINE) then
+    elseif (surface_gradient_margin_method == SURFACE_GRADIENT_MARGIN_METHOD_MARINE) then
 
        ! Compute ds_dx and ds_dy only on edges with ice in each adjacent cell
        do j = 1, ny
@@ -996,7 +991,7 @@ contains
           enddo
        enddo
 
-    elseif (ho_gradient_margin == SURFACE_GRADIENT_MARGIN_METHOD_HYBRID) then
+    elseif (surface_gradient_margin_method == SURFACE_GRADIENT_MARGIN_METHOD_HYBRID) then
 
        ! compute ds_dx on east edges
        do j = 1, ny
@@ -1078,11 +1073,11 @@ contains
           enddo  ! i
        enddo   ! j
 
-    endif   ! ho_gradient_margin
+    endif   ! surface_gradient_margin_method
 
-    ! Average the edge gradients to the vertex, depending on the value of ho_gradient.
+    ! Average the edge gradients to the vertex, depending on the value of surface_gradient_method.
 
-    if (ho_gradient == SURFACE_GRADIENT_METHOD_CENTERED) then
+    if (surface_gradient_method == SURFACE_GRADIENT_METHOD_CENTERED) then
 
        ! Average the edge gradients to vertices using a centered approximation.
        ! This method is 2nd order accurate but can be subject to B grid noise.
@@ -1127,7 +1122,7 @@ contains
 !    enddo
 
 
-    elseif (ho_gradient == SURFACE_GRADIENT_METHOD_UPSTREAM1) then
+    elseif (surface_gradient_method == SURFACE_GRADIENT_METHOD_UPSTREAM1) then
 
        ! Take a one-sided, first-order-accurate upstream gradient.
        ! For ds_dx, use the east/west edge that is upstream in the y direction
@@ -1159,7 +1154,7 @@ contains
           enddo
        enddo
 
-    elseif (ho_gradient == SURFACE_GRADIENT_METHOD_UPSTREAM2) then
+    elseif (surface_gradient_method == SURFACE_GRADIENT_METHOD_UPSTREAM2) then
 
        ! Take a one-sided, second-order-accurate upstream gradient.
 
@@ -1193,7 +1188,7 @@ contains
           enddo
        enddo
 
-    endif   ! ho_gradient
+    endif   ! surface_gradient_method
 
     ! Optionally, limit ds/dx and ds/dy
 
@@ -1334,8 +1329,8 @@ contains
     theta_slope = 0.0d0
 
     ! Compute the x and y components of the surface gradient at vertices
-    ! Note: With gradient_margin_in = 1, edge gradients are computed only for edges
-    !        with slope_mask = 1 on either side.
+    ! Note: With use_all_edges = .false., edge gradients are computed only for edges
+    !        with slope_mask = 1 on both sides.
     !       For instance, if slope_mask = 1 for floating cells only, then dz_dx = dz_dy = 0
     !        for grounded regions.
 
@@ -1345,7 +1340,7 @@ contains
                            zsfc,                      &
                            stag_dz_dx,   stag_dz_dy,  &
                            slope_mask,                &
-                           gradient_margin_in = 1)
+                           use_all_edges = .false.)
 
     ! Interpolate the gradient components to cell centers
 
@@ -1482,8 +1477,8 @@ contains
     endif
 
     ! Compute the x and y components of the surface gradient at cell vertices.
-    ! Note: With gradient_margin_in = 1, edge gradients are computed only for edges
-    !        with slope_mask = 1 on either side.
+    ! Note: With use_all_edges = .false., edge gradients are computed only for edges
+    !        with slope_mask = 1 on both sides.
     !       For instance, if slope_mask = 1 for floating cells only, then dz_dx = dz_dy = 0
     !        for grounded regions.
 
@@ -1493,7 +1488,7 @@ contains
                            zsfc,                      &
                            dz_dx,        dz_dy,       &
                            slope_mask,                &
-                           gradient_margin_in = 1)
+                           use_all_edges = .false.)
 
     ! Compute the magnitude of the gradient
     slope = sqrt(dz_dx**2 + dz_dy**2)
@@ -1509,7 +1504,6 @@ contains
     ! Compute slopes in the x and y directions
     if (present(theta_slope_x)) theta_slope_x = atan(abs(dz_dx))
     if (present(theta_slope_y)) theta_slope_y = atan(abs(dz_dy))
-
 
     ! Optionally, compute the direction of steepest descent
     if (present(phi_slope)) then

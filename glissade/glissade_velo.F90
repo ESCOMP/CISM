@@ -187,7 +187,7 @@ contains
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     subroutine glissade_wvelintg(uvel,  vvel,      &
-                                 geomderv, grid, numerics, &
+                                 geometry, grid, numerics, &
                                  wgrd,  thck,  stagthck, &
                                  bmlt,  wvel)
 
@@ -201,13 +201,13 @@ contains
       ! Adapted from subroutine wvelintg in glide_velo.F90.
 
       use glimmer_global, only: dp
-      use glissade_types, only: glissade_geomderv_type, glissade_grid_type, glissade_numerics_type
+      use glissade_types, only: glissade_geometry_type, glissade_grid_type, glissade_numerics_type
 
       real(dp), dimension(:,:,:), intent(in) :: &
            uvel, vvel                ! horizontal velocity components on the staggered grid
 
-      type(glissade_geomderv_type), intent(in) :: &
-           geomderv                  ! horizontal derivatives of thickness and upper surface
+      type(glissade_geometry_type), intent(in) :: &
+           geometry                  ! geometry, including horizontal derivatives of thickness and upper surface
 
       type(glissade_grid_type), intent(in) :: &
            grid                      ! grid parameters, including sigma values
@@ -252,10 +252,10 @@ contains
                wvel(upn,ew,ns) = wgrd(ew,ns) - bmlt(ew,ns)
 
                ! local values of thickness and surface elevation derivatives
-               cons(1) = sum(geomderv%dusrfdew(ew-1:ew,ns-1:ns)) / 16.0d0
-               cons(2) = sum(geomderv%dthckdew(ew-1:ew,ns-1:ns)) / 16.0d0
-               cons(3) = sum(geomderv%dusrfdns(ew-1:ew,ns-1:ns)) / 16.0d0
-               cons(4) = sum(geomderv%dthckdns(ew-1:ew,ns-1:ns)) / 16.0d0
+               cons(1) = sum(geometry%dusrfdew(ew-1:ew,ns-1:ns)) / 16.0d0
+               cons(2) = sum(geometry%dthckdew(ew-1:ew,ns-1:ns)) / 16.0d0
+               cons(3) = sum(geometry%dusrfdns(ew-1:ew,ns-1:ns)) / 16.0d0
+               cons(4) = sum(geometry%dthckdns(ew-1:ew,ns-1:ns)) / 16.0d0
                cons(5) = sum(stagthck(ew-1:ew,ns-1:ns))
                cons(6) = cons(5)*dns16
                cons(5) = cons(5)*dew16

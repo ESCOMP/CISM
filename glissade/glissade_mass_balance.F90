@@ -26,12 +26,7 @@
 !
 ! This module contains drivers for handling the surface and basal mass balance.
 !
-! Author: William Lipscomb
-!         NSF National Center for Atmospheric Research
-!         Climate and Global Dynamics Laboratory
-!         Boulder, CO 80303
-!         USA
-!         <lipscomb@ucar.edu>
+! Author: William Lipscomb, NCAR
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
@@ -455,11 +450,11 @@
           call point_diag(model%climate%acab*scyr, 'acab (m/yr)', itest, jtest, rtest, 7, 7)
        endif
 
-       where (model%geometry%f_ground_cell < 1.0d0 .and. model%geometry%dthck_dt_obs_basin < 0.0d0)
+       where (model%grounding_line%f_ground_cell < 1.0d0 .and. model%geometry%dthck_dt_obs_basin < 0.0d0)
           ! floating ice is thinning in obs; apply a positive correction to acab
           ! Note: Both acab and dthck_dt_obs_basin have units of m/s
           model%climate%acab = model%climate%acab &
-               - (1.0d0 - model%geometry%f_ground_cell) * (model%geometry%dthck_dt_obs_basin)
+               - (1.0d0 - model%grounding_line%f_ground_cell) * (model%geometry%dthck_dt_obs_basin)
        endwhere
 
        if (verbose_smb) then
@@ -956,10 +951,10 @@
          model%basal_melt%bmlt_applied(:,:),               &  ! m/s
          ocean_mask(:,:),                                  &
          model%calving%effective_areafrac(:,:),            &
-         model%geometry%ntracers,                          &
-         model%geometry%tracers(:,:,:,:),                  &
-         model%geometry%tracers_usrf(:,:,:),               &
-         model%geometry%tracers_lsrf(:,:,:),               &
+         model%advection%ntracers,                         &
+         model%advection%tracers(:,:,:,:),                 &
+         model%advection%tracers_usrf(:,:,:),              &
+         model%advection%tracers_lsrf(:,:,:),              &
          model%advection%vertical_remap_order)
 
     ! Diagnose the SMB that was passed to the dycore but not applied (m/s).
@@ -1003,9 +998,7 @@
     ! Note: The SMB and BMB are not applied to ocean cells.
     !       For cells with an effective area less than 1 (e.g., calving-front cells),
     !        the SMB and BMB are applied only to the ice-covered part of the cell.
-    !
-    ! author William H. Lipscomb, NCAR
-    !
+
     use glissade_transport, only: glissade_sum_mass_and_tracers, &
          glissade_vertical_remap, glissade_global_conservation
 
@@ -1586,7 +1579,7 @@
        overwrite_acab,         &
        acab,                   &
        thck,                   &
-       overwrite_acab_minthck, &
+       thck_min,               &
        overwrite_acab_mask)
 
     use glissade_types
@@ -1594,7 +1587,7 @@
     ! If overwrite_acab /=0 , then set overwrite_acab_mask = 1 for grid cells
     !  where acab is to be overwritten.  Currently, three options are supported:
     ! (1) Overwrite acab where the input acab = 0 at initialization
-    ! (2) Overwrite acab where the input thck <= overwrite_acab_minthck at initialization
+    ! (2) Overwrite acab where the input thck <= thck_min at initialization
     ! (3) Overwrite acab based on an input mask
     !
     ! Note: This subroutine should be called only on initialization, not on restart.
@@ -1607,7 +1600,7 @@
          thck                     !> ice thickness (model units)
 
     real(dp), intent(in) ::  &
-         overwrite_acab_minthck   !> overwrite acab where thck <= overwrite_acab_minthck (model units)
+         thck_min                 !> overwrite acab where thck <= thck_min (model units)
 
     integer, dimension(:,:), intent(out) ::  &
          overwrite_acab_mask      !> = 1 where acab is overwritten, else = 0
@@ -1638,8 +1631,8 @@
        do j = 1, nsn
           do i = 1, ewn
 
-             ! Note the '<='.  If overwrite_acab_minthck = 0.d0, only ice-free cells are overwritten.
-             if (thck(i,j) <= overwrite_acab_minthck) then
+             ! Note the '<='.  If thck_min = 0.d0, only ice-free cells are overwritten.
+             if (thck(i,j) <= thck_min) then
                 overwrite_acab_mask(i,j) = 1
              else
                 overwrite_acab_mask(i,j) = 0
@@ -1788,7 +1781,6 @@
 
 !=======================================================================
 
-  !TODO - Make the logic consistent with the 2d subroutine above
   subroutine glissade_add_3d_anomaly(var3d,                 &
                                      var3d_anomaly,         &
                                      anomaly_tstart,        &

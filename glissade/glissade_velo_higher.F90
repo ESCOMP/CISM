@@ -45,12 +45,7 @@
 !    finite-element implementation for higher-order ice-sheet models.
 !    J. Glaciology, 58 (207), 76-88.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
+! Author: William Lipscomb, NCAR
 !
 ! +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
 
@@ -608,7 +603,8 @@
     !
     !   7    8    9          16   17   18        25   26   27 
     !   4    5    6          13   14   15        22   23   24
-    !   1    2    3          10   11   12        19   20   21                                                                                               
+    !   1    2    3          10   11   12        19   20   21
+    !
 
     m = 0
     do k = -1,1
@@ -775,7 +771,8 @@
        linear_solver,                  &! option for the linear solver (pcg, pcg_chrongear, slap_*)
        nonlinear_method,               &! option for the nonlinear solver (picard or accelerated_picard)
        stokes_approx,                  &! Stokes approximation (local_sia, sia, ssa, blatter_pattyn, l1l2, diva, hybrid)
-       preconditioner,                 &! preconditioner for the structured PCG solver (none, diagonal, sia, tridiag_local, tridiag_global)
+       preconditioner,                 &! preconditioner for the structured PCG solver (none, diagonal, sia, tridiag_local,
+                                        ! tridiag_global)
        surface_gradient_method,        &! gradient operator for grad(s) (centered, upstream1, upstream2)
        surface_gradient_margin_method, &! gradient at the ice margin (land, hybrid, marine)
        assemble_beta,                  &! assembly of the beta terms (standard or local)
@@ -1090,9 +1087,9 @@
      sigma    => model%grid%sigma(:)
      stagsigma=> model%grid%stagsigma(:)
      stagwbndsigma=> model%grid%stagwbndsigma(:)
-     f_ground => model%geometry%f_ground(:,:)
-     f_ground_cell => model%geometry%f_ground_cell(:,:)
-     f_flotation => model%geometry%f_flotation(:,:)
+     f_ground => model%grounding_line%f_ground(:,:)
+     f_ground_cell => model%grounding_line%f_ground_cell(:,:)
+     f_flotation => model%grounding_line%f_flotation(:,:)
 
      temp     => model%temperature%temp
      flwa     => model%temperature%flwa(:,:,:)
@@ -2802,9 +2799,12 @@
                 write(iulog,*) 'i, diag, max, min, sum:'
                 do i = 1, nx-1
                    write(iulog,*) ' '
-                   write(iulog,'(a4, i4, 4f16.8)') 'Auu:', i, Auu(m,k,i,j), maxval(Auu(:,k,i,j)), minval(Auu(:,k,i,j)), sum(Auu(:,k,i,j))
-                   write(iulog,'(a4, i4, 4f16.8)') 'Auv:', i, Auv(m,k,i,j), maxval(Auv(:,k,i,j)), minval(Auv(:,k,i,j)), sum(Auv(:,k,i,j))
-                   write(iulog,'(a4, i4, 4f16.8)') 'Avv:', i, Avv(m,k,i,j), maxval(Avv(:,k,i,j)), minval(Avv(:,k,i,j)), sum(Avv(:,k,i,j))
+                   write(iulog,'(a4, i4, 4f16.8)') 'Auu:', i, Auu(m,k,i,j), &
+                        maxval(Auu(:,k,i,j)), minval(Auu(:,k,i,j)), sum(Auu(:,k,i,j))
+                   write(iulog,'(a4, i4, 4f16.8)') 'Auv:', i, Auv(m,k,i,j), &
+                        maxval(Auv(:,k,i,j)), minval(Auv(:,k,i,j)), sum(Auv(:,k,i,j))
+                   write(iulog,'(a4, i4, 4f16.8)') 'Avv:', i, Avv(m,k,i,j), &
+                        maxval(Avv(:,k,i,j)), minval(Avv(:,k,i,j)), sum(Avv(:,k,i,j))
                 enddo
              
              endif  ! verbose_matrix
@@ -3042,12 +3042,10 @@
              ! Call linear PCG solver, compute uvel and vvel on local processor
              !------------------------------------------------------------------------
 
-             !WHL - Passing itest, jtest, rtest for debugging
-
              call t_startf('glissade_pcg_slv_struct')
 
              if (linear_solver == LINEAR_SOLVER_PCG_CHRONGEAR) then   ! use Chronopoulos-Gear PCG algorithm
-                                                                ! (better scaling for large problems)
+                                                                      ! (better scaling for large problems)
                 call pcg_solver_chrongear_2d(nx,           ny,                    &
                                              parallel,                            &
                                              indxA_2d,       active_vertex,       &
@@ -3089,7 +3087,7 @@
              call t_startf('glissade_pcg_slv_struct')
 
              if (linear_solver == LINEAR_SOLVER_PCG_CHRONGEAR) then   ! use Chronopoulos-Gear PCG algorithm
-                                                                ! (better scaling for large problems)
+                                                                      ! (better scaling for large problems)
 
                 call pcg_solver_chrongear_3d(nx,             ny,                  &
                                              nz,             parallel,            &
@@ -5844,7 +5842,7 @@
                               work1,                    &
                               dwork1_dx,    dwork1_dy,  &
                               ice_mask,                 &
-                              gradient_margin_in = 1)
+                              use_all_edges = .false.)
 
        call glissade_gradient(nx,           ny,         &
                               dx,           dy,         &
@@ -5852,7 +5850,7 @@
                               work2,                    &
                               dwork2_dx,    dwork2_dy,  &
                               ice_mask,                 &
-                              gradient_margin_in = 1)
+                              use_all_edges = .false.)
 
        call glissade_gradient(nx,           ny,         &
                               dx,           dy,         &
@@ -5860,7 +5858,7 @@
                               work3,                    &
                               dwork3_dx,    dwork3_dy,  &
                               ice_mask,                 &
-                              gradient_margin_in = 1)
+                              use_all_edges = .false.)
 
        ! loop over locally owned active vertices
        do j = staggered_jlo, staggered_jhi
@@ -6933,9 +6931,9 @@
 
     integer, intent(in) :: &
        efvs_method       ! method for computing effective viscosity
-                       ! 0 = constant value
-                       ! 1 = proportional to flow factor
-                       ! 2 = nonlinear function of effective strain rate 
+                         ! 0 = constant value
+                         ! 1 = proportional to flow factor
+                         ! 2 = nonlinear function of effective strain rate 
 
     integer, intent(in) :: &
        stokes_approx     ! option for Stokes approximation (BP, SSA, SIA)
@@ -7125,13 +7123,13 @@
     !----------------------------------------------------------------
 
     integer, intent(in) :: &
-       efvs_method          ! method for computing effective viscosity
+       efvs_method        ! method for computing effective viscosity
                           ! 0 = constant value
                           ! 1 = proportional to flow factor
                           ! 2 = nonlinear function of effective strain rate 
 
     real(dp), intent(in) :: &
-       efvs_const      ! constant value of effective viscosity (Pa yr)
+       efvs_const         ! constant value of effective viscosity (Pa yr)
                           ! (used for option EFVS_METHOD_CONSTANT)
 
     real(dp), intent(in) :: &
@@ -10359,9 +10357,9 @@
                       maxdiff = abs(val2 - val1)
                       rmax = this_rank; imax = i; jmax = j; mmax = m
                    endif
-                   ! if difference is small, then fix the asymmetry by averaging values
                    !WHL - Here and below, I commented out the code to average asymmetric values.
                    !      The hope is that the asymmetries are too small to matter.
+                   ! if difference is small, then fix the asymmetry by averaging values
                    ! else print a warning and abort
                    if ( abs(val2-val1) < eps11*abs(diag_entry) ) then
 !                      avg_val = 0.5d0 * (val1 + val2)

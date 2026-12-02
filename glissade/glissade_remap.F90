@@ -27,17 +27,10 @@
 ! This module contains subroutines to transport 2D fields using the second-order 
 ! incremental remapping scheme developed by John Dukowicz and John Baumgardner 
 ! (DB) and modified for sea ice by William Lipscomb and Elizabeth Hunke.
-!
 ! Further modified for ice sheets by William Lipscomb.
 !
-! Author: William Lipscomb
-!         Los Alamos National Laboratory
-!         Group T-3, MS B216
-!         Los Alamos, NM 87545
-!         USA
-!         <lipscomb@lanl.gov>
-!
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+! Author: William Lipscomb, NCAR
+! Several subroutines are based on an early implementation by John Baumgardner (LANL).
 !
 ! References:
 !
@@ -50,7 +43,6 @@
 !  1341-1354.
 !
 ! This version was created from ice_transport_remap in CICE, revision 313, 6 Jan. 2011.
-! The repository is here: http://oceans11.lanl.gov/svn/CICE
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
@@ -665,8 +657,6 @@ module glissade_remap
       !  in that grid cell are assumed to have no physical meaning.
       !WHL - Changed this condition from 'mass < puny' to 'mass < 0.d0'
       !      to preserve monotonicity in grid cells with very small thickness
-      !
-      ! author William H. Lipscomb, LANL
 
       !input/output arguments
 
@@ -757,9 +747,6 @@ module glissade_remap
                                  tx,             ty)
 
       ! Construct fields of ice mass and tracers.
-      !
-      ! authors William H. Lipscomb, LANL
-      !         John R. Baumgardner, LANL
       !
       ! input/output arguments
       !
@@ -957,10 +944,6 @@ module glissade_remap
      ! maximum of phi(i,j) in the cell and its eight neighbors, nor fall
      ! below the minimum.
      !
-     !
-     ! authors William H. Lipscomb, LANL
-     !         John R. Baumgardner, LANL
-     !
      ! input/output arguments
      !
       integer, intent(in) ::   &
@@ -1115,8 +1098,6 @@ module glissade_remap
       !
       ! Given velocity fields on cell corners, compute departure points
       ! of back trajectories in nondimensional coordinates.
-      !
-      ! author William H. Lipscomb, LANL
       !
       ! input/output arguments
 
@@ -1342,9 +1323,6 @@ module glissade_remap
       !
       ! Compute areas and vertices of transport triangles for north or
       !  east cell edges.
-      !
-      ! authors William H. Lipscomb, LANL
-      !         John R. Baumgardner, LANL
       !
       ! input/output arguments
 
@@ -2768,10 +2746,6 @@ module glissade_remap
       ! where (x0,y0) is the midpoint, and the other three points are
       ! located 2/5 of the way from the midpoint to the three vertices.
       !
-      !
-      ! author William H. Lipscomb, LANL
-      !
-      !
       ! input/output arguments
 
       integer, intent(in) ::   &
@@ -2859,9 +2833,6 @@ module glissade_remap
       ! Input variables have the same meanings as in the main subroutine.
       ! Repeated use of certain sums makes the calculation more efficient.
       ! Integral formulas are described in triangle_coordinates subroutine.
-      !
-      ! author William H. Lipscomb, LANL
-      !
       !
       ! input/output arguments
 
@@ -3057,8 +3028,6 @@ module glissade_remap
                               trcr)
 
       ! Given transports through cell edges, compute new area and tracers.
-      !
-      ! author William H. Lipscomb, LANL
       !
       ! input/output arguments
 

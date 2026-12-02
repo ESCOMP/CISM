@@ -98,14 +98,14 @@ contains
     !       is also included, so that the water removed from the land model as SMB is conserved.
     !--------------------------------------------------------------------
 
-    ! Note on units: model%calving%calving_thck and model%geometry%removal_thck
+    ! Note on units: model%calving%calving_thck and model%removal%removal_thck
     !                have dimensions of m of ice.
     !                Multiply by rhoi to convert to kg/m^2 water equiv.
     !                Divide by dt to convert to kg/m^2/s
 
     ! Convert to kg/m^2/s
     output_fluxes%rofi_sum(:,:) = output_fluxes%rofi_sum(:,:)  &
-         + (model%calving%calving_thck(:,:) + model%geometry%removal_thck(:,:)) * rhoi / model%time%dt
+         + (model%calving%calving_thck(:,:) + model%removal%removal_thck(:,:)) * rhoi / model%time%dt
 
     ! Add the positive SMB that was passed to the dycore but not applied.
     ! Note: model%climate%acab_unapplied has units of m/s ice; multiply by rhoi to convert to kg/m^2/s.
