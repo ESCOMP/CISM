@@ -3978,13 +3978,18 @@ contains
 
     end select  ! whichbmlt_float
 
-    ! If using an ISMIP6 basin-based melt parameterization, and/or inverting for
-    !  basin-scale quantities, we need a 2D field of basin numbers.
+    ! If using an ISMIP6 basin-based melt parameterization, inverting for basin-scale quantities
+    !  (deltaT_ocn, coulomb_c or powerlaw_c), or computing the lateral melt discharge from basin sums
+    !  of surface runoff, we need a 2D field of basin numbers.
     ! Not strictly needed for the ISMIP6_LOCAL option, but included for diagnostics
     if (options%bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_ISMIP6_LOCAL .or.  &
         options%bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_ISMIP6_NONLOCAL .or. &
         options%bmlt_float_thermal_forcing_param == BMLT_FLOAT_TF_ISMIP6_NONLOCAL_SLOPE .or. &
-        options%which_ho_deltaT_ocn == HO_DELTAT_OCN_INVERSION_BASIN) then
+        options%which_ho_deltaT_ocn == HO_DELTAT_OCN_INVERSION_BASIN .or. &
+        options%which_ho_coulomb_c == HO_COULOMB_C_INVERSION_BASIN .or. &
+        options%which_ho_powerlaw_c == HO_POWERLAW_C_INVERSION_BASIN .or. &
+        (options%which_lateral_melt == LATERAL_MELT_ISMIP .and. &
+         model%lateral_melt%runoff_from_ablation) ) then
        call glide_add_to_restart_variable_list('basin_number', model_id)
     endif
 
